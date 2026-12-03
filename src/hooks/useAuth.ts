@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { authService, User } from '@/services/auth-service';
+import { authService } from '@/services/auth-service';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -21,30 +21,11 @@ export function useSignupMutation() {
   const { login } = useAuth();
 
   return useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: { name: string; email: string; password: string; role: string }) => {
       const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-      const user = await authService.signup({ ...data, timezone });
-      
-      // Direct auto login
-      const loginRes = await authService.login({ email: data.email, password: data.password });
-      
-      // Attach bearer token temporarily to API client to allow subscription creation
-      const { setAccessToken } = require('@/services/api-client');
-      setAccessToken(loginRes.accessToken);
-
-      // Auto-assign Free Plan
-      const { subscriptionService } = require('@/services/subscription-service');
-      await subscriptionService.purchase({
-        planName: 'Free',
-        billingCycle: 'lifetime',
-        name: data.name,
-        email: data.email,
-        mobileNumber: 'N/A',
-        autoRenew: false,
-        method: 'cod',
-      });
-
-      return loginRes;
+      // Signup creates both the user and their Free subscription on the backend.
+      await authService.signup({ ...data, timezone });
+      return authService.login({ email: data.email, password: data.password });
     },
     onSuccess: (loginRes) => {
       login(loginRes.accessToken, loginRes.user);
