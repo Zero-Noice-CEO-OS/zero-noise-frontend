@@ -3,6 +3,7 @@
 import PageShell from '@/components/PageShell'
 import { useState } from 'react'
 import { Sparkles, Bug, AlertTriangle, Send, CheckCircle2 } from 'lucide-react'
+import { publicApiClient } from '@/services/api-client'
 
 export default function BugReportPage() {
   const breadcrumbs = [
@@ -18,20 +19,31 @@ export default function BugReportPage() {
     actual: ''
   })
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmitted(true)
-    setTimeout(() => {
-      setSubmitted(false)
-      setForm({
-        category: 'Dashboard',
-        priority: 'Medium',
-        description: '',
-        expected: '',
-        actual: ''
-      })
-    }, 2000)
+    setSubmitting(true)
+    setErrorMsg('')
+    try {
+      await publicApiClient.post('/auth/bug-report', form)
+      setSubmitted(true)
+      setTimeout(() => {
+        setSubmitted(false)
+        setForm({
+          category: 'Dashboard',
+          priority: 'Medium',
+          description: '',
+          expected: '',
+          actual: ''
+        })
+      }, 3000)
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.message || 'Failed to submit bug report. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -131,12 +143,20 @@ export default function BugReportPage() {
               </div>
             </div>
 
+            {errorMsg && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+                <AlertTriangle size={14} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
             <button
               type="submit"
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white text-xs font-bold shadow-md hover:scale-[1.01] transition-all flex items-center justify-center gap-1"
+              disabled={submitting}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white text-xs font-bold shadow-md hover:scale-[1.01] transition-all flex items-center justify-center gap-1 disabled:opacity-50"
             >
               <Send size={13} />
-              Submit Bug Report
+              {submitting ? 'Submitting...' : 'Submit Bug Report'}
             </button>
           </form>
         )}

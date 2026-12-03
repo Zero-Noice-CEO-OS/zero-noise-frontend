@@ -90,7 +90,7 @@ export default function Sidebar() {
         }`}
       >
         {/* Logo & Toggle Header */}
-        <div className="p-6 flex items-center justify-between relative border-b border-border/40">
+        <div className="p-5 shrink-0 flex items-center justify-between relative border-b border-border/40">
           {!sidebarCollapsed ? (
             <motion.div
               initial={{ opacity: 0, x: -10 }}
@@ -120,7 +120,7 @@ export default function Sidebar() {
         </div>
 
         {/* Nav Items */}
-        <nav className="flex-1 px-3 py-6 space-y-2 overflow-y-auto scrollbar-none">
+        <nav className="flex-1 min-h-0 px-3 py-3 space-y-1 overflow-y-auto scrollbar-none">
           {navItems.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + '/')
             return (
@@ -133,7 +133,7 @@ export default function Sidebar() {
                 <motion.div
                   whileHover={{ x: 4, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className={`flex items-center gap-3 px-3 py-3 rounded-button text-sm font-semibold transition-all duration-200 group ${
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-button text-sm font-semibold transition-all duration-200 group ${
                     active
                       ? 'bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/20 text-primary dark:text-white dark:bg-gradient-to-r dark:from-primary/20 dark:to-secondary/20 dark:border-primary/30 glow-primary'
                       : 'text-textSecondary hover:bg-surface/50 dark:hover:bg-white/5 hover:text-textPrimary border border-transparent'
@@ -177,7 +177,7 @@ export default function Sidebar() {
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mx-4 my-2 p-3.5 bg-gradient-to-br from-surface to-background dark:from-surface/20 dark:to-background/20 border border-border/60 rounded-card space-y-2 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-300"
+            className="mx-4 my-2 p-3.5 shrink-0 bg-gradient-to-br from-surface to-background dark:from-surface/20 dark:to-background/20 border border-border/60 rounded-card space-y-2 relative overflow-hidden group shadow-sm hover:shadow-md transition-all duration-300"
           >
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-textSecondary">CEO Score</span>
@@ -199,7 +199,7 @@ export default function Sidebar() {
         )}
 
         {/* User profile footer with Popover */}
-        <div className="p-4 border-t border-border relative">
+        <div className="p-4 shrink-0 border-t border-border relative">
           <button
             onClick={() => setProfileOpen(!profileOpen)}
             className="flex items-center gap-3 w-full text-left focus:outline-none"

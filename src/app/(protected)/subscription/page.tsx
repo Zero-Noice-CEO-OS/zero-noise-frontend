@@ -557,7 +557,7 @@ export default function SubscriptionPage() {
               </div>
 
               {/* Developer COD Bypass Switch if development env */}
-              {process.env.NEXT_ENV !== 'production' && (
+              {process.env.NODE_ENV === 'development' && (
                 <div className="p-4 bg-yellow-500/5 border border-yellow-500/20 rounded-card space-y-2">
                   <p className="text-xs font-bold text-yellow-500 flex items-center gap-1"><AlertCircle size={13} /> Development Mode Active</p>
                   <button

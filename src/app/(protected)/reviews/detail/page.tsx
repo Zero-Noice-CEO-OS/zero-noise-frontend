@@ -10,7 +10,8 @@ import {
   Smile,
   Zap,
   BookOpen,
-  CheckCircle2
+  CheckCircle2,
+  Download
 } from 'lucide-react'
 import { useReview } from '@/hooks/useReviews'
 
@@ -54,6 +55,37 @@ function ReviewDetailContent() {
     return `${h}h ${m}m`
   }
 
+  const downloadFile = (content: string, filename: string, mimeType: string) => {
+    const blob = new Blob([content], { type: mimeType })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
+  const handleExportJson = () => {
+    downloadFile(
+      JSON.stringify(review, null, 2),
+      `zero-noise-${review.type.toLowerCase()}-review-${new Date(review.date).toISOString().slice(0, 10)}.json`,
+      'application/json'
+    )
+  }
+
+  const handleExportCsv = () => {
+    const dateStr = new Date(review.date).toISOString().slice(0, 10)
+    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`
+    const rows = [
+      ['Type', 'Date', 'Summary', 'CEO Score', 'Deep Work Minutes'],
+      [review.type, dateStr, review.summary, stats.ceoScore ?? '', stats.deepWorkMinutes ?? '']
+    ]
+    const csv = rows.map(r => r.map(escapeCsv).join(',')).join('\n')
+    downloadFile(csv, `zero-noise-${review.type.toLowerCase()}-review-${dateStr}.csv`, 'text/csv;charset=utf-8;')
+  }
+
   return (
     <div className="space-y-6 pb-16 animate-fade-in">
       {/* Header */}
@@ -67,9 +99,25 @@ function ReviewDetailContent() {
           </h1>
           <p className="text-xs text-textSecondary mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
         </div>
-        <span className="flex items-center gap-1.5 bg-success/10 border border-success/20 text-success px-4 py-2.5 rounded-button text-xs font-extrabold shadow-sm uppercase tracking-wider self-start sm:self-auto">
-          <Lock size={13} /> Locked Review
-        </span>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="flex items-center gap-1.5 bg-surface border border-border text-textPrimary px-3.5 py-2 rounded-button text-xs font-bold hover:border-primary/40 transition-all"
+          >
+            <Download size={13} /> Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={handleExportJson}
+            className="flex items-center gap-1.5 bg-surface border border-border text-textPrimary px-3.5 py-2 rounded-button text-xs font-bold hover:border-primary/40 transition-all"
+          >
+            <Download size={13} /> Export JSON
+          </button>
+          <span className="flex items-center gap-1.5 bg-success/10 border border-success/20 text-success px-4 py-2.5 rounded-button text-xs font-extrabold shadow-sm uppercase tracking-wider">
+            <Lock size={13} /> Locked Review
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
