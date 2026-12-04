@@ -1,0 +1,88 @@
+/* Responsive and input-accessibility layer for Zero Noise CEO OS.
+   Targets compact phones, tablets, standard desktop, and wide displays.
+   No copy, business logic, or backend behavior is changed. */
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 280px; }
+img, video, canvas, svg { max-width: 100%; }
+img, video { height: auto; }
+:where(main, section, article, aside, form, nav, header, footer, div) { min-width: 0; }
+:where(h1, h2, h3, h4, p, a, button, label, span) { overflow-wrap: break-word; }
+:where(input, textarea, select, button) { max-width: 100%; }
+:where(.grid) > * { min-width: 0; }
+:where(.flex) > * { min-width: 0; }
+
+/* Keep scrollable tables rather than clipping cells or forcing the page wider. */
+:where(main) table { max-width: 100%; }
+:where(main) :has(> table) { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+/* Unified tap area on action controls, while retaining small inline text links. */
+:where(main, header, aside, nav, form) button:not(.inline-action),
+:where(main, header, aside, nav, form) a.rounded-button { min-height: 44px; }
+:where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { min-height: 44px; }
+:where(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* Compact phone: prevent hero buttons, topbar, dashboard cards and auth form collisions. */
+@media (max-width: 639px) {
+  body:has(header.fixed) header.fixed { height: 72px; gap: .5rem; }
+  body:has(header.fixed) header.fixed > div:first-child { flex-shrink: 0; }
+  body:has(header.fixed) header.fixed > div:last-child { gap: .25rem; flex-shrink: 0; }
+  body:has(header.fixed) header.fixed > div:last-child a { padding-inline: .6rem; white-space: nowrap; }
+  body:has(header.fixed) main { padding-top: 4.5rem; }
+  body:has(header.fixed) main > section:first-child { padding-inline: 1.1rem; padding-top: 4rem; }
+  body:has(header.fixed) main > section:first-child h1 { font-size: clamp(2.25rem, 10vw, 3.35rem); }
+  body:has(header.fixed) main > section:first-child a { width: 100%; min-height: 48px; }
+  body:has(header.fixed) main > section:nth-child(2) { gap: 1rem; padding: 1.25rem; }
+  body:has(header.fixed) main > section:nth-child(2) p:first-child { font-size: clamp(1.45rem, 7vw, 2rem); }
+  main.max-w-7xl { padding-inline: 1rem; }
+  main.max-w-7xl > div:first-child .flex.items-center.gap-3 { flex-wrap: wrap; }
+  main.max-w-7xl > div:first-child button, main.max-w-7xl > div:first-child a.rounded-button { min-height: 44px; }
+  main.max-w-7xl .grid { gap: 1rem; }
+  main.max-w-7xl [class*="h-[390px]"] { height: auto; min-height: 390px; }
+  body:has(input[type="password"]) div.min-h-screen.flex.flex-col.md\:flex-row > div.flex-1 { padding: 4.75rem 1rem 2rem; align-items: flex-start; }
+  body:has(input[type="password"]) div.min-h-screen.flex.flex-col.md\:flex-row > div.flex-1 > div.w-full { padding: 1.5rem; }
+  div.min-h-screen.bg-\[\#050816\] header > div { padding-inline: 1rem; gap: .6rem; }
+  div.min-h-screen.bg-\[\#050816\] header > div > div:last-child { gap: .5rem; }
+  div.min-h-screen.bg-\[\#050816\] header a { white-space: nowrap; }
+  div.min-h-screen.bg-\[\#050816\] main { padding-inline: 1rem; }
+}
+
+/* Very narrow phones: brand and navigation must not occupy the same pixels. */
+@media (max-width: 359px) {
+  body:has(header.fixed) header.fixed { padding-inline: .65rem; }
+  body:has(header.fixed) header.fixed > div:last-child { gap: 0; }
+  body:has(header.fixed) header.fixed > div:last-child a { font-size: .65rem; padding-inline: .35rem; }
+  body:has(header.fixed) header.fixed > div:first-child > div > span:first-child { font-size: .75rem; }
+  body:has(header.fixed) main > section:first-child h1 { font-size: 2.15rem; }
+}
+
+/* Tablet: five executive score cards should never squeeze into unusable widths. */
+@media (min-width: 640px) and (max-width: 1199px) {
+  main.max-w-7xl .lg\:grid-cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main.max-w-7xl .lg\:grid-cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Short landscape viewports: forms and popovers remain reachable by scrolling. */
+@media (max-height: 650px) and (min-width: 640px) {
+  body:has(input[type="password"]) div.min-h-screen.flex.flex-col.md\:flex-row > div.flex-1 { align-items: flex-start; padding-top: 5rem; overflow-y: auto; }
+  body:has(input[type="password"]) div.min-h-screen.flex.flex-col.md\:flex-row > div.hidden.md\:flex { min-height: 650px; }
+}
+
+/* Wide desktop / television: limit line-length and increase breathing room rather
+   than stretching content into extremely wide, hard-to-scan rows. */
+@media (min-width: 1600px) {
+  main.max-w-7xl { max-width: 1560px; padding-inline: 3rem; }
+  body:has(header.fixed) main > section { max-width: 1440px; }
+  div.min-h-screen.bg-\[\#050816\] main { max-width: 1440px; }
+}
+@media (min-width: 2200px) {
+  body { font-size: 17px; }
+  main.max-w-7xl { max-width: 1800px; }
+  body:has(header.fixed) main > section { max-width: 1600px; }
+  body:has(header.fixed) main > section:first-child h1 { font-size: 6.5rem; }
+}
+
+/* Constrain notifications popup inside narrow viewports. */
+header.fixed .absolute.right-0.top-11 { max-width: min(320px, calc(100vw - 24px)); max-height: min(75dvh, 550px); overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
