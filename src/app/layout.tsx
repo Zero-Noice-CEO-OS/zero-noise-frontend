@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext'
 import { RouteGuard } from '@/components/RouteGuard'
 import './globals.css'
 import './executive-calm.css'
+import './responsive.css'
 
 export const metadata: Metadata = {
   title: 'Zero Noise CEO OS',
