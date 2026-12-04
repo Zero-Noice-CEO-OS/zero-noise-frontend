@@ -1,0 +1,216 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap');
+
+/* Scoped styles for the ZERØNOISE Homepage (Light & Dark themes) */
+
+.zn-home {
+  --zn-violet: #6C3BFF;
+  --zn-cyan: #00DDF1;
+  --zn-lavender: #8A65F7;
+  --zn-blue: #5265F5;
+
+  --zn-bg-primary: #F7F8FF;
+  --zn-bg-secondary: #EDF1FF;
+  --zn-card-bg: #FFFFFF;
+  --zn-card-glass: rgba(255, 255, 255, 0.78);
+  --zn-border: rgba(108, 59, 255, 0.14);
+  --zn-border-strong: rgba(108, 59, 255, 0.28);
+  --zn-text-main: #111735;
+  --zn-text-muted: #47516D;
+  --zn-shadow-card: 0 12px 36px -8px rgba(17, 23, 53, 0.08), 0 2px 10px rgba(108, 59, 255, 0.05);
+  --zn-shadow-glow: 0 18px 48px -12px rgba(108, 59, 255, 0.22), 0 8px 24px -8px rgba(0, 221, 241, 0.15);
+
+  background-color: var(--zn-bg-primary);
+  color: var(--zn-text-main);
+}
+
+.dark .zn-home {
+  --zn-bg-primary: #090D20;
+  --zn-bg-secondary: #10162C;
+  --zn-card-bg: #151B38;
+  --zn-card-glass: rgba(21, 27, 56, 0.68);
+  --zn-border: rgba(138, 101, 247, 0.18);
+  --zn-border-strong: rgba(0, 221, 241, 0.35);
+  --zn-text-main: #F8FAFF;
+  --zn-text-muted: #B9C4DE;
+  --zn-shadow-card: 0 16px 44px -10px rgba(3, 6, 18, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --zn-shadow-glow: 0 0 40px -8px rgba(108, 59, 255, 0.42), 0 0 24px -6px rgba(0, 221, 241, 0.24);
+}
+
+/* Typography helpers */
+.zn-heading {
+  font-family: var(--font-space-grotesk), 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.zn-body {
+  font-family: var(--font-inter), 'Inter', system-ui, sans-serif;
+}
+
+/* Primary CTA gradient & sweep */
+.zn-btn-primary {
+  background: linear-gradient(110deg, #8A35F7 0%, #5265F5 52%, #00DDF1 100%);
+  background-size: 180% 180%;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, background-position 350ms ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.zn-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+  transform: translateX(-130%);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.zn-btn-primary:hover {
+  background-position: 100% 50%;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -6px rgba(108, 59, 255, 0.48), 0 4px 16px -4px rgba(0, 221, 241, 0.35);
+}
+
+.zn-btn-primary:hover::after {
+  transform: translateX(130%);
+}
+
+.zn-btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Glass & Neon Card Variants */
+.zn-glass-card {
+  background: var(--zn-card-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--zn-border);
+  box-shadow: var(--zn-shadow-card);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.zn-glass-card:hover {
+  border-color: var(--zn-border-strong);
+  box-shadow: var(--zn-shadow-glow);
+  transform: translateY(-4px);
+}
+
+.zn-neon-card {
+  position: relative;
+  background: var(--zn-card-bg);
+  border: 1px solid rgba(108, 59, 255, 0.45);
+  box-shadow: var(--zn-shadow-glow);
+}
+
+.dark .zn-neon-card {
+  background: linear-gradient(165deg, rgba(21, 27, 56, 0.96) 0%, rgba(16, 22, 44, 0.98) 100%);
+  border-color: rgba(0, 221, 241, 0.42);
+}
+
+/* Selective gradient text */
+.zn-text-gradient-violet {
+  background: linear-gradient(110deg, #6C3BFF 0%, #8A65F7 55%, #5265F5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .zn-text-gradient-violet {
+  background: linear-gradient(110deg, #9D7BFF 0%, #8A65F7 50%, #5265F5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.zn-text-gradient-cyan {
+  background: linear-gradient(110deg, #5265F5 0%, #00B8D4 55%, #00DDF1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .zn-text-gradient-cyan {
+  background: linear-gradient(110deg, #5265F5 0%, #00DDF1 65%, #7DF4FF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ambient Grid & Wave Patterns */
+.zn-grid-bg {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(108, 59, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(108, 59, 255, 0.05) 1px, transparent 1px);
+}
+
+.dark .zn-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(138, 101, 247, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 221, 241, 0.04) 1px, transparent 1px);
+}
+
+/* Keyframes (6-24s ambient motion) */
+@keyframes zn-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes zn-float-alt {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(8px) translateX(-6px); }
+}
+
+@keyframes zn-orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes zn-orbit-spin-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes zn-ribbon-wave {
+  0%, 100% { transform: translateX(0%) translateY(0%) scale(1); opacity: 0.55; }
+  50% { transform: translateX(3%) translateY(-4%) scale(1.04); opacity: 0.8; }
+}
+
+.zn-animate-float {
+  animation: zn-float-slow 7s ease-in-out infinite;
+}
+
+.zn-animate-float-alt {
+  animation: zn-float-alt 9s ease-in-out infinite;
+}
+
+.zn-animate-orbit {
+  animation: zn-orbit-spin 22s linear infinite;
+}
+
+.zn-animate-orbit-reverse {
+  animation: zn-orbit-spin-reverse 28s linear infinite;
+}
+
+.zn-animate-ribbon {
+  animation: zn-ribbon-wave 16s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zn-animate-float,
+  .zn-animate-float-alt,
+  .zn-animate-orbit,
+  .zn-animate-orbit-reverse,
+  .zn-animate-ribbon {
+    animation: none !important;
+  }
+
+  .zn-btn-primary::after {
+    display: none;
+  }
+
+  .zn-glass-card:hover,
+  .zn-btn-primary:hover {
+    transform: none;
+  }
+}

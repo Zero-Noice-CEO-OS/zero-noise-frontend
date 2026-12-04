@@ -1,22 +1,46 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { Timer, Target, Brain, Plus, Play, Calendar, Zap, MessageSquare, TrendingUp, CheckCircle2, ChevronRight } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import {
+  Timer,
+  Target,
+  Brain,
+  Plus,
+  Play,
+  Calendar,
+  Zap,
+  MessageSquare,
+  TrendingUp,
+  CheckCircle2,
+  ChevronRight,
+  Flame,
+  Smile,
+  Meh,
+  Frown,
+  Gauge,
+} from 'lucide-react'
 import Modal from '@/components/Modal'
 import { useAuth } from '@/context/AuthContext'
-import { useDashboardSummary, useDashboardToday, useDashboardWeek, useDashboardAnalytics } from '@/hooks/useDashboard'
+import {
+  useDashboardSummary,
+  useDashboardToday,
+  useDashboardWeek,
+  useDashboardAnalytics,
+} from '@/hooks/useDashboard'
 import { useCreateActivityMutation, useActivitySummary } from '@/hooks/useActivities'
 import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
 import NoiseAlert from '@/components/NoiseAlert'
-import { Smile, Meh, Frown } from 'lucide-react'
 
 export default function Dashboard() {
+  const prefersReduced = useReducedMotion()
   const [activityModal, setActivityModal] = useState(false)
   const [actTitle, setActTitle] = useState('')
-  const [actCategory, setActCategory] = useState<'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'>('Build')
+  const [actCategory, setActCategory] = useState<
+    'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'
+  >('Build')
   const [actDuration, setActDuration] = useState(45)
   const [actValueScore, setActValueScore] = useState(8)
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -37,11 +61,11 @@ export default function Dashboard() {
   const morningMutation = useMorningCheckInMutation()
   const { data: skillsData } = useSkills()
 
-  useState(() => {
+  useEffect(() => {
     if (typeof window !== 'undefined' && user) {
       setAvatar(localStorage.getItem(`avatar_${user.id}`))
     }
-  })
+  }, [user])
 
   const handleSaveActivity = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,7 +75,7 @@ export default function Dashboard() {
         title: actTitle,
         category: actCategory,
         durationMinutes: Number(actDuration),
-        valueScore: Number(actValueScore)
+        valueScore: Number(actValueScore),
       })
       setSaveSuccess(true)
       setTimeout(() => {
@@ -66,18 +90,18 @@ export default function Dashboard() {
 
   const handleMorningSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const topPriorities = [p1, p2, p3].filter(p => p.trim() !== '')
+    const topPriorities = [p1, p2, p3].filter((p) => p.trim() !== '')
     try {
       const offset = new Date().getTimezoneOffset()
       const localDate = new Date(new Date().getTime() - offset * 60 * 1000)
       const dateStr = localDate.toISOString().split('T')[0]
-      
+
       await morningMutation.mutateAsync({
         date: dateStr,
         energy: morningEnergy,
         topPriorities,
         mainSkill: mainSkill || 'Focus Execution',
-        risks: risks || undefined
+        risks: risks || undefined,
       })
       setMorningSuccess(true)
       setTimeout(() => {
@@ -101,28 +125,28 @@ export default function Dashboard() {
   const analyticsQuery = useDashboardAnalytics()
   const activitySummaryQuery = useActivitySummary()
 
-  // Current Date formatting
   const todayDate = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
   })
 
-  // Stagger variants for page cards load
   const containerVariants = {
     hidden: { opacity: 0 },
     show: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.08
-      }
-    }
+      transition: { staggerChildren: 0.06 },
+    },
   }
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 120, damping: 14 } }
+    hidden: prefersReduced ? { opacity: 1 } : { opacity: 0, y: 14 },
+    show: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
+    },
   }
 
   const formatMinutes = (minutes: number) => {
@@ -132,25 +156,34 @@ export default function Dashboard() {
     return `${h}h ${m}m`
   }
 
-  const isLoading = summaryQuery.isLoading || todayOverviewQuery.isLoading || weekOverviewQuery.isLoading || analyticsQuery.isLoading || activitySummaryQuery.isLoading
+  const isLoading =
+    summaryQuery.isLoading ||
+    todayOverviewQuery.isLoading ||
+    weekOverviewQuery.isLoading ||
+    analyticsQuery.isLoading ||
+    activitySummaryQuery.isLoading
 
   if (isLoading) {
     return (
-      <div className="space-y-8 pb-16">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2">
-            <div className="h-3 w-32 bg-border/40 rounded animate-pulse" />
-            <div className="h-8 w-64 bg-border/40 rounded animate-pulse" />
+      <div className="space-y-6 pb-16">
+        <div className="zn-app-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="space-y-2.5">
+            <div className="h-3 w-36 bg-[#6C3BFF]/15 rounded animate-pulse" />
+            <div className="h-8 w-64 bg-[#6C3BFF]/15 rounded animate-pulse" />
+          </div>
+          <div className="flex gap-3">
+            <div className="h-10 w-32 bg-[#6C3BFF]/15 rounded-xl animate-pulse" />
+            <div className="h-10 w-36 bg-[#6C3BFF]/15 rounded-xl animate-pulse" />
           </div>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-56 bg-surface/50 border border-border rounded-card p-5 animate-pulse" />
+            <div key={i} className="h-52 zn-app-card p-5 animate-pulse" />
           ))}
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-[390px] bg-surface/50 border border-border rounded-card p-6 animate-pulse" />
+            <div key={i} className="h-[380px] zn-app-card p-6 animate-pulse" />
           ))}
         </div>
       </div>
@@ -159,7 +192,6 @@ export default function Dashboard() {
 
   const summary = summaryQuery.data
   const todayOverview = todayOverviewQuery.data
-  const weekOverview = weekOverviewQuery.data
   const analytics = analyticsQuery.data
 
   const ceoScore = summary?.currentCeoScore ?? 0
@@ -168,244 +200,368 @@ export default function Dashboard() {
   const currentStreak = summary?.currentStreak ?? 0
   const currentCapability = summary?.currentCapability ?? 0
 
-  // Format today's deep work
   const deepWorkMinutes = todayOverview?.deepWorkSummary?.totalMinutes ?? 0
-  const deepWorkTarget = 180 // 3 hours
+  const deepWorkTarget = 180
   const deepWorkPercent = Math.min(100, Math.round((deepWorkMinutes / deepWorkTarget) * 100))
 
+  const greetingText = (() => {
+    const hours = new Date().getHours()
+    if (hours >= 6 && hours < 12) return 'Good Morning'
+    if (hours >= 12 && hours < 16) return 'Good Afternoon'
+    if (hours >= 16 && hours < 22) return 'Good Evening'
+    return 'Good Night'
+  })()
+
+  const userInitials = user?.name
+    ? user.name
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
+    : 'ZN'
+
+  const deepWorkTotal =
+    (todayOverview?.deepWorkSummary?.totalMinutes ?? 0) +
+    (todayOverview?.activitiesSummary?.totalMinutes ?? 0)
+  const dwMinutes = todayOverview?.deepWorkSummary?.totalMinutes ?? 0
+  const actMinutes = todayOverview?.activitiesSummary?.totalMinutes ?? 0
+  const dwPct = deepWorkTotal > 0 ? Math.round((dwMinutes / deepWorkTotal) * 100) : 0
+  const actPct = deepWorkTotal > 0 ? Math.round((actMinutes / deepWorkTotal) * 100) : 0
+
   return (
-    <div className="space-y-8 pb-16">
+    <div className="space-y-6 sm:space-y-8 pb-16">
       {/* Noise Alert Banner */}
       <NoiseAlert data={activitySummaryQuery.data?.noiseAlerts} />
 
-      {/* Top Welcome / Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div className="flex items-center gap-4">
+      {/* Welcome Header Banner */}
+      <div className="zn-app-card p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gradient-to-br from-[#6C3BFF]/15 to-[#00DDF1]/15 blur-3xl"
+        />
+
+        <div className="flex items-center gap-4 relative z-10">
           {avatar ? (
             <img
               src={avatar}
-              alt="Avatar"
-              className="w-12 h-12 rounded-full object-cover border border-border"
+              alt={user?.name || 'Profile'}
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center font-extrabold text-primary border border-border text-sm">
-              {user?.name
-                ? user.name
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .toUpperCase()
-                    .slice(0, 2)
-                : 'ZN'}
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#6C3BFF]/18 to-[#00DDF1]/18 flex items-center justify-center font-bold text-[#6C3BFF] dark:text-[#00DDF1] border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 text-sm sm:text-base shrink-0">
+              {userInitials}
             </div>
           )}
           <div>
-            <p className="text-[10px] text-textSecondary uppercase tracking-[0.2em] font-extrabold">{todayDate}</p>
-            <h1 className="text-2xl font-extrabold tracking-tight mt-0.5 text-textPrimary">
-              {(() => {
-                const hours = new Date().getHours()
-                if (hours >= 6 && hours < 12) return 'Good Morning'
-                if (hours >= 12 && hours < 16) return 'Good Afternoon'
-                if (hours >= 16 && hours < 22) return 'Good Evening'
-                return 'Good Night'
-              })()}, {user?.name.split(' ')[0]}! 👋
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6C3BFF] dark:text-[#00DDF1]">
+              {todayDate}
+            </p>
+            <h1
+              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] mt-0.5 leading-tight"
+              style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.2rem)' }}
+            >
+              {greetingText}, {user?.name?.split(' ')[0]}!
             </h1>
-            <p className="text-xs text-textSecondary mt-0.5">Focus on what matters. Execute with clarity.</p>
+            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+              Focus on what matters. Execute with clarity.
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex flex-wrap items-center gap-3 relative z-10">
           <button
+            type="button"
             onClick={() => setActivityModal(true)}
-            className="px-4 py-2.5 rounded-button bg-surface border border-border text-textPrimary hover:bg-background/80 hover:scale-[1.02] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all text-xs sm:text-sm font-semibold flex items-center gap-1.5"
           >
-            <Plus size={16} strokeWidth={2.2} /> Add Activity
+            <Plus size={16} /> Add Activity
           </button>
           <Link
             href="/deep-work"
-            className="px-4 py-2.5 rounded-button bg-gradient-to-r from-primary to-secondary text-white hover:opacity-90 hover:scale-[1.02] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5 shadow-md"
+            className="px-5 py-2.5 zn-app-btn-primary text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-md"
           >
-            <Play size={16} strokeWidth={2.2} /> Start Deep Work
+            <Play size={15} /> Start Deep Work
           </Link>
         </div>
       </div>
 
-      {/* Top Cards Grid */}
+      {/* 5 Performance Metric Cards */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"
       >
-        {/* CEO Score Gauge */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-5 shadow-card hover:-translate-y-1 hover:shadow-hover hover:border-primary/20 transition-all duration-300 flex flex-col justify-between h-56 relative group overflow-hidden">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-textSecondary">CEO Score</span>
-            <span className="text-[10px] font-extrabold text-success flex items-center gap-0.5">
-              <TrendingUp size={10} /> Active
+        {/* 1. CEO Score */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Gauge size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+              CEO Score
+            </span>
+            <span className="text-[11px] font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1 bg-[#00DDF1]/12 px-2 py-0.5 rounded-full">
+              <TrendingUp size={11} /> Active
             </span>
           </div>
+
           <div className="flex items-center justify-center my-2 relative">
-            <svg className="w-24 h-24 transform -rotate-90">
+            <svg className="w-24 h-24 -rotate-90" viewBox="0 0 96 96">
               <circle
                 cx="48"
                 cy="48"
-                r="36"
-                className="stroke-background dark:stroke-border/40"
-                strokeWidth="7"
+                r="38"
+                className="stroke-[#EDF1FF] dark:stroke-white/10"
+                strokeWidth="8"
                 fill="none"
               />
               <circle
                 cx="48"
                 cy="48"
-                r="36"
-                className="stroke-primary"
-                strokeWidth="7"
+                r="38"
+                stroke="url(#ceoScoreGrad)"
+                strokeWidth="8"
                 fill="none"
-                strokeDasharray={`${2 * Math.PI * 36}`}
-                strokeDashoffset={`${2 * Math.PI * 36 * (1 - ceoScore / 100)}`}
+                strokeDasharray={`${2 * Math.PI * 38}`}
+                strokeDashoffset={`${2 * Math.PI * 38 * (1 - ceoScore / 100)}`}
                 strokeLinecap="round"
               />
+              <defs>
+                <linearGradient id="ceoScoreGrad" x1="0" y1="0" x2="96" y2="96">
+                  <stop offset="0%" stopColor="#6C3BFF" />
+                  <stop offset="100%" stopColor="#00DDF1" />
+                </linearGradient>
+              </defs>
             </svg>
             <div className="absolute text-center">
-              <span className="text-2xl font-extrabold text-textPrimary">{ceoScore}</span>
-              <span className="text-[10px] text-textSecondary block -mt-1">/100</span>
+              <span className="zn-app-heading text-2xl font-bold text-[#111735] dark:text-white">
+                {ceoScore}
+              </span>
+              <span className="text-[10px] text-[#47516D] dark:text-[#B9C4DE] block -mt-1">
+                /100
+              </span>
             </div>
           </div>
-          <p className="text-[9px] text-center text-textSecondary font-semibold">calculated daily</p>
+
+          <p className="text-[11px] text-center text-[#47516D] dark:text-[#B9C4DE] font-medium">
+            Calculated daily
+          </p>
         </motion.div>
 
-        {/* Deep Work Today */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-5 shadow-card hover:-translate-y-1 hover:shadow-hover hover:border-accent/20 transition-all duration-300 flex flex-col justify-between h-56">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-textSecondary">Deep Work Today</span>
-            <span className="text-[9px] font-extrabold text-accent bg-accent/10 px-2 py-0.5 rounded-full">
+        {/* 2. Deep Work Today */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Timer size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+              Deep Work Today
+            </span>
+            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2 py-0.5 rounded-full">
               {deepWorkPercent}% On Track
             </span>
           </div>
-          <div className="space-y-1">
-            <h3 className="text-2xl font-extrabold text-textPrimary">{formatMinutes(deepWorkMinutes)}</h3>
-            <p className="text-[10px] text-textSecondary font-semibold">/ 3h Daily Goal</p>
+
+          <div>
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+              {formatMinutes(deepWorkMinutes)}
+            </h3>
+            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+              / 3h Daily Goal
+            </p>
           </div>
+
           <div className="space-y-1.5">
-            <div className="h-2 bg-background dark:bg-border/60 rounded-full overflow-hidden">
-              <div className="h-full bg-accent rounded-full transition-all duration-500" style={{ width: `${deepWorkPercent}%` }} />
+            <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+                style={{ width: `${deepWorkPercent}%` }}
+              />
             </div>
-            <p className="text-[9px] text-textSecondary font-semibold">
-              {deepWorkMinutes >= deepWorkTarget ? 'Goal achieved!' : `${deepWorkTarget - deepWorkMinutes} min remaining`}
+            <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-medium">
+              {deepWorkMinutes >= deepWorkTarget
+                ? 'Goal achieved!'
+                : `${deepWorkTarget - deepWorkMinutes} min remaining`}
             </p>
           </div>
         </motion.div>
 
-        {/* Energy Score */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-5 shadow-card hover:-translate-y-1 hover:shadow-hover hover:border-success/20 transition-all duration-300 flex flex-col justify-between h-56">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-textSecondary">Energy Level</span>
-            <span className="text-[9px] font-extrabold text-success bg-success/15 px-2 py-0.5 rounded-full">
+        {/* 3. Energy Level */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Zap size={15} className="text-[#8A65F7]" />
+              Energy Level
+            </span>
+            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full">
               {energy >= 7 ? 'Good' : energy >= 4 ? 'Moderate' : 'Low'}
             </span>
           </div>
-          <div className="space-y-1">
-            <h3 className="text-2xl font-extrabold text-textPrimary">{energy} <span className="text-xs font-semibold text-textSecondary">/10</span></h3>
-            <p className="text-[10px] text-textSecondary font-semibold">Calculated at morning check-in</p>
+
+          <div>
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+              {energy}{' '}
+              <span className="text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+                /10
+              </span>
+            </h3>
+            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+              Calculated at morning check-in
+            </p>
           </div>
-          <div className="flex gap-1.5 justify-center py-2">
+
+          <div className="flex gap-1.5 justify-between py-1">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((dot) => (
               <span
                 key={dot}
-                className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
                   dot <= energy
-                    ? 'bg-success scale-105 shadow-sm'
-                    : dot === energy + 1
-                    ? 'bg-success/40'
-                    : 'bg-background dark:bg-border/60'
+                    ? 'bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1]'
+                    : 'bg-[#EDF1FF] dark:bg-white/10'
                 }`}
               />
             ))}
           </div>
         </motion.div>
 
-        {/* Top Priority */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-5 shadow-card hover:-translate-y-1 hover:shadow-hover hover:border-primary/20 transition-all duration-300 flex flex-col justify-between h-56">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-textSecondary">Top Priority</span>
-            <span className="text-xs text-textSecondary font-extrabold">Active</span>
+        {/* 4. Top Priority */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Target size={15} className="text-[#5265F5]" />
+              Top Priority
+            </span>
+            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-white/8 px-2 py-0.5 rounded-full">
+              Active
+            </span>
           </div>
+
           <div className="space-y-1">
-            <h3 className="text-xs font-bold text-textPrimary line-clamp-3 leading-snug">
+            <h3 className="text-sm font-bold text-[#111735] dark:text-white line-clamp-3 leading-snug">
               {topPriority}
             </h3>
-            <p className="text-[10px] text-textSecondary font-semibold">Today&apos;s goal</p>
+            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Today&apos;s goal</p>
           </div>
-          <div className="h-2.5 bg-background dark:bg-border/60 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-500" style={{ width: topPriority !== 'No top priorities set for today.' ? '100%' : '0%' }} />
+
+          <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+              style={{
+                width: topPriority !== 'No top priorities set for today.' ? '100%' : '0%',
+              }}
+            />
           </div>
         </motion.div>
 
-        {/* Current Skill / Capability */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-5 shadow-card hover:-translate-y-1 hover:shadow-hover hover:border-secondary/20 transition-all duration-300 flex flex-col justify-between h-56">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-textSecondary">Capability Index</span>
-            <span className="text-[9px] text-success bg-success/10 font-bold px-2 py-0.5 rounded-full">
+        {/* 5. Capability Index / Focus Streak */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:col-span-2 lg:col-span-1"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Flame size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+              Capability Index
+            </span>
+            <span className="text-[10px] font-bold text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full">
               Level {Math.round(currentCapability * 100) / 100}
             </span>
           </div>
-          <div className="space-y-1">
-            <h3 className="text-md font-bold text-textPrimary truncate">
+
+          <div>
+            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
               Focus Streak
+            </p>
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#6C3BFF] dark:text-[#00DDF1] mt-1">
+              {currentStreak} Days
             </h3>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="text-2xl font-extrabold text-primary">{currentStreak} Days</span>
-              <span className="text-xs text-success font-bold">🔥</span>
-            </div>
           </div>
-          <div className="h-1.5 bg-background dark:bg-border/60 rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full" style={{ width: `${Math.min(100, currentStreak * 10)}%` }} />
+
+          <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(100, currentStreak * 10)}%` }}
+            />
           </div>
         </motion.div>
       </motion.div>
 
-      {/* Middle Section: Timeline / Donut Allocation / Goal Progress */}
+      {/* Middle Section: Today's Plan, Time Allocation, Capability Index */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
       >
-        {/* Today's Schedule */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-6 shadow-card hover:shadow-hover transition-all duration-300 flex flex-col justify-between h-[390px]">
+        {/* Today's Plan */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+        >
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-extrabold text-textPrimary flex items-center gap-2">
-                <Calendar size={16} className="text-primary" /> Today&apos;s Plan
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
+                <Calendar size={17} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                Today&apos;s Plan
               </h2>
-              <span className="text-[10px] text-textSecondary font-bold bg-background dark:bg-white/5 px-2 py-0.5 rounded-full border border-border">Scheduled</span>
+              <span className="text-[11px] font-semibold text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/8 px-2.5 py-1 rounded-full">
+                Scheduled
+              </span>
             </div>
-            <div className="space-y-3.5 overflow-y-auto max-h-[250px] pr-1">
+
+            <div className="space-y-4 overflow-y-auto max-h-[240px] pr-1">
               {todayOverview?.morningCheckIn ? (
-                <div className="space-y-3.5">
-                  <div className="flex gap-4 items-start">
-                    <span className="text-[10px] font-bold text-textSecondary w-14 shrink-0 mt-0.5">Morning</span>
-                    <div className="flex-1 pl-3 border-l-2 border-primary/20">
-                      <p className="text-xs font-bold text-textPrimary">Morning Check-in</p>
-                      <p className="text-[10px] text-textSecondary">Energy: {todayOverview.morningCheckIn.energy}/10 • Skill Focus: {todayOverview.morningCheckIn.mainSkill || 'None'}</p>
+                <div className="space-y-4">
+                  <div className="flex gap-3 items-start">
+                    <span className="text-[11px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] w-16 shrink-0 mt-0.5">
+                      Morning
+                    </span>
+                    <div className="flex-1 pl-3 border-l-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/30">
+                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                        Morning Check-in
+                      </p>
+                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                        Energy: {todayOverview.morningCheckIn.energy}/10 • Skill Focus:{' '}
+                        {todayOverview.morningCheckIn.mainSkill || 'None'}
+                      </p>
                     </div>
                   </div>
-                  {Array.isArray(summary?.topPriorities) && summary.topPriorities.map((priority: string, idx: number) => (
-                    <div key={idx} className="flex gap-4 items-start">
-                      <span className="text-[10px] font-bold text-textSecondary w-14 shrink-0 mt-0.5">Priority #{idx + 1}</span>
-                      <div className="flex-1 pl-3 border-l-2 border-accent/20">
-                        <p className="text-xs font-bold text-textPrimary">{priority}</p>
-                        <p className="text-[10px] text-textSecondary">Execution Target</p>
+                  {Array.isArray(summary?.topPriorities) &&
+                    summary.topPriorities.map((priority: string, idx: number) => (
+                      <div key={idx} className="flex gap-3 items-start">
+                        <span className="text-[11px] font-bold text-[#47516D] dark:text-[#B9C4DE] w-16 shrink-0 mt-0.5">
+                          Priority #{idx + 1}
+                        </span>
+                        <div className="flex-1 pl-3 border-l-2 border-[#00DDF1]/35">
+                          <p className="text-sm font-semibold text-[#111735] dark:text-white">
+                            {priority}
+                          </p>
+                          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                            Execution Target
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               ) : (
-                <div className="py-8 text-center space-y-3">
-                  <p className="text-xs text-textSecondary font-semibold">Morning check-in is pending.</p>
+                <div className="py-10 text-center space-y-4">
+                  <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+                    Morning check-in is pending.
+                  </p>
                   <button
+                    type="button"
                     onClick={() => setMorningModal(true)}
-                    className="inline-block px-3 py-1.5 text-[10px] font-bold text-white bg-primary rounded-button shadow-sm hover:opacity-90 active:scale-95 transition-all"
+                    className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold shadow-md"
                   >
                     Complete Check-in
                   </button>
@@ -413,191 +569,317 @@ export default function Dashboard() {
               )}
             </div>
           </div>
-          <Link href="/activities" className="text-xs text-primary font-bold hover:underline flex items-center gap-1 mt-2">
-            View Full Schedule <ChevronRight size={12} />
+
+          <Link
+            href="/activities"
+            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+          >
+            View Full Schedule <ChevronRight size={14} />
           </Link>
         </motion.div>
 
-        {/* Time Allocation Custom Visualizer */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-6 shadow-card hover:shadow-hover transition-all duration-300 flex flex-col justify-between h-[390px]">
+        {/* Time Allocation */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+        >
           <div>
-            <h2 className="text-sm font-extrabold text-textPrimary mb-4">Time Allocation</h2>
-            <div className="flex flex-col gap-4">
-              <div className="space-y-3">
-                {[
-                  { label: 'Deep Work', minutes: todayOverview?.deepWorkSummary?.totalMinutes ?? 0, color: 'bg-primary' },
-                  { label: 'Other Activities', minutes: todayOverview?.activitiesSummary?.totalMinutes ?? 0, color: 'bg-accent' },
-                ].map((leg, idx) => {
-                  const total = (todayOverview?.deepWorkSummary?.totalMinutes ?? 0) + (todayOverview?.activitiesSummary?.totalMinutes ?? 0)
-                  const percent = total > 0 ? Math.round((leg.minutes / total) * 100) : 0
-                  return (
-                    <div key={idx} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs font-semibold">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-2.5 h-2.5 rounded-full ${leg.color}`} />
-                          <span className="text-textSecondary">{leg.label}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-textPrimary">
-                          <span>{formatMinutes(leg.minutes)}</span>
-                          <span className="text-textSecondary text-[10px] font-bold">({percent}%)</span>
-                        </div>
-                      </div>
-                      <div className="h-1.5 bg-background dark:bg-border/60 rounded-full overflow-hidden">
-                        <div className={`h-full ${leg.color} rounded-full`} style={{ width: `${percent}%` }} />
-                      </div>
-                    </div>
-                  )
-                })}
+            <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white mb-6">
+              Time Allocation
+            </h2>
+
+            {/* Donut + Legend */}
+            <div className="flex items-center justify-center mb-6">
+              <div className="relative w-32 h-32 flex items-center justify-center">
+                <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    className="stroke-[#EDF1FF] dark:stroke-white/10"
+                    strokeWidth="12"
+                    fill="none"
+                  />
+                  {dwPct > 0 && (
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="38"
+                      stroke="#6C3BFF"
+                      strokeWidth="12"
+                      fill="none"
+                      strokeDasharray={`${2 * Math.PI * 38}`}
+                      strokeDashoffset={`${2 * Math.PI * 38 * (1 - dwPct / 100)}`}
+                      strokeLinecap="round"
+                    />
+                  )}
+                </svg>
+                <div className="absolute text-center">
+                  <span className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                    {formatMinutes(deepWorkTotal)}
+                  </span>
+                  <span className="block text-[10px] text-[#47516D] dark:text-[#B9C4DE]">
+                    Total Today
+                  </span>
+                </div>
               </div>
             </div>
+
+            <div className="space-y-4">
+              {[
+                {
+                  label: 'Deep Work',
+                  minutes: dwMinutes,
+                  percent: dwPct,
+                  color: 'bg-[#6C3BFF]',
+                },
+                {
+                  label: 'Other Activities',
+                  minutes: actMinutes,
+                  percent: actPct,
+                  color: 'bg-[#00DDF1]',
+                },
+              ].map((leg) => (
+                <div key={leg.label} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <div className="flex items-center gap-2">
+                      <span className={`w-2.5 h-2.5 rounded-full ${leg.color}`} />
+                      <span className="text-[#47516D] dark:text-[#B9C4DE]">{leg.label}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[#111735] dark:text-white">
+                      <span>{formatMinutes(leg.minutes)}</span>
+                      <span className="text-[#47516D] dark:text-[#B9C4DE] text-[11px]">
+                        ({leg.percent}%)
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full ${leg.color} rounded-full transition-all duration-500`}
+                      style={{ width: `${leg.percent}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-          <Link href="/activities" className="text-xs text-primary font-bold hover:underline flex items-center gap-1 mt-2">
-            View Analytics <ChevronRight size={12} />
+
+          <Link
+            href="/activities"
+            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+          >
+            View Analytics <ChevronRight size={14} />
           </Link>
         </motion.div>
 
-        {/* Custom Capability Radar Visualizer Card */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-6 shadow-card hover:shadow-hover transition-all duration-300 flex flex-col justify-between h-[390px]">
+        {/* Capability Index Radar */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+        >
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-extrabold text-textPrimary">Capability Index</h2>
-              <span className="text-[10px] text-textSecondary font-bold bg-background dark:bg-white/5 px-2.5 py-0.5 rounded-full border border-border">Core skills</span>
+              <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+                Capability Index
+              </h2>
+              <span className="text-[11px] font-semibold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-1 rounded-full">
+                Core skills
+              </span>
             </div>
-            {/* Visual Custom Polygon SVG for Radar Index */}
-            <div className="relative h-44 w-full flex items-center justify-center">
-              <svg viewBox="0 0 100 100" className="w-40 h-40">
-                {/* Outer grid */}
-                <polygon points="50,5 95,38 78,90 22,90 5,38" className="stroke-border dark:stroke-border/40 fill-none" strokeWidth="0.5" />
-                <polygon points="50,20 83,44 71,80 29,80 17,44" className="stroke-border dark:stroke-border/40 fill-none" strokeWidth="0.5" />
-                <polygon points="50,35 71,50 63,70 37,70 29,50" className="stroke-border dark:stroke-border/40 fill-none" strokeWidth="0.5" />
-                
-                {/* Center lines */}
-                <line x1="50" y1="50" x2="50" y2="5" className="stroke-border dark:stroke-border/40" strokeWidth="0.5" />
-                <line x1="50" y1="50" x2="95" y2="38" className="stroke-border dark:stroke-border/40" strokeWidth="0.5" />
-                <line x1="50" y1="50" x2="78" y2="90" className="stroke-border dark:stroke-border/40" strokeWidth="0.5" />
-                <line x1="50" y1="50" x2="22" y2="90" className="stroke-border dark:stroke-border/40" strokeWidth="0.5" />
-                <line x1="50" y1="50" x2="5" y2="38" className="stroke-border dark:stroke-border/40" strokeWidth="0.5" />
 
-                {/* Score Polygon overlay */}
-                <polygon points="50,20 86,40 70,82 32,76 15,41" className="stroke-primary fill-primary/10 dark:fill-primary/20 animate-pulse-ring" strokeWidth="2" />
+            <div className="relative h-48 w-full flex items-center justify-center">
+              <svg viewBox="0 0 100 100" className="w-44 h-44">
+                <polygon
+                  points="50,5 95,38 78,90 22,90 5,38"
+                  className="stroke-[#6C3BFF]/25 dark:stroke-white/15 fill-none"
+                  strokeWidth="0.7"
+                />
+                <polygon
+                  points="50,20 83,44 71,80 29,80 17,44"
+                  className="stroke-[#6C3BFF]/20 dark:stroke-white/10 fill-none"
+                  strokeWidth="0.7"
+                />
+                <polygon
+                  points="50,35 71,50 63,70 37,70 29,50"
+                  className="stroke-[#6C3BFF]/15 dark:stroke-white/10 fill-none"
+                  strokeWidth="0.7"
+                />
+                <line x1="50" y1="50" x2="50" y2="5" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                <line x1="50" y1="50" x2="95" y2="38" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                <line x1="50" y1="50" x2="78" y2="90" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                <line x1="50" y1="50" x2="22" y2="90" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                <line x1="50" y1="50" x2="5" y2="38" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+
+                <polygon
+                  points="50,20 86,40 70,82 32,76 15,41"
+                  stroke="#00DDF1"
+                  fill="rgba(108, 59, 255, 0.22)"
+                  strokeWidth="2"
+                />
               </svg>
-              {/* Simple Legend labels overlay */}
-              <div className="absolute top-1 text-[8px] font-bold text-textSecondary uppercase">Strategy</div>
-              <div className="absolute right-1 top-[42%] text-[8px] font-bold text-textSecondary uppercase">Speed</div>
-              <div className="absolute right-4 bottom-2 text-[8px] font-bold text-textSecondary uppercase">Quality</div>
-              <div className="absolute left-4 bottom-2 text-[8px] font-bold text-textSecondary uppercase">Focus</div>
-              <div className="absolute left-1 top-[42%] text-[8px] font-bold text-textSecondary uppercase">Scale</div>
+              <span className="absolute top-0 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
+                Strategy
+              </span>
+              <span className="absolute right-1 top-[42%] text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
+                Speed
+              </span>
+              <span className="absolute right-4 bottom-1 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
+                Quality
+              </span>
+              <span className="absolute left-4 bottom-1 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
+                Focus
+              </span>
+              <span className="absolute left-1 top-[42%] text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
+                Scale
+              </span>
             </div>
-            
-            <div className="space-y-1.5 pt-2 text-[11px] font-semibold text-textSecondary">
+
+            <div className="space-y-2 pt-3 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
               <div className="flex justify-between">
                 <span>Overall capability score</span>
-                <span className="text-textPrimary">{Math.round(currentCapability * 10) / 10}/10</span>
+                <span className="text-[#111735] dark:text-white font-bold">
+                  {Math.round(currentCapability * 10) / 10}/10
+                </span>
               </div>
               <div className="flex justify-between">
                 <span>Active skills tracking</span>
-                <span className="text-textPrimary">{analytics?.skillDistribution?.length || 0} skills</span>
+                <span className="text-[#111735] dark:text-white font-bold">
+                  {analytics?.skillDistribution?.length || 0} skills
+                </span>
               </div>
             </div>
           </div>
-          <Link href="/skills" className="text-xs text-primary font-bold hover:underline flex items-center gap-1 self-start mt-2">
-            Audit Skills <ChevronRight size={12} />
+
+          <Link
+            href="/skills"
+            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+          >
+            Audit Skills <ChevronRight size={14} />
           </Link>
         </motion.div>
       </motion.div>
 
-      {/* Bottom Section: AI Recommendation & Recent Activities & Weekly performance */}
+      {/* Bottom Section: AI Coach Insight & Recent Reviews */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
       >
-        {/* AI Recommendation Card */}
-        <motion.div variants={cardVariants} className="lg:col-span-2 bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent border border-primary/20 dark:border-primary/30 flex flex-col justify-between p-6 rounded-card shadow-card hover:shadow-hover transition-all duration-300">
+        <motion.div
+          variants={cardVariants}
+          className="lg:col-span-2 zn-app-card-neon p-6 sm:p-7 flex flex-col justify-between"
+        >
           <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2.5 rounded-xl bg-primary text-white shadow-sm flex items-center justify-center">
-                <Brain size={18} strokeWidth={2.2} />
+            <div className="flex items-center gap-3">
+              <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white shadow-md flex items-center justify-center shrink-0">
+                <Brain size={20} />
               </span>
               <div>
-                <h2 className="text-sm font-extrabold text-textPrimary">AI Coach Insight</h2>
-                <p className="text-[10px] text-textSecondary font-bold">Personalized CEO OS recommendation</p>
+                <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+                  AI Coach Insight
+                </h2>
+                <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  Personalized CEO OS recommendation
+                </p>
               </div>
             </div>
-            <p className="text-xs sm:text-sm leading-relaxed text-textPrimary font-medium">
-              {summary?.aiReady 
-                ? "Your dashboard context is updated. Your AI Coach predicts optimal execution periods. Go to the Coach cockpit to review strategic priorities."
-                : "Welcome to Zero Noise. Complete your daily reflection and log deep work blocks to generate dynamic AI coaching recommendations."
-              }
+            <p className="text-sm sm:text-base leading-relaxed text-[#111735] dark:text-[#F8FAFF]">
+              {summary?.aiReady
+                ? 'Your dashboard context is updated. Your AI Coach predicts optimal execution periods. Go to the Coach cockpit to review strategic priorities.'
+                : 'Welcome to Zero Noise. Complete your daily reflection and log deep work blocks to generate dynamic AI coaching recommendations.'}
             </p>
           </div>
           <div className="pt-6">
-            <Link href="/coach" className="px-4 py-2.5 rounded-button bg-primary hover:bg-primary-hover text-white flex items-center gap-2 text-xs font-bold w-fit shadow-md hover:scale-[1.02] active:scale-95 transition-all">
-              <MessageSquare size={14} /> Chat with Coach
+            <Link
+              href="/coach"
+              className="px-5 py-2.5 zn-app-btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-md"
+            >
+              <MessageSquare size={15} /> Chat with Coach
             </Link>
           </div>
         </motion.div>
 
-        {/* Quick Actions & Recent Activities list */}
-        <motion.div variants={cardVariants} className="bg-surface/50 border border-border rounded-card p-6 shadow-card hover:shadow-hover transition-all duration-300 flex flex-col justify-between">
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between"
+        >
           <div className="space-y-4">
-            <h2 className="text-sm font-extrabold text-textPrimary">Recent Reviews & Logs</h2>
-            <div className="space-y-3.5 text-xs">
-              <div className="flex items-center justify-between py-2 border-b border-border">
+            <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+              Recent Reviews &amp; Logs
+            </h2>
+            <div className="space-y-3 text-xs sm:text-sm">
+              <div className="flex items-center justify-between py-2.5 border-b border-[#6C3BFF]/10 dark:border-white/10">
                 <div>
-                  <p className="font-bold text-textPrimary">Daily Reflection</p>
-                  <p className="text-textSecondary text-[10px]">{summary?.latestReview ? new Date(summary.latestReview.date).toLocaleDateString() : 'Today'}</p>
+                  <p className="font-bold text-[#111735] dark:text-white">Daily Reflection</p>
+                  <p className="text-[#47516D] dark:text-[#B9C4DE] text-xs">
+                    {summary?.latestReview
+                      ? new Date(summary.latestReview.date).toLocaleDateString()
+                      : 'Today'}
+                  </p>
                 </div>
-                <span className="text-[10px] text-success font-bold flex items-center gap-1">
-                  <CheckCircle2 size={12} strokeWidth={2.2} /> {summary?.latestReview ? 'Logged' : 'Pending'}
+                <span className="text-xs font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+                  <CheckCircle2 size={14} />{' '}
+                  {summary?.latestReview ? 'Logged' : 'Pending'}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-border">
+              <div className="flex items-center justify-between py-2.5 border-b border-[#6C3BFF]/10 dark:border-white/10">
                 <div>
-                  <p className="font-bold text-textPrimary">Active Goals</p>
-                  <p className="text-textSecondary text-[10px]">Current Target</p>
+                  <p className="font-bold text-[#111735] dark:text-white">Active Goals</p>
+                  <p className="text-[#47516D] dark:text-[#B9C4DE] text-xs">Current Target</p>
                 </div>
-                <span className="text-[10px] text-success font-bold flex items-center gap-1">
-                  <CheckCircle2 size={12} strokeWidth={2.2} /> {summary?.currentGoalsCount || 0} active
+                <span className="text-xs font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+                  <CheckCircle2 size={14} /> {summary?.currentGoalsCount || 0} active
                 </span>
               </div>
             </div>
           </div>
-          <Link href="/reviews" className="text-xs text-primary font-bold hover:underline flex items-center gap-1 mt-2">
-            View All Reviews <ChevronRight size={12} />
+
+          <Link
+            href="/reviews"
+            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4"
+          >
+            View All Reviews <ChevronRight size={14} />
           </Link>
         </motion.div>
       </motion.div>
 
-      {/* Activity Add Modal */}
+      {/* Add Activity Modal */}
       <Modal open={activityModal} onClose={() => setActivityModal(false)} title="Add Activity">
         {saveSuccess ? (
           <div className="py-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-success/15 text-success flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[#00DDF1]/15 text-[#00DDF1] flex items-center justify-center mx-auto">
               <CheckCircle2 size={24} />
             </div>
-            <h3 className="text-sm font-bold text-textPrimary">Activity Logged Successfully!</h3>
-            <p className="text-xs text-textSecondary">Your metrics are refreshing in the background...</p>
+            <h3 className="text-sm font-bold text-[#111735] dark:text-white">
+              Activity Logged Successfully!
+            </h3>
+            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+              Your metrics are refreshing in the background...
+            </p>
           </div>
         ) : (
           <form className="space-y-4" onSubmit={handleSaveActivity}>
             <div className="space-y-1.5">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Title</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                Title
+              </label>
               <input
                 required
                 value={actTitle}
-                onChange={e => setActTitle(e.target.value)}
-                className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                onChange={(e) => setActTitle(e.target.value)}
+                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 placeholder="Activity name"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Category</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                Category
+              </label>
               <select
                 value={actCategory}
-                onChange={e => setActCategory(e.target.value as any)}
-                className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                onChange={(e) => setActCategory(e.target.value as typeof actCategory)}
+                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
               >
                 <option value="Build">Build</option>
                 <option value="Sell">Sell</option>
@@ -609,36 +891,46 @@ export default function Dashboard() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Duration (min)</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Duration (min)
+                </label>
                 <input
                   required
                   type="number"
                   value={actDuration}
-                  onChange={e => setActDuration(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                  onChange={(e) => setActDuration(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="60"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Value Score (1-10)</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Value Score (1-10)
+                </label>
                 <input
                   required
                   type="number"
                   value={actValueScore}
-                  onChange={e => setActValueScore(Number(e.target.value))}
-                  className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                  onChange={(e) => setActValueScore(Number(e.target.value))}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="8"
                   min="1"
                   max="10"
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-4 border-t border-border/40 mt-6">
-              <button type="button" onClick={() => setActivityModal(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Cancel</button>
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+              <button
+                type="button"
+                onClick={() => setActivityModal(false)}
+                className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              >
+                Cancel
+              </button>
               <button
                 type="submit"
                 disabled={createActivityMutation.isPending}
-                className="px-4 py-2 rounded-button bg-gradient-to-r from-primary to-secondary text-white text-xs font-bold hover:opacity-90 transition-all shadow-md disabled:opacity-50"
+                className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
               >
                 {createActivityMutation.isPending ? 'Saving...' : 'Save Activity'}
               </button>
@@ -651,28 +943,51 @@ export default function Dashboard() {
       <Modal open={morningModal} onClose={() => setMorningModal(false)} title="Morning Check-in">
         {morningSuccess ? (
           <div className="p-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-success/15 border border-success/30 flex items-center justify-center text-success text-lg mx-auto">✓</div>
-            <h3 className="text-sm font-bold text-textPrimary">Morning Check-in Saved!</h3>
-            <p className="text-xs text-textSecondary">Your daily intentions are locked in. Execute with clarity.</p>
+            <div className="w-12 h-12 rounded-full bg-[#00DDF1]/15 border border-[#00DDF1]/30 flex items-center justify-center text-[#00DDF1] text-lg mx-auto">
+              ✓
+            </div>
+            <h3 className="text-sm font-bold text-[#111735] dark:text-white">
+              Morning Check-in Saved!
+            </h3>
+            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+              Your daily intentions are locked in. Execute with clarity.
+            </p>
           </div>
         ) : (
           <form onSubmit={handleMorningSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">State of mind / Energy Level ({morningEnergy}/10)</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                State of mind / Energy Level ({morningEnergy}/10)
+              </label>
               <div className="flex gap-2">
                 {[
-                  { val: 9, icon: Smile, label: 'Optimal (9)', color: 'text-success bg-success/10 border-success/30' },
-                  { val: 7, icon: Meh, label: 'Steady (7)', color: 'text-primary bg-primary/10 border-primary/20' },
-                  { val: 4, icon: Frown, label: 'Drained (4)', color: 'text-danger bg-danger/10 border-danger/20' },
+                  {
+                    val: 9,
+                    icon: Smile,
+                    label: 'Optimal (9)',
+                    color: 'text-[#00DDF1] bg-[#00DDF1]/12 border-[#00DDF1]/40',
+                  },
+                  {
+                    val: 7,
+                    icon: Meh,
+                    label: 'Steady (7)',
+                    color: 'text-[#6C3BFF] bg-[#6C3BFF]/12 border-[#6C3BFF]/40',
+                  },
+                  {
+                    val: 4,
+                    icon: Frown,
+                    label: 'Drained (4)',
+                    color: 'text-red-500 bg-red-500/12 border-red-500/40',
+                  },
                 ].map((m) => (
                   <button
                     type="button"
                     key={m.val}
                     onClick={() => setMorningEnergy(m.val)}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-button border text-xs font-bold transition-all ${
+                    className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
                       morningEnergy === m.val
-                        ? `${m.color} ring-2 ring-primary/20 scale-[1.02]`
-                        : 'bg-surface text-textSecondary border-border hover:bg-background/80'
+                        ? `${m.color} ring-2 ring-[#6C3BFF]/20`
+                        : 'bg-white dark:bg-[#090D20]/60 text-[#47516D] dark:text-[#B9C4DE] border-[#6C3BFF]/15 dark:border-white/10'
                     }`}
                   >
                     <m.icon size={15} />
@@ -683,59 +998,74 @@ export default function Dashboard() {
             </div>
 
             <div className="space-y-2 pt-2">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Top priorities for today (1 - 3 objectives)</label>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                Top priorities for today (1 - 3 objectives)
+              </label>
               <input
                 required
                 value={p1}
-                onChange={e => setP1(e.target.value)}
-                className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                onChange={(e) => setP1(e.target.value)}
+                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 placeholder="Priority 1 (Required)"
               />
               <input
                 value={p2}
-                onChange={e => setP2(e.target.value)}
-                className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                onChange={(e) => setP2(e.target.value)}
+                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 placeholder="Priority 2 (Optional)"
               />
               <input
                 value={p3}
-                onChange={e => setP3(e.target.value)}
-                className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                onChange={(e) => setP3(e.target.value)}
+                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 placeholder="Priority 3 (Optional)"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Target Practice Skill</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Target Practice Skill
+                </label>
                 <select
                   value={mainSkill}
-                  onChange={e => setMainSkill(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                  onChange={(e) => setMainSkill(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 >
                   <option value="">No Skill Selected</option>
-                  {Array.isArray(skillsData?.data) && skillsData.data.map((s: any) => (
-                    <option key={s.id} value={s.name}>{s.name}</option>
-                  ))}
+                  {Array.isArray(skillsData?.data) &&
+                    skillsData.data.map((s: { id: string; name: string }) => (
+                      <option key={s.id} value={s.name}>
+                        {s.name}
+                      </option>
+                    ))}
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Identified Risks</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Identified Risks
+                </label>
                 <input
                   value={risks}
-                  onChange={e => setRisks(e.target.value)}
-                  className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                  onChange={(e) => setRisks(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="e.g. blockers, meeting fatigue"
                 />
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-6 border-t border-border/40 mt-6">
-              <button type="button" onClick={() => setMorningModal(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Cancel</button>
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+              <button
+                type="button"
+                onClick={() => setMorningModal(false)}
+                className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              >
+                Cancel
+              </button>
               <button
                 type="submit"
                 disabled={morningMutation.isPending}
-                className="px-4 py-2 rounded-button bg-gradient-to-r from-primary to-secondary text-white text-xs font-bold hover:opacity-90 transition-all shadow-md disabled:opacity-50"
+                className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
               >
                 {morningMutation.isPending ? 'Saving...' : 'Submit Intentions'}
               </button>

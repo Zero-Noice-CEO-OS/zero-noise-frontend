@@ -7,19 +7,17 @@ import {
   ArrowLeft,
   Edit2,
   Trash2,
-  Calendar,
-  Target,
   TrendingUp,
   CheckCircle,
-  Briefcase,
-  Layers,
-  Info,
   Clock,
   Sparkles,
-  ListTodo
+  ListTodo,
+  ChevronRight,
 } from 'lucide-react'
 import Modal from '@/components/Modal'
 import { useGoal, useArchiveGoalMutation } from '@/hooks/useGoals'
+
+type GoalTab = 'overview' | 'activities' | 'deepwork' | 'history' | 'updates' | 'insight'
 
 export default function GoalDetail() {
   const params = useParams()
@@ -28,9 +26,8 @@ export default function GoalDetail() {
   const id = (params?.id as string) || (searchParams?.get('id') as string)
 
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<'overview' | 'activities' | 'deepwork' | 'history' | 'updates' | 'insight'>('overview')
+  const [activeTab, setActiveTab] = useState<GoalTab>('overview')
 
-  // Queries & Mutations
   const goalQuery = useGoal(id)
   const archiveMutation = useArchiveGoalMutation()
 
@@ -53,32 +50,39 @@ export default function GoalDetail() {
 
   if (goalQuery.isLoading) {
     return (
-      <div className="space-y-6 pb-16 flex flex-col items-center justify-center min-h-[300px]">
-        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        <p className="text-xs text-textSecondary font-bold mt-4 uppercase tracking-wider">Syncing goal variables...</p>
+      <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[300px]">
+        <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
+        <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
+          Syncing goal variables...
+        </p>
       </div>
     )
   }
 
   if (!goal) {
     return (
-      <div className="space-y-6 pb-16 animate-fade-in">
-        <Link href="/goals" className="inline-flex items-center gap-1.5 text-xs font-bold text-textSecondary hover:text-primary transition-colors">
-          <ArrowLeft size={14} /> Back to Goals
+      <div className="space-y-6 pb-16">
+        <Link
+          href="/goals"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+        >
+          <ArrowLeft size={15} /> Back to Goals
         </Link>
-        <div className="bg-surface/50 border border-border rounded-card p-12 text-center text-xs text-textSecondary font-semibold">
+        <div className="zn-app-card p-12 text-center text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
           Goal not found.
         </div>
       </div>
     )
   }
 
-  // Use the exact calculated value from the backend to ensure zero mismatch
   const progressPercent = goal.progress
 
-  // Format currency/number metrics
   const formatMetricValue = (val: number) => {
-    if (goal.metric.toLowerCase().includes('dollar') || goal.metric.toLowerCase().includes('mrr') || goal.metric.includes('$')) {
+    if (
+      goal.metric.toLowerCase().includes('dollar') ||
+      goal.metric.toLowerCase().includes('mrr') ||
+      goal.metric.includes('$')
+    ) {
       return `$${val.toLocaleString()}`
     }
     return val.toLocaleString()
@@ -86,151 +90,202 @@ export default function GoalDetail() {
 
   const timeRemaining = new Date(goal.deadline).getTime() - new Date().getTime()
   const daysRemaining = Math.max(0, Math.ceil(timeRemaining / (1000 * 60 * 60 * 24)))
+  const isHealthy = goal.status === 'Completed' || goal.status === 'On Track'
+  const isBehind =
+    goal.status === 'Behind Schedule' || goal.status === 'At Risk' || goal.status === 'Overdue'
 
   return (
-    <div className="space-y-6 pb-16 animate-fade-in">
+    <div className="space-y-6 pb-16">
       {/* Breadcrumbs */}
-      <div className="flex items-center gap-1.5 text-xs font-bold text-textSecondary">
-        <Link href="/goals" className="hover:text-primary transition-colors">Goals</Link>
-        <span>&gt;</span>
-        <span className="text-textPrimary truncate max-w-[200px]">{goal.title}</span>
-      </div>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+        <Link href="/goals" className="hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors">
+          Goals
+        </Link>
+        <ChevronRight size={13} />
+        <span className="text-[#111735] dark:text-white truncate max-w-[260px]">{goal.title}</span>
+      </nav>
 
-      {/* Title & Actions Row */}
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-black text-textPrimary tracking-tight">{goal.title}</h1>
-          <span className="text-[9px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border bg-primary/10 text-primary border-primary/20">{goal.level}</span>
-          <span className={`text-[9px] font-extrabold px-2.5 py-0.5 rounded-full border ${
-            goal.status === 'Completed' || goal.status === 'On Track'
-              ? 'bg-success/10 text-success border-success/20'
-              : goal.status === 'At Risk'
-              ? 'bg-warning/10 text-warning border-warning/20'
-              : 'bg-danger/10 text-danger border-danger/20'
-          }`}>{goal.status}</span>
+      {/* Header Banner */}
+      <div className="zn-app-card p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#8A65F7] border-[#6C3BFF]/25">
+              {goal.level}
+            </span>
+            <span
+              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                isHealthy
+                  ? 'bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] border-[#00DDF1]/30'
+                  : goal.status === 'At Risk'
+                    ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                    : 'bg-red-500/12 text-red-600 dark:text-red-400 border-red-500/25'
+              }`}
+            >
+              {goal.status}
+            </span>
+          </div>
+          <h1
+            className="zn-app-heading font-bold text-[#111735] dark:text-white leading-tight break-words"
+            style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.15rem)' }}
+          >
+            {goal.title}
+          </h1>
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex flex-wrap gap-2.5 shrink-0">
           <Link
             href={`/goals/edit/?id=${id}`}
-            className="px-4 py-2.5 rounded-button bg-surface border border-border text-textPrimary font-bold text-xs hover:bg-background/80 transition-all flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white font-semibold text-xs sm:text-sm hover:border-[#6C3BFF]/50 transition-all inline-flex items-center gap-1.5"
           >
-            <Edit2 size={13} /> Edit Goal
+            <Edit2 size={14} /> Edit Goal
           </Link>
           <button
+            type="button"
             onClick={() => setDeleteOpen(true)}
-            className="px-4 py-2.5 rounded-button bg-[#FF4F5E]/10 border border-[#FF4F5E]/20 text-[#FF4F5E] font-bold text-xs hover:bg-[#FF4F5E]/20 transition-all flex items-center gap-1.5 shadow-sm"
+            className="px-4 py-2.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 font-semibold text-xs sm:text-sm hover:bg-red-500/20 transition-all inline-flex items-center gap-1.5"
           >
-            <Trash2 size={13} /> Archive Goal
+            <Trash2 size={14} /> Archive Goal
           </button>
         </div>
       </div>
 
-      {/* Performance Summary Metrics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-        
-        {/* Progress Card */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-3">
-          <span className="text-[10px] font-extrabold uppercase text-textSecondary">Progress</span>
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-black text-primary">{progressPercent}%</span>
+      {/* 5 Summary Metric Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
+        <div className="zn-app-card p-5 space-y-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            Progress
+          </span>
+          <div className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+            {progressPercent}%
           </div>
-          <div className="w-full h-1.5 bg-background rounded-full overflow-hidden">
-            <div className="h-full bg-gradient-to-r from-primary to-secondary rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+          <div className="w-full h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}
+            />
           </div>
-          <span className="text-[9px] text-textSecondary font-bold mt-1 block">
+          <span className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-semibold block">
             {formatMetricValue(goal.currentValue)} / {formatMetricValue(goal.target)}
           </span>
         </div>
 
-        {/* Target Card */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card flex flex-col justify-between">
-          <span className="text-[10px] font-extrabold uppercase text-textSecondary block">Target</span>
-          <p className="text-xl font-black text-textPrimary mt-2">{formatMetricValue(goal.target)}</p>
-          <span className="text-[9px] text-textSecondary font-semibold">{goal.metric}</span>
-        </div>
-
-        {/* Baseline Card */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card flex flex-col justify-between">
-          <span className="text-[10px] font-extrabold uppercase text-textSecondary block">Baseline</span>
-          <p className="text-xl font-black text-textPrimary mt-2">{formatMetricValue(goal.baseline)}</p>
-          <span className="text-[9px] text-textSecondary font-semibold">starting value</span>
-        </div>
-
-        {/* Target Date Card */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card flex flex-col justify-between">
-          <span className="text-[10px] font-extrabold uppercase text-textSecondary block">Target Date</span>
-          <p className="text-xs font-black text-textPrimary mt-2">
-            {new Date(goal.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+        <div className="zn-app-card p-5 flex flex-col justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            Target
+          </span>
+          <p className="zn-app-heading text-2xl font-bold text-[#111735] dark:text-white mt-2">
+            {formatMetricValue(goal.target)}
           </p>
-          <span className="text-[9px] text-success font-bold">({daysRemaining} days left)</span>
+          <span className="text-xs text-[#47516D] dark:text-[#B9C4DE]">{goal.metric}</span>
         </div>
 
-        {/* Pace Status */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card flex flex-col justify-between">
-          <span className="text-[10px] font-extrabold uppercase text-textSecondary block">Days behind pace</span>
-          <p className={`text-xl font-black mt-2 ${
-            goal.status === 'Behind Schedule' || goal.status === 'At Risk' || goal.status === 'Overdue'
-              ? 'text-danger'
-              : 'text-success'
-          }`}>{goal.pace}</p>
-          <span className={`text-[9px] font-bold ${
-            goal.status === 'Behind Schedule' || goal.status === 'At Risk' || goal.status === 'Overdue'
-              ? 'text-danger'
-              : 'text-success'
-          }`}>● {goal.status}</span>
+        <div className="zn-app-card p-5 flex flex-col justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            Baseline
+          </span>
+          <p className="zn-app-heading text-2xl font-bold text-[#111735] dark:text-white mt-2">
+            {formatMetricValue(goal.baseline)}
+          </p>
+          <span className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Starting value</span>
         </div>
-      </div>
 
-      {/* Tabs Menu */}
-      <div className="flex gap-2 overflow-x-auto border-b border-border/60 pb-1">
-        {[
-          { id: 'overview', label: 'Overview' },
-          { id: 'activities', label: `Linked Activities (${activities.length})` },
-          { id: 'deepwork', label: `Linked Deep Work (${deepWorkSessions.length})` },
-          { id: 'history', label: 'Progress History' },
-          { id: 'updates', label: 'Updates' },
-          { id: 'insight', label: 'AI Insight' },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
-            className={`px-4 py-2 text-xs font-bold transition-all relative whitespace-nowrap ${
-              activeTab === tab.id ? 'text-primary dark:text-white border-b-2 border-primary' : 'text-textSecondary hover:text-textPrimary'
+        <div className="zn-app-card p-5 flex flex-col justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            Target Date
+          </span>
+          <p className="zn-app-heading text-base sm:text-lg font-bold text-[#111735] dark:text-white mt-2">
+            {new Date(goal.deadline).toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric',
+            })}
+          </p>
+          <span className="text-xs text-[#0099AD] dark:text-[#00DDF1] font-semibold">
+            ({daysRemaining} days left)
+          </span>
+        </div>
+
+        <div className="zn-app-card p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            Days behind pace
+          </span>
+          <p
+            className={`zn-app-heading text-xl font-bold mt-2 ${
+              isBehind ? 'text-red-500' : 'text-[#0099AD] dark:text-[#00DDF1]'
             }`}
           >
-            {tab.label}
-          </button>
-        ))}
+            {goal.pace}
+          </p>
+          <span
+            className={`text-xs font-semibold ${
+              isBehind ? 'text-red-500' : 'text-[#0099AD] dark:text-[#00DDF1]'
+            }`}
+          >
+            ● {goal.status}
+          </span>
+        </div>
       </div>
 
-      {/* Workspace Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Left/Middle Column (dynamic depending on tab) */}
+      {/* Scrollable 6-Tab Bar */}
+      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none" role="tablist" aria-label="Goal sections">
+        {(
+          [
+            { id: 'overview', label: 'Overview' },
+            { id: 'activities', label: `Linked Activities (${activities.length})` },
+            { id: 'deepwork', label: `Linked Deep Work (${deepWorkSessions.length})` },
+            { id: 'history', label: 'Progress History' },
+            { id: 'updates', label: 'Updates' },
+            { id: 'insight', label: 'AI Insight' },
+          ] as { id: GoalTab; label: string }[]
+        ).map((tab) => {
+          const active = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                active
+                  ? 'zn-app-btn-primary text-white shadow-sm'
+                  : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40'
+              }`}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Tab Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-6">
           {activeTab === 'overview' && (
             <>
-              {/* Goal Details & Progress Timeline */}
-              <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Progress Timeline</h3>
-                
-                {/* Timeline Line Chart representation */}
+              {/* Progress Timeline */}
+              <div className="zn-app-card p-6 space-y-4">
+                <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  Progress Timeline
+                </h2>
+
                 {timeline.length > 0 ? (
-                  <div className="pt-2">
-                    <div className="h-48 w-full relative flex items-end justify-between border-b border-l border-border/40 pb-2 pl-2">
-                      {/* Plotting points */}
+                  <div className="pt-2 pb-6">
+                    <div className="h-52 w-full relative border-b border-l border-[#6C3BFF]/20 dark:border-white/15">
                       <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
                         <polyline
                           fill="none"
-                          stroke="var(--color-primary, #6366F1)"
+                          stroke="#6C3BFF"
                           strokeWidth="2.5"
-                          points={timeline.map((pt: any, idx: number) => {
-                            const x = (idx / Math.max(1, timeline.length - 1)) * 100
-                            const y = 100 - pt.progress
-                            return `${x}%,${y}%`
-                          }).join(' ')}
+                          points={timeline
+                            .map((pt: { progress: number }, idx: number) => {
+                              const x = (idx / Math.max(1, timeline.length - 1)) * 100
+                              const y = 100 - pt.progress
+                              return `${x}%,${y}%`
+                            })
+                            .join(' ')}
                         />
-                        {timeline.map((pt: any, idx: number) => {
+                        {timeline.map((pt: { progress: number }, idx: number) => {
                           const x = (idx / Math.max(1, timeline.length - 1)) * 100
                           const y = 100 - pt.progress
                           return (
@@ -238,56 +293,81 @@ export default function GoalDetail() {
                               key={idx}
                               cx={`${x}%`}
                               cy={`${y}%`}
-                              r="4"
-                              className="fill-accent stroke-surface stroke-2 cursor-pointer hover:r-6 transition-all"
+                              r="4.5"
+                              fill="#00DDF1"
+                              stroke="#6C3BFF"
+                              strokeWidth="2"
                             />
                           )
                         })}
                       </svg>
-                      {/* X Axis labels */}
-                      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-[8px] text-textSecondary px-2 translate-y-4">
-                        {timeline.map((pt: any, i: number) => (
+                      <div className="absolute -bottom-6 left-0 right-0 flex justify-between text-[10px] text-[#47516D] dark:text-[#B9C4DE] px-1">
+                        {timeline.map((pt: { date: string }, i: number) => (
                           <span key={i}>{pt.date}</span>
                         ))}
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-textSecondary italic py-8 text-center">No progress history recorded yet.</p>
+                  <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
+                    No progress history recorded yet.
+                  </p>
                 )}
               </div>
 
               {/* Goal Details Parameters */}
-              <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Goal Details</h3>
-                <div className="grid grid-cols-2 gap-4 text-xs">
+              <div className="zn-app-card p-6 space-y-4">
+                <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  Goal Details
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Level</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{goal.level}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Level
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {goal.level}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Metric</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{goal.metric}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Metric
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {goal.metric}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Baseline</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{formatMetricValue(goal.baseline)}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Baseline
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {formatMetricValue(goal.baseline)}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Target</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{formatMetricValue(goal.target)}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Target
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {formatMetricValue(goal.target)}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Target Date</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{new Date(goal.deadline).toLocaleDateString()}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Target Date
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {new Date(goal.deadline).toLocaleDateString()}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Goal Priority</p>
-                    <p className="font-semibold text-primary uppercase mt-0.5">High</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] text-textSecondary font-bold uppercase">Created On</p>
-                    <p className="font-semibold text-textPrimary mt-0.5">{new Date(goal.createdAt).toLocaleDateString()}</p>
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase">
+                      Created On
+                    </p>
+                    <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
+                      {new Date(goal.createdAt).toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -295,209 +375,273 @@ export default function GoalDetail() {
           )}
 
           {activeTab === 'activities' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Linked Focus Activities</h3>
+            <div className="zn-app-card p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  Linked Focus Activities
+                </h2>
+                <Link
+                  href="/activities"
+                  className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                >
+                  Open Activities &rarr;
+                </Link>
+              </div>
               {activities.length > 0 ? (
-                <div className="space-y-3 pt-2">
-                  {activities.map((item: any, i: number) => (
+                <div className="space-y-3">
+                  {activities.map((item: { title: string; category: string }, i: number) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between py-3 px-4 border border-border bg-background/20 rounded-button hover:bg-background/40 transition-all"
+                      className="flex items-center justify-between py-3 px-4 rounded-xl border border-[#6C3BFF]/15 dark:border-white/10 bg-[#F7F8FF] dark:bg-[#090D20]/60"
                     >
                       <div className="flex items-center gap-2.5">
-                        <CheckCircle size={15} className="text-success" />
-                        <span className="text-xs font-semibold text-textPrimary">{item.title}</span>
+                        <CheckCircle size={16} className="text-[#0099AD] dark:text-[#00DDF1]" />
+                        <span className="text-xs sm:text-sm font-semibold text-[#111735] dark:text-white">
+                          {item.title}
+                        </span>
                       </div>
-                      <span className="text-xs text-textSecondary bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold border border-primary/20 uppercase tracking-wide text-[9px]">{item.category}</span>
+                      <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7]">
+                        {item.category}
+                      </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-textSecondary italic py-8 text-center">No activities currently linked to this goal.</p>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
+                  No activities currently linked to this goal.
+                </p>
               )}
             </div>
           )}
 
           {activeTab === 'deepwork' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Linked Deep Work Sessions</h3>
+            <div className="zn-app-card p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  Linked Deep Work Sessions
+                </h2>
+                <Link
+                  href="/deep-work"
+                  className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                >
+                  Open Deep Work &rarr;
+                </Link>
+              </div>
               {deepWorkSessions.length > 0 ? (
-                <div className="space-y-3 pt-2">
-                  {deepWorkSessions.map((item: any, i: number) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-between py-3.5 px-4 border border-border bg-background/20 rounded-button hover:bg-background/40 transition-all text-xs"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Clock size={15} className="text-primary" />
-                        <div>
-                          <p className="font-semibold text-textPrimary">{item.output || 'Focus Session'}</p>
-                          <p className="text-[10px] text-textSecondary mt-0.5">{new Date(item.startTime).toLocaleDateString()} • {item.durationMinutes} mins</p>
+                <div className="space-y-3">
+                  {deepWorkSessions.map(
+                    (
+                      item: {
+                        output?: string
+                        startTime: string
+                        durationMinutes: number
+                        deepWorkScore: number
+                      },
+                      i: number
+                    ) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between py-3.5 px-4 rounded-xl border border-[#6C3BFF]/15 dark:border-white/10 bg-[#F7F8FF] dark:bg-[#090D20]/60 text-xs sm:text-sm"
+                      >
+                        <div className="flex items-center gap-3">
+                          <Clock size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                          <div>
+                            <p className="font-semibold text-[#111735] dark:text-white">
+                              {item.output || 'Focus Session'}
+                            </p>
+                            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                              {new Date(item.startTime).toLocaleDateString()} •{' '}
+                              {item.durationMinutes} mins
+                            </p>
+                          </div>
                         </div>
+                        <span className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+                          Score: {item.deepWorkScore}/15
+                        </span>
                       </div>
-                      <span className="text-xs text-textSecondary font-bold">Score: {item.deepWorkScore}/15</span>
-                    </div>
-                  ))}
+                    )
+                  )}
                 </div>
               ) : (
-                <p className="text-xs text-textSecondary italic py-8 text-center">No Deep Work sessions linked to this goal.</p>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
+                  No Deep Work sessions linked to this goal.
+                </p>
               )}
             </div>
           )}
 
           {activeTab === 'history' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Progress History Logs</h3>
-              <div className="space-y-2">
-                {timeline.map((pt: any, i: number) => (
-                  <div key={i} className="flex justify-between py-2 border-b border-border/40 text-xs">
-                    <span className="text-textSecondary">{pt.date}</span>
-                    <span className="font-extrabold text-textPrimary">{formatMetricValue(pt.value)} ({pt.progress}%)</span>
-                  </div>
-                ))}
-              </div>
+            <div className="zn-app-card p-6 space-y-4">
+              <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                Progress History Logs
+              </h2>
+              {timeline.length > 0 ? (
+                <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
+                  {timeline.map(
+                    (pt: { date: string; value: number; progress: number }, i: number) => (
+                      <div key={i} className="flex justify-between py-3 text-xs sm:text-sm">
+                        <span className="text-[#47516D] dark:text-[#B9C4DE]">{pt.date}</span>
+                        <span className="font-bold text-[#111735] dark:text-white">
+                          {formatMetricValue(pt.value)} ({pt.progress}%)
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
+                  No progress history recorded yet.
+                </p>
+              )}
             </div>
           )}
 
           {activeTab === 'updates' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-textPrimary">Recent Updates</h3>
-              <div className="space-y-4">
-                {recentUpdates.map((upd: any, i: number) => (
-                  <div key={i} className="flex items-start gap-3 text-xs border-b border-border/40 pb-3 last:border-0">
-                    <span className="text-[10px] text-textSecondary bg-background px-2 py-1 rounded border border-border shrink-0">{upd.date}</span>
-                    <div>
-                      <p className="font-bold text-textPrimary">{upd.title}</p>
-                      <p className="text-[10px] text-textSecondary mt-0.5">{upd.type} Event Linked</p>
-                    </div>
-                  </div>
-                ))}
-                {recentUpdates.length === 0 && (
-                  <p className="text-xs text-textSecondary italic py-4 text-center">No update logs recorded.</p>
-                )}
-              </div>
+            <div className="zn-app-card p-6 space-y-4">
+              <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                Recent Updates
+              </h2>
+              {recentUpdates.length > 0 ? (
+                <div className="space-y-3">
+                  {recentUpdates.map(
+                    (upd: { date: string; title: string; type: string }, i: number) => (
+                      <div
+                        key={i}
+                        className="flex items-start gap-3 text-xs sm:text-sm border-b border-[#6C3BFF]/10 dark:border-white/10 pb-3 last:border-0"
+                      >
+                        <span className="text-[11px] font-semibold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-1 rounded-lg shrink-0">
+                          {upd.date}
+                        </span>
+                        <div>
+                          <p className="font-bold text-[#111735] dark:text-white">{upd.title}</p>
+                          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                            {upd.type} Event Linked
+                          </p>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </div>
+              ) : (
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
+                  No update logs recorded.
+                </p>
+              )}
             </div>
           )}
 
           {activeTab === 'insight' && (
-            <div className="bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent border border-primary/20 rounded-card p-6 shadow-card space-y-4 relative overflow-hidden">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles size={16} className="text-primary animate-pulse" />
-                <h3 className="text-sm font-extrabold text-textPrimary uppercase tracking-wider">AI Goal Insight</h3>
+            <div className="zn-app-card-neon p-6 sm:p-7 space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-sm">
+                  <Sparkles size={18} />
+                </span>
+                <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                  AI Goal Insight
+                </h2>
               </div>
-              <p className="text-xs leading-relaxed text-textPrimary font-semibold">
-                {aiInsight}
-              </p>
+              {aiInsight ? (
+                <p className="text-sm sm:text-base leading-relaxed text-[#111735] dark:text-[#F8FAFF]">
+                  {aiInsight}
+                </p>
+              ) : (
+                <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] italic">
+                  No AI insight has been generated for this goal yet.
+                </p>
+              )}
             </div>
           )}
         </div>
 
-        {/* Right Column: AI Insights & Next Actions */}
-        <div className="space-y-6">
-          
-          {/* AI Insight Card (Always visible on Overview/Insight) */}
-          <div className="bg-gradient-to-br from-primary/10 via-secondary/5 to-transparent border border-primary/20 rounded-card p-5 shadow-card relative overflow-hidden space-y-3">
-            <div className="flex items-center gap-2">
-              <Sparkles size={15} className="text-primary" />
-              <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider">AI Goal Insight</h3>
+        {/* Right Sidebar Column */}
+        <div className="space-y-5">
+          {activeTab !== 'insight' && (
+            <div className="zn-app-card-neon p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <Sparkles size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                <h3 className="zn-app-heading text-xs font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                  AI Goal Insight
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-[#47516D] dark:text-[#B9C4DE]">
+                {aiInsight || 'No AI insight available for this goal yet.'}
+              </p>
             </div>
-            <p className="text-xs leading-relaxed text-textPrimary font-medium">
-              {aiInsight || "You're on track to hit your goal. Maintain your current pace and schedule another session soon."}
+          )}
+
+          <div className="zn-app-card p-5 space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#6C3BFF]/10 dark:border-white/10 pb-2.5">
+              <ListTodo size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+              <h3 className="zn-app-heading text-xs font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                Next Actions
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-[#111735] dark:text-white font-semibold leading-relaxed">
+              {goal.nextAction || 'Identify execution strategy.'}
             </p>
           </div>
 
-          {/* Next Actions checklist */}
-          <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
-            <div className="flex items-center gap-2 border-b border-border/40 pb-2">
-              <ListTodo size={15} className="text-accent" />
-              <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider">Next Actions</h3>
+          <div className="zn-app-card p-5 space-y-3">
+            <div className="flex items-center gap-2 border-b border-[#6C3BFF]/10 dark:border-white/10 pb-2.5">
+              <TrendingUp size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+              <h3 className="zn-app-heading text-xs font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                Goal Health
+              </h3>
             </div>
-            <div className="space-y-3 pt-1 text-xs">
-              <div className="flex items-start gap-2">
-                <input type="checkbox" defaultChecked className="mt-0.5 rounded border-border text-primary focus:ring-primary/20" />
-                <span className="text-textPrimary font-semibold leading-relaxed">
-                  {goal.nextAction || 'Identify execution strategy.'}
+            <div className="space-y-2.5 text-xs">
+              <div className="flex justify-between items-center">
+                <span className="text-[#47516D] dark:text-[#B9C4DE]">Progress vs Plan</span>
+                <span
+                  className={`font-bold ${
+                    isBehind ? 'text-red-500' : 'text-[#0099AD] dark:text-[#00DDF1]'
+                  }`}
+                >
+                  {goal.pace}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-[#47516D] dark:text-[#B9C4DE]">Risk of Missing Target</span>
+                <span
+                  className={`font-bold ${
+                    goal.status === 'Behind Schedule' || goal.status === 'Overdue'
+                      ? 'text-red-500'
+                      : goal.status === 'At Risk'
+                        ? 'text-amber-500'
+                        : 'text-[#0099AD] dark:text-[#00DDF1]'
+                  }`}
+                >
+                  {goal.status === 'Behind Schedule' || goal.status === 'Overdue'
+                    ? 'High'
+                    : goal.status === 'At Risk'
+                      ? 'Medium'
+                      : 'Low'}
                 </span>
               </div>
             </div>
           </div>
-
-          {/* Goal Health */}
-          <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
-            <div className="flex items-center gap-2 border-b border-border/40 pb-2">
-              <TrendingUp size={15} className="text-success" />
-              <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider">Goal Health</h3>
-            </div>
-            <div className="space-y-3 pt-1 text-xs">
-              <div className="flex justify-between items-center">
-                <span className="text-textSecondary">Progress vs Plan</span>
-                <span className={`font-semibold ${
-                  goal.status === 'Behind Schedule' || goal.status === 'At Risk' || goal.status === 'Overdue'
-                    ? 'text-danger'
-                    : 'text-success'
-                }`}>{goal.pace}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-textSecondary">Trend</span>
-                <span className="font-semibold text-success">Increasing ↗</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-textSecondary">Confidence</span>
-                <span className="font-semibold text-success">High</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-textSecondary">Risk of Missing Target</span>
-                <span className={`font-semibold ${
-                  goal.status === 'Behind Schedule' || goal.status === 'Overdue'
-                    ? 'text-danger'
-                    : goal.status === 'At Risk'
-                    ? 'text-warning'
-                    : 'text-success'
-                }`}>{
-                  goal.status === 'Behind Schedule' || goal.status === 'Overdue'
-                    ? 'High'
-                    : goal.status === 'At Risk'
-                    ? 'Medium'
-                    : 'Low'
-                }</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Quick list of activities view */}
-          {activeTab !== 'activities' && (
-            <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
-              <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                <span className="text-xs font-bold text-textPrimary uppercase tracking-wider">Linked Activities ({activities.length})</span>
-                <button onClick={() => setActiveTab('activities')} className="text-[10px] font-bold text-primary hover:underline">View All</button>
-              </div>
-              <div className="space-y-2">
-                {activities.slice(0, 3).map((a: any, i: number) => (
-                  <div key={i} className="text-xs text-textPrimary font-semibold truncate bg-background/20 p-2 border border-border rounded">
-                    • {a.title}
-                  </div>
-                ))}
-                {activities.length === 0 && (
-                  <p className="text-xs text-textSecondary italic py-2">No linked activities.</p>
-                )}
-              </div>
-            </div>
-          )}
-
         </div>
-
       </div>
 
-      {/* Archive Modal */}
+      {/* Archive Confirmation Modal */}
       <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Archive Goal">
-        <div className="space-y-4">
-          <p className="text-xs text-textSecondary leading-relaxed">Are you sure you want to archive this goal? This action will set its status to Archived and remove it from active boards.</p>
+        <div className="space-y-5">
+          <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+            Are you sure you want to archive this goal? This action will set its status to Archived
+            and remove it from active boards.
+          </p>
           <div className="flex justify-end gap-3 pt-2">
-            <button onClick={() => setDeleteOpen(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Cancel</button>
             <button
+              type="button"
+              onClick={() => setDeleteOpen(false)}
+              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
               onClick={handleArchive}
               disabled={archiveMutation.isPending}
-              className="px-4 py-2 rounded-button bg-danger text-white text-xs font-bold hover:opacity-90 transition-all shadow-md disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors disabled:opacity-50"
             >
               {archiveMutation.isPending ? 'Archiving...' : 'Archive'}
             </button>

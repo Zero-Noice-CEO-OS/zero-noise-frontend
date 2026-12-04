@@ -2,36 +2,72 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
 import { useTheme } from '@/context/ThemeContext'
-import { Moon, Sun, User, Bell, Shield, AlertTriangle, Key, Check, Info } from 'lucide-react'
+import {
+  Moon,
+  Sun,
+  User,
+  Bell,
+  Shield,
+  AlertTriangle,
+  Key,
+  Mail,
+  Upload,
+  LogOut,
+  Settings as SettingsIcon,
+  Check,
+} from 'lucide-react'
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
 import { motion, AnimatePresence } from 'framer-motion'
 import Modal from '@/components/Modal'
 import OtpInput from '@/components/OtpInput'
-import { useProfile, useUpdateProfileMutation, usePreferences, useUpdatePreferencesMutation } from '@/hooks/useUser'
+import {
+  useProfile,
+  useUpdateProfileMutation,
+  usePreferences,
+  useUpdatePreferencesMutation,
+} from '@/hooks/useUser'
 import { userService } from '@/services/user-service'
 import { authService } from '@/services/auth-service'
+import { setAccessToken } from '@/services/api-client'
+
+const ROLES = [
+  'Founder',
+  'CEO',
+  'Student Founder',
+  'Entrepreneur',
+  'Freelancer',
+  'Manager',
+  'Product Manager',
+  'Developer',
+  'Designer',
+  'Marketing Lead',
+  'Sales Leader',
+  'Consultant',
+  'Creator',
+  'Investor',
+  'Other',
+]
 
 export default function SettingsPage() {
   const { theme, toggle } = useTheme()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const initialTab = searchParams.get('tab') as any || 'profile'
+  const initialTab = (searchParams.get('tab') as 'profile' | 'notifications' | 'security') || 'profile'
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'security'>(initialTab)
+  const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'security'>(
+    initialTab === 'notifications' || initialTab === 'security' ? initialTab : 'profile'
+  )
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteInput, setDeleteInput] = useState('')
   const [toast, setToast] = useState(false)
   const [toastMsg, setToastMsg] = useState('Settings saved successfully!')
 
-  // Profile & Preferences
   const profileQuery = useProfile()
   const updateProfileMutation = useUpdateProfileMutation()
   const preferencesQuery = usePreferences()
   const updatePreferencesMutation = useUpdatePreferencesMutation()
 
-  // Profile Form state variables
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [timezone, setTimezone] = useState('')
@@ -39,7 +75,6 @@ export default function SettingsPage() {
   const [role, setRole] = useState('')
   const [avatar, setAvatar] = useState<string | null>(null)
 
-  // In-settings OTP action variables
   const [emailModalOpen, setEmailModalOpen] = useState(false)
   const [newEmail, setNewEmail] = useState('')
   const [emailOtp, setEmailOtp] = useState('')
@@ -56,7 +91,6 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Sync profile details
   useEffect(() => {
     if (profileQuery.data) {
       setName(profileQuery.data.name || '')
@@ -74,12 +108,14 @@ export default function SettingsPage() {
     setTimeout(() => setToast(false), 3000)
   }
 
-  const handleSaveProfile = async () => {
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault()
     try {
       await updateProfileMutation.mutateAsync({ name, timezone, mobileNumber, role })
       showToast('Profile settings saved successfully!')
-    } catch (e) {
-      console.error(e)
+    } catch (err) {
+      console.error(err)
+      showToast('Failed to save profile settings.')
     }
   }
 
@@ -98,12 +134,15 @@ export default function SettingsPage() {
     reader.readAsDataURL(file)
   }
 
-  const handleTogglePreference = async (key: 'reminderEnabled' | 'notificationEnabled' | 'aiEnabled', currentValue: boolean) => {
+  const handleTogglePreference = async (
+    key: 'reminderEnabled' | 'notificationEnabled' | 'aiEnabled',
+    currentValue: boolean
+  ) => {
     try {
       await updatePreferencesMutation.mutateAsync({ [key]: !currentValue })
-      showToast('Notification preference toggled!')
-    } catch (e) {
-      console.error(e)
+      showToast('Notification preference updated!')
+    } catch (err) {
+      console.error(err)
     }
   }
 
@@ -114,12 +153,11 @@ export default function SettingsPage() {
       }
       await updatePreferencesMutation.mutateAsync({ theme: newTheme })
       showToast(`Switched theme to ${newTheme}!`)
-    } catch (e) {
-      console.error(e)
+    } catch (err) {
+      console.error(err)
     }
   }
 
-  // OTP Email Change handlers
   const handleRequestEmailChange = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -150,7 +188,6 @@ export default function SettingsPage() {
     }
   }
 
-  // OTP Password Change handlers
   const handleRequestPasswordChange = async (e: React.FormEvent) => {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
@@ -177,13 +214,12 @@ export default function SettingsPage() {
       await userService.verifyChangePassword(passOtp)
       setPasswordModalOpen(false)
       showToast('Password updated. Logging out...')
-      
-      const { setAccessToken } = require('@/services/api-client')
+
       setAccessToken(null)
       localStorage.clear()
       sessionStorage.clear()
 
-      setTimeout(async () => {
+      setTimeout(() => {
         router.push('/login?message=changed')
       }, 1500)
     } catch (err: any) {
@@ -196,71 +232,105 @@ export default function SettingsPage() {
   const getInitials = (fullName: string) => {
     if (!fullName) return 'ZN'
     const parts = fullName.split(' ')
-    return parts.map(p => p[0]).join('').substring(0, 2).toUpperCase()
+    return parts
+      .map((p) => p[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase()
   }
 
   const isProfileLoading = profileQuery.isLoading || preferencesQuery.isLoading
 
   return (
-    <div className="space-y-6 max-w-4xl pb-16">
-      <h1 className="text-3xl font-extrabold tracking-tight text-textPrimary">Settings</h1>
+    <div className="space-y-6 sm:space-y-8 pb-16">
+      {/* Header Banner */}
+      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+        />
+        <div className="flex items-center gap-4 relative z-10">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+            <SettingsIcon size={22} />
+          </div>
+          <div>
+            <h1
+              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
+            >
+              Settings
+            </h1>
+            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+              Manage your profile, notifications, security, and workspace preferences.
+            </p>
+          </div>
+        </div>
+      </div>
 
-      {/* Tabs list without Subscription tab */}
-      <div className="flex gap-2 border-b border-border overflow-x-auto scrollbar-none">
+      {/* Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label="Settings sections">
         {[
           { id: 'profile', label: 'Profile', icon: User },
           { id: 'notifications', label: 'Notifications', icon: Bell },
           { id: 'security', label: 'Security & Access', icon: Shield },
-        ].map(tab => {
+        ].map((tab) => {
           const active = activeTab === tab.id
+          const Icon = tab.icon
           return (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-4 py-3 text-xs font-bold transition-all relative shrink-0 ${
-                active ? 'text-primary dark:text-white' : 'text-textSecondary hover:text-textPrimary'
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.id as 'profile' | 'notifications' | 'security')}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                active
+                  ? 'zn-app-btn-primary text-white shadow-sm'
+                  : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40'
               }`}
             >
-              <tab.icon size={14} />
+              <Icon size={15} />
               {tab.label}
-              {active && (
-                <motion.div
-                  layoutId="settings-active-tab"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary"
-                />
-              )}
             </button>
           )
         })}
       </div>
 
       {isProfileLoading ? (
-        <div className="bg-surface/50 border border-border rounded-card p-12 flex flex-col items-center justify-center min-h-[300px]">
-          <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-          <p className="text-xs text-textSecondary font-bold uppercase tracking-wider mt-4">Loading settings...</p>
+        <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[260px]">
+          <div className="w-9 h-9 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
+          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase tracking-wider mt-4">
+            Loading settings...
+          </p>
         </div>
       ) : (
         <>
-          {/* Profile Tab */}
+          {/* 1. Profile Tab */}
           {activeTab === 'profile' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-6 animate-fade-in">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-6 pb-6 border-b border-border/40">
+            <form onSubmit={handleSaveProfile} className="zn-app-card p-6 sm:p-8 space-y-7 max-w-4xl">
+              {/* Avatar Row */}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#6C3BFF]/12 dark:border-white/10">
                 {avatar ? (
                   <img
                     src={avatar}
-                    alt="Avatar"
-                    className="w-20 h-20 rounded-full object-cover border border-border shadow-sm"
+                    alt={name || 'Profile Avatar'}
+                    className="w-20 h-20 rounded-full object-cover border-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 shadow-sm shrink-0"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-primary dark:text-white text-2xl font-bold border border-border shadow-sm font-sans">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#6C3BFF]/18 to-[#00DDF1]/18 flex items-center justify-center text-[#6C3BFF] dark:text-[#00DDF1] text-2xl font-bold border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 shrink-0">
                     {getInitials(name)}
                   </div>
                 )}
-                <div className="space-y-1">
-                  <h3 className="text-md font-bold text-textPrimary">{name || 'Zero Noise CEO'}</h3>
-                  <p className="text-xs text-textSecondary font-semibold">Workspace Owner — {email}</p>
-                  <label className="text-xs text-primary font-bold hover:underline cursor-pointer block mt-1">
-                    Upload New Image
+
+                <div className="space-y-1.5">
+                  <h2 className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                    {name || 'Zero Noise CEO'}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                    Workspace Owner — {email}
+                  </p>
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#6C3BFF]/25 dark:border-white/15 bg-white/80 dark:bg-[#090D20]/60 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:border-[#6C3BFF]/50 cursor-pointer transition-colors mt-1">
+                    <Upload size={13} /> Upload New Image
                     <input
                       type="file"
                       accept="image/*"
@@ -271,208 +341,346 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Profile Form Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Full Name</label>
+                  <label
+                    htmlFor="settings-name"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  >
+                    Full Name
+                  </label>
                   <input
-                    className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                    id="settings-name"
+                    className="w-full px-4 py-3 zn-app-input text-sm"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     disabled={updateProfileMutation.isPending}
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Mobile Number</label>
+                  <label
+                    htmlFor="settings-mobile"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  >
+                    Mobile Number
+                  </label>
                   <input
-                    className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                    id="settings-mobile"
+                    className="w-full px-4 py-3 zn-app-input text-sm"
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
                     disabled={updateProfileMutation.isPending}
                     placeholder="+919876543210"
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Timezone</label>
+                  <label
+                    htmlFor="settings-timezone"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  >
+                    Timezone
+                  </label>
                   <input
-                    className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
+                    id="settings-timezone"
+                    className="w-full px-4 py-3 zn-app-input text-sm"
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
                     disabled={updateProfileMutation.isPending}
                   />
                 </div>
+
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Professional Role</label>
+                  <label
+                    htmlFor="settings-role"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  >
+                    Professional Role
+                  </label>
                   <select
-                    className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs font-bold animate-fade-in"
+                    id="settings-role"
+                    className="w-full px-4 py-3 zn-app-input text-sm font-medium"
                     value={role}
                     onChange={(e) => setRole(e.target.value)}
                     disabled={updateProfileMutation.isPending}
                   >
-                    {['Founder', 'CEO', 'Student Founder', 'Entrepreneur', 'Freelancer', 'Manager', 'Product Manager', 'Developer', 'Designer', 'Marketing Lead', 'Sales Leader', 'Consultant', 'Creator', 'Investor', 'Other'].map(r => (
-                      <option key={r} value={r}>{r}</option>
+                    {ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Theme Selector */}
-              <div className="pt-4 border-t border-border/40 space-y-3">
-                <h4 className="text-[10px] uppercase font-bold tracking-wider text-textSecondary">Interface Theme</h4>
-                <div className="grid grid-cols-2 gap-4 max-w-md">
+              {/* Interface Theme Selector */}
+              <div className="pt-5 border-t border-[#6C3BFF]/12 dark:border-white/10 space-y-3">
+                <div>
+                  <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                    Interface Theme
+                  </h3>
+                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                    Choose how ZERØNOISE looks across your workspace.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
                   <button
+                    type="button"
                     onClick={() => handleThemeChange('light')}
                     disabled={updatePreferencesMutation.isPending}
-                    className={`p-4 border rounded-card text-left flex items-center justify-between transition-all ${
+                    className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       theme === 'light'
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm'
-                        : 'border-border bg-surface text-textSecondary hover:bg-background/80'
+                        ? 'border-[#6C3BFF] bg-[#6C3BFF]/10 ring-2 ring-[#6C3BFF]/20'
+                        : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/40'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <Sun size={16} className={theme === 'light' ? 'text-primary' : 'text-textSecondary'} />
-                      <span className="text-xs font-bold text-textPrimary">Light Mode</span>
+                    <div className="flex items-center gap-2.5">
+                      <Sun
+                        size={17}
+                        className={theme === 'light' ? 'text-[#6C3BFF]' : 'text-[#47516D] dark:text-[#B9C4DE]'}
+                      />
+                      <span className="text-xs sm:text-sm font-bold text-[#111735] dark:text-white">
+                        Light Mode
+                      </span>
                     </div>
-                    {theme === 'light' && <span className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                    {theme === 'light' && (
+                      <span className="w-5 h-5 rounded-full bg-[#6C3BFF] text-white flex items-center justify-center">
+                        <Check size={12} />
+                      </span>
+                    )}
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => handleThemeChange('dark')}
                     disabled={updatePreferencesMutation.isPending}
-                    className={`p-4 border rounded-card text-left flex items-center justify-between transition-all ${
+                    className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       theme === 'dark'
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/20 shadow-sm'
-                        : 'border-border bg-surface text-textSecondary hover:bg-background/80'
+                        ? 'border-[#00DDF1] bg-[#6C3BFF]/18 ring-2 ring-[#00DDF1]/25'
+                        : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/40'
                     }`}
                   >
-                    <div className="flex items-center gap-2">
-                      <Moon size={16} className={theme === 'dark' ? 'text-accent' : 'text-textSecondary'} />
-                      <span className="text-xs font-bold text-textPrimary">Dark Mode</span>
+                    <div className="flex items-center gap-2.5">
+                      <Moon
+                        size={17}
+                        className={theme === 'dark' ? 'text-[#00DDF1]' : 'text-[#47516D] dark:text-[#B9C4DE]'}
+                      />
+                      <span className="text-xs sm:text-sm font-bold text-[#111735] dark:text-white">
+                        Dark Mode
+                      </span>
                     </div>
-                    {theme === 'dark' && <span className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                    {theme === 'dark' && (
+                      <span className="w-5 h-5 rounded-full bg-[#00DDF1] text-[#090D20] flex items-center justify-center">
+                        <Check size={12} />
+                      </span>
+                    )}
                   </button>
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 border-t border-border/40">
+              <div className="flex justify-end pt-4 border-t border-[#6C3BFF]/12 dark:border-white/10">
                 <button
-                  onClick={handleSaveProfile}
+                  type="submit"
                   disabled={updateProfileMutation.isPending}
-                  className="px-4 py-2.5 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-xs shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50"
+                  className="px-6 py-3 zn-app-btn-primary text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-md disabled:opacity-50"
                 >
                   {updateProfileMutation.isPending && (
-                    <div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    <span className="w-4 h-4 border-2 border-white/25 border-t-white rounded-full animate-spin" />
                   )}
                   Save Profile Settings
                 </button>
               </div>
-            </div>
+            </form>
           )}
 
-          {/* Notifications Tab */}
+          {/* 2. Notifications Tab */}
           {activeTab === 'notifications' && (
-            <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-6 animate-fade-in">
-              <h2 className="text-sm font-bold text-textPrimary uppercase tracking-wider">Workspace Preferences & System Reminders</h2>
-              
-              <div className="space-y-4">
+            <div className="zn-app-card p-6 sm:p-8 space-y-6 max-w-4xl">
+              <div>
+                <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                  Workspace Preferences &amp; System Reminders
+                </h2>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                  Control how reminders, system updates, and AI coaching prompts behave in your workspace.
+                </p>
+              </div>
+
+              <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
                 {[
                   {
                     key: 'reminderEnabled' as const,
-                    title: 'Daily review reminders',
-                    desc: 'Alert to complete the evening operating logs.',
-                    checked: !!preferencesQuery.data?.reminderEnabled
+                    title: 'Daily Review Reminders',
+                    desc: 'Show workspace reminders to complete your evening operating logs.',
+                    checked: !!preferencesQuery.data?.reminderEnabled,
                   },
                   {
                     key: 'notificationEnabled' as const,
-                    title: 'System notifications',
-                    desc: 'Display notifications when milestones are updated or achieved.',
-                    checked: !!preferencesQuery.data?.notificationEnabled
+                    title: 'System Notifications',
+                    desc: 'Display workspace notifications when milestones are updated or achieved.',
+                    checked: !!preferencesQuery.data?.notificationEnabled,
                   },
                   {
                     key: 'aiEnabled' as const,
-                    title: 'AI executive recommendations',
-                    desc: 'Enable daily coach prompts and morning startup tips.',
-                    checked: !!preferencesQuery.data?.aiEnabled
-                  }
-                ].map((item, i) => (
-                  <div key={item.key} className="flex items-center justify-between py-2 border-b border-border/40 last:border-0 pb-4">
-                    <div className="space-y-0.5">
-                      <p className="text-xs sm:text-sm font-bold text-textPrimary">{item.title}</p>
-                      <p className="text-xs text-textSecondary">{item.desc}</p>
+                    title: 'AI Executive Recommendations',
+                    desc: 'Enable daily AI coach prompts and workspace guidance.',
+                    checked: !!preferencesQuery.data?.aiEnabled,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-4 py-5 first:pt-2 last:pb-2"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <p className="text-sm font-bold text-[#111735] dark:text-white">
+                          {item.title}
+                        </p>
+                        <span
+                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                            item.checked
+                              ? 'bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1]'
+                              : 'bg-[#EDF1FF] dark:bg-white/10 text-[#47516D] dark:text-[#B9C4DE]'
+                          }`}
+                        >
+                          {item.checked ? 'Enabled' : 'Disabled'}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                        {item.desc}
+                      </p>
                     </div>
-                    <label className="relative inline-flex items-center cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={item.checked}
-                        disabled={updatePreferencesMutation.isPending}
-                        onChange={() => handleTogglePreference(item.key, item.checked)}
-                        className="sr-only peer"
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={item.checked}
+                      aria-label={item.title}
+                      disabled={updatePreferencesMutation.isPending}
+                      onClick={() => handleTogglePreference(item.key, item.checked)}
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] ${
+                        item.checked ? 'bg-[#6C3BFF] dark:bg-[#00DDF1]' : 'bg-[#CBD5E1] dark:bg-white/20'
+                      }`}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                          item.checked ? 'translate-x-5' : 'translate-x-0'
+                        }`}
                       />
-                      <div className="w-9 h-5 bg-background dark:bg-border rounded-full peer-checked:bg-primary after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-border after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full" />
-                    </label>
+                    </button>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Security Tab */}
+          {/* 3. Security & Access Tab */}
           {activeTab === 'security' && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="bg-surface/50 border border-border rounded-card p-6 shadow-card space-y-4">
-                <h2 className="text-sm font-bold text-textPrimary uppercase tracking-wider flex items-center gap-2">
-                  <Shield size={16} /> Authentication Details
-                </h2>
-                
-                <div className="flex flex-col sm:flex-row gap-4 pt-2">
+            <div className="space-y-6 max-w-4xl">
+              {/* Authentication Details */}
+              <div className="zn-app-card p-6 sm:p-8 space-y-5">
+                <div className="flex items-center gap-2.5">
+                  <Shield size={18} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                  <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                    Authentication Details
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                  Manage your workspace password and primary email address with OTP verification.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <button
+                    type="button"
                     onClick={() => {
+                      setErrorMsg('')
                       setPassStage('request')
                       setOldPassword('')
                       setNewPassword('')
                       setConfirmPassword('')
                       setPasswordModalOpen(true)
                     }}
-                    className="px-4 py-2.5 rounded-xl bg-surface border border-border text-textPrimary font-bold text-xs hover:bg-background transition-all"
+                    className="p-4 rounded-2xl border border-[#6C3BFF]/20 dark:border-white/12 bg-[#F7F8FF] dark:bg-[#090D20]/65 hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 text-left flex items-center gap-3.5 transition-all"
                   >
-                    Change Workspace Password
+                    <div className="w-10 h-10 rounded-xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                      <Key size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                        Change Workspace Password
+                      </p>
+                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                        Verify current password &amp; email OTP
+                      </p>
+                    </div>
                   </button>
+
                   <button
+                    type="button"
                     onClick={() => {
+                      setErrorMsg('')
                       setEmailStage('request')
                       setNewEmail('')
                       setEmailOtp('')
                       setEmailModalOpen(true)
                     }}
-                    className="px-4 py-2.5 rounded-xl bg-surface border border-border text-textPrimary font-bold text-xs hover:bg-background transition-all"
+                    className="p-4 rounded-2xl border border-[#6C3BFF]/20 dark:border-white/12 bg-[#F7F8FF] dark:bg-[#090D20]/65 hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 text-left flex items-center gap-3.5 transition-all"
                   >
-                    Update Email Address
+                    <div className="w-10 h-10 rounded-xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                      <Mail size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                        Update Email Address
+                      </p>
+                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                        Current: {email}
+                      </p>
+                    </div>
                   </button>
                 </div>
               </div>
 
+              {/* Session Control (Separate from Danger Zone) */}
+              <div className="zn-app-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
+                    Active Session
+                  </h3>
+                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                    Sign out of your current Zero Noise CEO OS session on this device.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await authService.logout()
+                    router.push('/login')
+                  }}
+                  className="px-5 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#090D20]/70 text-[#111735] dark:text-white text-xs sm:text-sm font-semibold hover:border-[#6C3BFF]/50 inline-flex items-center justify-center gap-2 shrink-0"
+                >
+                  <LogOut size={15} /> Log Out
+                </button>
+              </div>
+
               {/* Danger Zone */}
-              <div className="bg-danger/5 border border-danger/25 rounded-card p-6 shadow-card space-y-4">
-                <h2 className="text-sm font-bold text-danger flex items-center gap-2">
-                  <AlertTriangle size={16} /> Danger Zone
-                </h2>
-                <p className="text-xs text-textSecondary leading-relaxed font-semibold">
-                  Once you delete your account, there is no going back. All tracked activities, goals, and history will be permanently deleted.
+              <div className="rounded-[22px] bg-red-500/5 border border-red-500/25 p-6 sm:p-7 space-y-4">
+                <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
+                  <AlertTriangle size={18} />
+                  <h2 className="zn-app-heading text-base font-bold">Danger Zone</h2>
+                </div>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+                  Deleting your account removes access to your workspace, tracked activities, goals, and history. Please confirm carefully before proceeding.
                 </p>
-                <div className="flex justify-between items-center pt-4 border-t border-border/40">
+                <div className="pt-2">
                   <button
+                    type="button"
                     onClick={() => setDeleteOpen(true)}
-                    className="text-danger text-xs font-bold hover:underline"
+                    className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition-colors"
                   >
-                    Delete Account...
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await authService.logout()
-                      router.push('/login')
-                    }}
-                    className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all"
-                  >
-                    Log Out
+                    Delete Account
                   </button>
                 </div>
               </div>
@@ -482,61 +690,105 @@ export default function SettingsPage() {
       )}
 
       {/* Change Workspace Password Modal */}
-      <Modal open={passwordModalOpen} onClose={() => setPasswordModalOpen(false)} title="Update Password">
+      <Modal
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        title="Update Password"
+      >
         <div className="space-y-4">
-          {errorMsg && <div className="p-3 text-xs rounded bg-red-500/10 border border-red-500/20 text-red-500 font-bold">{errorMsg}</div>}
+          {errorMsg && (
+            <div className="p-3 text-xs rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 font-semibold">
+              {errorMsg}
+            </div>
+          )}
 
           {passStage === 'request' && (
             <form onSubmit={handleRequestPasswordChange} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Current Password</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Current Password
+                </label>
                 <input
                   type="password"
                   required
                   value={oldPassword}
-                  onChange={e => setOldPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs text-textPrimary focus:outline-none"
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="••••••••"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">New Password</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  New Password
+                </label>
                 <input
                   type="password"
                   required
                   value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs text-textPrimary focus:outline-none"
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="••••••••"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Confirm New Password</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Confirm New Password
+                </label>
                 <input
                   type="password"
                   required
                   value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs text-textPrimary focus:outline-none"
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                   placeholder="••••••••"
                 />
               </div>
-              <PasswordRequirementsChecklist password={newPassword} confirmPassword={confirmPassword} onValidationChange={setIsPasswordValid} />
-              
+              <PasswordRequirementsChecklist
+                password={newPassword}
+                confirmPassword={confirmPassword}
+                onValidationChange={setIsPasswordValid}
+              />
+
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setPasswordModalOpen(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-xs text-textPrimary">Cancel</button>
-                <button type="submit" disabled={loading || !isPasswordValid} className="px-4 py-2 rounded-button bg-primary text-white text-xs font-bold disabled:opacity-50">Request OTP</button>
+                <button
+                  type="button"
+                  onClick={() => setPasswordModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading || !isPasswordValid}
+                  className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
+                >
+                  {loading ? 'Sending OTP...' : 'Request OTP'}
+                </button>
               </div>
             </form>
           )}
 
           {passStage === 'verify' && (
             <form onSubmit={handleVerifyPasswordChange} className="space-y-4">
-              <p className="text-xs text-textSecondary text-center">Enter the 6-digit OTP code sent to your email to verify password changes.</p>
+              <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] text-center">
+                Enter the 6-digit OTP code sent to your email to verify password changes.
+              </p>
               <OtpInput value={passOtp} onChange={setPassOtp} length={6} disabled={loading} />
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setPassStage('request')} className="px-4 py-2 rounded-button bg-surface border border-border text-xs text-textPrimary">Back</button>
-                <button type="submit" disabled={passOtp.length !== 6 || loading} className="px-4 py-2 rounded-button bg-primary text-white text-xs font-bold">Verify & Update</button>
+                <button
+                  type="button"
+                  onClick={() => setPassStage('request')}
+                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={passOtp.length !== 6 || loading}
+                  className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
+                >
+                  {loading ? 'Verifying...' : 'Verify & Update'}
+                </button>
               </div>
             </form>
           )}
@@ -544,37 +796,75 @@ export default function SettingsPage() {
       </Modal>
 
       {/* Update Email Modal */}
-      <Modal open={emailModalOpen} onClose={() => setEmailModalOpen(false)} title="Update Email Address">
+      <Modal
+        open={emailModalOpen}
+        onClose={() => setEmailModalOpen(false)}
+        title="Update Email Address"
+      >
         <div className="space-y-4">
-          {errorMsg && <div className="p-3 text-xs rounded bg-red-500/10 border border-red-500/20 text-red-500 font-bold">{errorMsg}</div>}
+          {errorMsg && (
+            <div className="p-3 text-xs rounded-xl bg-red-500/10 border border-red-500/25 text-red-500 font-semibold">
+              {errorMsg}
+            </div>
+          )}
 
           {emailStage === 'request' && (
             <form onSubmit={handleRequestEmailChange} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">New Email Address</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  New Email Address
+                </label>
                 <input
                   type="email"
                   required
                   value={newEmail}
-                  onChange={e => setNewEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-xs text-textPrimary focus:outline-none"
-                  placeholder="arjun@newdomain.com"
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  className="w-full px-3.5 py-2.5 zn-app-input text-sm"
+                  placeholder="you@example.com"
                 />
               </div>
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setEmailModalOpen(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-xs text-textPrimary">Cancel</button>
-                <button type="submit" disabled={loading} className="px-4 py-2 rounded-button bg-primary text-white text-xs font-bold">Send OTP</button>
+                <button
+                  type="button"
+                  onClick={() => setEmailModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
+                >
+                  {loading ? 'Sending OTP...' : 'Send OTP'}
+                </button>
               </div>
             </form>
           )}
 
           {emailStage === 'verify' && (
             <form onSubmit={handleVerifyEmailChange} className="space-y-4">
-              <p className="text-xs text-textSecondary text-center">We have sent a 6-digit OTP code to <strong className="text-textPrimary">{newEmail}</strong>. Verify it here to complete the change.</p>
+              <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] text-center">
+                We have sent a 6-digit OTP code to{' '}
+                <strong className="text-[#111735] dark:text-white">{newEmail}</strong>. Verify it
+                here to complete the change.
+              </p>
               <OtpInput value={emailOtp} onChange={setEmailOtp} length={6} disabled={loading} />
               <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setEmailStage('request')} className="px-4 py-2 rounded-button bg-surface border border-border text-xs text-textPrimary">Back</button>
-                <button type="submit" disabled={emailOtp.length !== 6 || loading} className="px-4 py-2 rounded-button bg-primary text-white text-xs font-bold">Confirm Email</button>
+                <button
+                  type="button"
+                  onClick={() => setEmailStage('request')}
+                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                >
+                  Back
+                </button>
+                <button
+                  type="submit"
+                  disabled={emailOtp.length !== 6 || loading}
+                  className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
+                >
+                  {loading ? 'Confirming...' : 'Confirm Email'}
+                </button>
               </div>
             </form>
           )}
@@ -582,21 +872,51 @@ export default function SettingsPage() {
       </Modal>
 
       {/* Delete Account Modal */}
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Account" preventOverlayClose>
+      <Modal
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        title="Delete Account"
+        preventOverlayClose
+      >
         <div className="space-y-4">
-          <div className="bg-danger/10 border border-danger/20 rounded-card p-3.5">
-            <p className="text-xs text-danger font-bold">This action is permanent and cannot be undone. All your data will be erased.</p>
+          <div className="bg-red-500/10 border border-red-500/25 rounded-xl p-3.5">
+            <p className="text-xs text-red-600 dark:text-red-400 font-semibold">
+              This action cannot be undone. Your workspace access and data will be removed.
+            </p>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Type &quot;DELETE&quot; to confirm</label>
-            <input className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs" value={deleteInput} onChange={e => setDeleteInput(e.target.value)} placeholder="DELETE" />
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              Type &quot;DELETE&quot; to confirm
+            </label>
+            <input
+              className="w-full px-3.5 py-2.5 zn-app-input text-sm"
+              value={deleteInput}
+              onChange={(e) => setDeleteInput(e.target.value)}
+              placeholder="DELETE"
+            />
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-border/40 mt-6">
-            <button onClick={() => { setDeleteOpen(false); setDeleteInput('') }} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Cancel</button>
-            <button disabled={deleteInput !== 'DELETE'} onClick={async () => {
-              await authService.logout()
-              router.push('/login')
-            }} className="px-4 py-2 rounded-button bg-danger text-white text-xs font-bold hover:opacity-90 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed">Delete Account</button>
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteOpen(false)
+                setDeleteInput('')
+              }}
+              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deleteInput !== 'DELETE'}
+              onClick={async () => {
+                await authService.logout()
+                router.push('/login')
+              }}
+              className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Delete Account
+            </button>
           </div>
         </div>
       </Modal>
@@ -608,7 +928,7 @@ export default function SettingsPage() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 15 }}
-            className="fixed bottom-6 right-6 bg-gradient-to-r from-primary to-secondary text-white px-5 py-3 rounded-card shadow-lg text-xs font-bold flex items-center gap-2 z-50 glow-primary"
+            className="fixed bottom-6 right-6 zn-app-btn-primary px-5 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 z-50"
           >
             {toastMsg}
           </motion.div>

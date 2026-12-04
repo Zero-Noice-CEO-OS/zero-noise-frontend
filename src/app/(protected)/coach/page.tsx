@@ -1,12 +1,10 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import {
   Send,
   Sparkles,
-  Pin,
-  Info,
   ArrowUpRight,
   Plus,
   Trash2,
@@ -14,25 +12,25 @@ import {
   Search,
   MessageSquare,
   Database,
-  TrendingUp,
   Clock,
   Target,
   Brain,
-  History,
   Lock,
-  Smile,
-  Meh,
-  Frown,
   Activity,
   AlertTriangle,
-  Award,
-  Zap,
-  BookOpen
+  Copy,
+  Check,
+  RefreshCw,
+  ArrowDown,
+  ChevronDown,
+  ChevronUp,
+  PanelLeft,
+  PanelRight,
+  X,
 } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useChatCoachMutation } from '@/hooks/useAi'
 import { aiService } from '@/services/ai-service'
-import { subscriptionService } from '@/services/subscription-service'
 import { useDashboardSummary, useDashboardToday } from '@/hooks/useDashboard'
 
 const suggestedPrompts = [
@@ -41,21 +39,69 @@ const suggestedPrompts = [
   'Analyse my goals',
   'Analyse my skill growth',
   'Review my deep work',
-  'What should I prioritize?'
+  'What should I prioritize?',
 ]
 
 interface Message {
   role: 'user' | 'ai'
   content: string
   time?: string
-  customCard?: any
+  isError?: boolean
+  failedPrompt?: string
 }
 
 interface ChatSession {
   id: string
   title: string
-  createdAt: string;
-  updatedAt: string;
+  createdAt: string
+  updatedAt: string
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const lines = content.split('\n')
+
+  const renderInlineBold = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g)
+    return parts.map((part, idx) => {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        return (
+          <strong key={idx} className="font-semibold text-[#111735] dark:text-white">
+            {part.slice(2, -2)}
+          </strong>
+        )
+      }
+      return <span key={idx}>{part}</span>
+    })
+  }
+
+  return (
+    <div className="space-y-2 text-sm sm:text-[15px] leading-relaxed break-words">
+      {lines.map((line, i) => {
+        const trimmed = line.trim()
+        if (!trimmed) return <div key={i} className="h-1" />
+        if (/^[-*•]\s+/.test(trimmed)) {
+          return (
+            <div key={i} className="flex items-start gap-2 pl-1">
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6C3BFF] dark:bg-[#00DDF1] shrink-0" />
+              <span className="flex-1">{renderInlineBold(trimmed.replace(/^[-*•]\s+/, ''))}</span>
+            </div>
+          )
+        }
+        const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/)
+        if (numMatch) {
+          return (
+            <div key={i} className="flex items-start gap-2 pl-1">
+              <span className="font-bold text-[#6C3BFF] dark:text-[#00DDF1] shrink-0">
+                {numMatch[1]}
+              </span>
+              <span className="flex-1">{renderInlineBold(numMatch[2])}</span>
+            </div>
+          )
+        }
+        return <p key={i}>{renderInlineBold(trimmed)}</p>
+      })}
+    </div>
+  )
 }
 
 export default function Coach() {
@@ -67,9 +113,18 @@ export default function Coach() {
   const [searchQuery, setSearchQuery] = useState('')
   const [editingChatId, setEditingChatId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null)
+
+  // Panels & Drawers
+  const [historyOpen, setHistoryOpen] = useState(true)
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false)
+  const [contextOpen, setContextOpen] = useState(false)
+  const [auditExpanded, setAuditExpanded] = useState(false)
 
   // Coach Modes
-  const [selectedCoachType, setSelectedCoachType] = useState<'morning' | 'review' | 'strategic'>('morning')
+  const [selectedCoachType, setSelectedCoachType] = useState<'morning' | 'review' | 'strategic'>(
+    'morning'
+  )
   const [coachData, setCoachData] = useState<any>(null)
   const [coachLoading, setCoachLoading] = useState(false)
 
@@ -77,10 +132,12 @@ export default function Coach() {
   const [usageCount, setUsageCount] = useState(0)
   const [usageLimit, setUsageLimit] = useState(20)
 
-  const chatEndRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  // Scroll tracking
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const [showScrollBottom, setShowScrollBottom] = useState(false)
+  const isNearBottomRef = useRef(true)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  // Queries
   const chatMutation = useChatCoachMutation()
   const dashboardSummaryQuery = useDashboardSummary()
   const todayOverviewQuery = useDashboardToday()
@@ -98,12 +155,11 @@ export default function Coach() {
     }
   }
 
-  // Load coach mode details
   const loadCoachAdvice = async (type: 'morning' | 'review' | 'strategic') => {
     setCoachLoading(true)
     setCoachData(null)
     try {
-      let res: any;
+      let res: any
       if (type === 'morning') {
         res = await aiService.getMorningCoachAdvice()
       } else if (type === 'review') {
@@ -116,8 +172,8 @@ export default function Coach() {
       console.error(err)
       setCoachData({
         error: true,
-        summary: "AI Coach is temporarily unavailable.",
-        recommendations: ["Verify backend connection."]
+        summary: 'AI Coach snapshot is temporarily unavailable.',
+        recommendations: [],
       })
     } finally {
       setCoachLoading(false)
@@ -132,7 +188,6 @@ export default function Coach() {
     loadUsage()
   }, [messages])
 
-  // Load chat history
   const loadChats = async () => {
     try {
       const data = await aiService.getUserChats()
@@ -149,39 +204,69 @@ export default function Coach() {
     loadChats()
   }, [])
 
-  // Fetch messages when activeChatId changes
   useEffect(() => {
     if (!activeChatId) return
-    aiService.getChatMessages(activeChatId)
-      .then(data => {
+    aiService
+      .getChatMessages(activeChatId)
+      .then((data) => {
         if (data.length === 0) {
-          setMessages([
-            {
-              role: 'ai',
-              content: "This is a new chat session. Ask me anything about your productivity or goals to start compound progress.",
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            }
-          ])
+          setMessages([])
         } else {
-          setMessages(data.map(m => ({
-            role: m.role as 'user' | 'ai',
-            content: m.content,
-            time: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          })))
+          setMessages(
+            data.map((m) => ({
+              role: m.role as 'user' | 'ai',
+              content: m.content,
+              time: new Date(m.createdAt).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }))
+          )
         }
+        isNearBottomRef.current = true
       })
       .catch(console.error)
   }, [activeChatId])
 
+  const scrollToBottom = useCallback((smooth = true) => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
+    })
+  }, [])
+
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, isTyping])
+    if (isNearBottomRef.current) {
+      scrollToBottom(true)
+    }
+  }, [messages, isTyping, scrollToBottom])
+
+  const handleChatScroll = () => {
+    const el = scrollContainerRef.current
+    if (!el) return
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
+    const nearBottom = distanceFromBottom < 90
+    isNearBottomRef.current = nearBottom
+    setShowScrollBottom(!nearBottom)
+  }
+
+  // Auto-resize textarea
+  useEffect(() => {
+    const el = textareaRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`
+  }, [input])
 
   const createNewChat = async () => {
     try {
       const newChat = await aiService.createUserChat(`Chat ${chats.length + 1}`)
       setChats([newChat, ...chats])
       setActiveChatId(newChat.id)
+      setMessages([])
+      setMobileHistoryOpen(false)
     } catch (err) {
       console.error(err)
     }
@@ -191,10 +276,11 @@ export default function Coach() {
     e.stopPropagation()
     try {
       await aiService.deleteUserChat(id)
-      const remaining = chats.filter(c => c.id !== id)
+      const remaining = chats.filter((c) => c.id !== id)
       setChats(remaining)
       if (activeChatId === id) {
         setActiveChatId(remaining.length > 0 ? remaining[0].id : null)
+        if (remaining.length === 0) setMessages([])
       }
     } catch (err) {
       console.error(err)
@@ -206,25 +292,23 @@ export default function Coach() {
     if (!editTitle.trim()) return
     try {
       await aiService.renameUserChat(id, editTitle)
-      setChats(chats.map(c => c.id === id ? { ...c, title: editTitle } : c))
+      setChats(chats.map((c) => (c.id === id ? { ...c, title: editTitle } : c)))
       setEditingChatId(null)
     } catch (err) {
       console.error(err)
     }
   }
 
-  const sendMessage = async (text: string) => {
-    if (!text.trim() || chatMutation.isPending) return
-    if (usageCount >= usageLimit) {
-      alert("You've reached today's AI limit.")
-      return
-    }
+  const sendMessage = async (text: string, isRetry = false) => {
+    const trimmed = text.trim()
+    if (!trimmed || chatMutation.isPending) return
+    if (usageCount >= usageLimit) return
 
     let targetChatId = activeChatId
     if (!targetChatId) {
       try {
-        const newChat = await aiService.createUserChat(text.slice(0, 30) || 'New Conversation')
-        setChats(prev => [newChat, ...prev])
+        const newChat = await aiService.createUserChat(trimmed.slice(0, 30) || 'New Conversation')
+        setChats((prev) => [newChat, ...prev])
         setActiveChatId(newChat.id)
         targetChatId = newChat.id
       } catch (err) {
@@ -233,23 +317,31 @@ export default function Coach() {
       }
     }
 
-    const userMsg: Message = {
-      role: 'user',
-      content: text,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    if (!isRetry) {
+      const userMsg: Message = {
+        role: 'user',
+        content: trimmed,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      }
+      setMessages((prev) => [...prev, userMsg])
+      setInput('')
+    } else {
+      setMessages((prev) => prev.filter((m) => !m.isError))
     }
 
-    setMessages(prev => [...prev, userMsg])
-    setInput('')
+    isNearBottomRef.current = true
     setIsTyping(true)
 
     try {
-      const chatHistory = messages.slice(-12).map(m => `${m.role === 'user' ? 'User' : 'Model'}: ${m.content}`)
-      
+      const chatHistory = messages
+        .filter((m) => !m.isError)
+        .slice(-12)
+        .map((m) => `${m.role === 'user' ? 'User' : 'Model'}: ${m.content}`)
+
       const result = await chatMutation.mutateAsync({
-        message: text,
+        message: trimmed,
         history: chatHistory,
-        chatId: targetChatId || undefined
+        chatId: targetChatId || undefined,
       })
 
       setIsTyping(false)
@@ -257,461 +349,710 @@ export default function Coach() {
 
       const aiResponse: Message = {
         role: 'ai',
-        content: responseContent || "I'm having trouble connecting to the AI service. Please try again.",
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        content:
+          responseContent || "I'm having trouble connecting to the AI service. Please try again.",
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       }
-      setMessages(prev => [...prev, aiResponse])
+      setMessages((prev) => [...prev, aiResponse])
 
-      // Auto-generate title
-      const currentChat = chats.find(c => c.id === targetChatId)
-      if (currentChat && (currentChat.title.startsWith('Chat ') || currentChat.title === 'New AI Coach Session')) {
-        const cleanTitle = text.slice(0, 24) + (text.length > 24 ? '...' : '')
+      const currentChat = chats.find((c) => c.id === targetChatId)
+      if (
+        currentChat &&
+        (currentChat.title.startsWith('Chat ') || currentChat.title === 'New AI Coach Session')
+      ) {
+        const cleanTitle = trimmed.slice(0, 28) + (trimmed.length > 28 ? '...' : '')
         await aiService.renameUserChat(targetChatId as string, cleanTitle)
-        setChats(prev => prev.map(c => c.id === targetChatId ? { ...c, title: cleanTitle } : c))
+        setChats((prev) =>
+          prev.map((c) => (c.id === targetChatId ? { ...c, title: cleanTitle } : c))
+        )
       }
     } catch (err) {
       console.error(err)
       setIsTyping(false)
-      setMessages(prev => [
+      setMessages((prev) => [
         ...prev,
         {
           role: 'ai',
-          content: "AI Coach is temporarily unavailable.",
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
+          content: 'Unable to reach AI Coach right now. Please check your connection and retry.',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          isError: true,
+          failedPrompt: trimmed,
+        },
       ])
     }
   }
 
-  const filteredChats = chats.filter(c => c.title.toLowerCase().includes(searchQuery.toLowerCase()))
+  const handleCopy = async (content: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(content)
+      setCopiedIdx(idx)
+      setTimeout(() => setCopiedIdx(null), 1800)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
+  const handleRegenerate = () => {
+    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user')
+    if (lastUserMsg) {
+      sendMessage(lastUserMsg.content, true)
+    }
+  }
+
+  const filteredChats = chats.filter((c) =>
+    c.title.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const formatMinutes = (mins: number) => {
     if (!mins) return '0 min'
     return `${mins} min`
   }
 
-  return (
-    <div className="flex flex-col lg:flex-row gap-6 lg:h-[calc(100vh-8.5rem)] pb-4 overflow-y-auto lg:overflow-hidden scrollbar-none">
-      
-      {/* Chats Sidebar */}
-      <div className="w-full lg:w-64 bg-surface/40 border border-border rounded-card p-4 flex flex-col space-y-4 shrink-0 h-[300px] lg:h-full">
+  const historyListContent = (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="p-3.5 space-y-3 border-b border-[#6C3BFF]/10 dark:border-white/10 shrink-0">
         <button
+          type="button"
           onClick={createNewChat}
-          className="w-full py-2.5 rounded-xl border border-dashed border-primary/30 hover:border-primary text-primary hover:bg-primary/5 transition-all text-xs font-bold flex items-center justify-center gap-1.5 shrink-0"
+          className="w-full py-2.5 zn-app-btn-primary text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm"
         >
-          <Plus size={14} /> New Chat
+          <Plus size={15} /> New Chat
         </button>
 
-        <div className="relative shrink-0">
-          <Search size={12} className="absolute left-3 top-3 text-textSecondary" />
+        <div className="relative">
+          <Search
+            size={13}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#47516D] dark:text-[#B9C4DE]"
+          />
           <input
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search conversations..."
-            className="w-full pl-8 pr-3 py-2 bg-background border border-border rounded-xl text-textPrimary placeholder:text-textSecondary/60 text-[11px] focus:outline-none focus:border-primary transition-all"
+            aria-label="Search conversations"
+            className="w-full pl-8 pr-3 py-2 zn-app-input text-xs"
           />
-        </div>
-
-        <div className="flex-1 overflow-y-auto space-y-1.5 scrollbar-none pr-1">
-          {filteredChats.map((chat) => (
-            <div
-              key={chat.id}
-              onClick={() => setActiveChatId(chat.id)}
-              className={`p-2.5 rounded-xl text-xs flex items-center justify-between cursor-pointer border group transition-all ${
-                activeChatId === chat.id
-                  ? 'bg-primary/10 border-primary/20 text-primary font-bold'
-                  : 'bg-transparent border-transparent text-textSecondary hover:text-textPrimary hover:bg-surface'
-              }`}
-            >
-              <div className="flex items-center gap-2 truncate">
-                <MessageSquare size={13} className="shrink-0" />
-                {editingChatId === chat.id ? (
-                  <form onSubmit={(e) => renameChat(chat.id, e)} onClick={e => e.stopPropagation()}>
-                    <input
-                      autoFocus
-                      value={editTitle}
-                      onChange={e => setEditTitle(e.target.value)}
-                      onBlur={(e) => renameChat(chat.id, e as any)}
-                      className="bg-background border border-primary px-1 py-0.5 rounded text-[10px] w-28 focus:outline-none text-textPrimary"
-                    />
-                  </form>
-                ) : (
-                  <span className="truncate">{chat.title}</span>
-                )}
-              </div>
-
-              <div className="hidden group-hover:flex items-center gap-1 shrink-0">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setEditingChatId(chat.id)
-                    setEditTitle(chat.title)
-                  }}
-                  className="p-1 hover:text-textPrimary text-textSecondary/70 rounded"
-                >
-                  <Edit3 size={11} />
-                </button>
-                <button
-                  onClick={(e) => deleteChat(chat.id, e)}
-                  className="p-1 hover:text-red-500 text-textSecondary/70 rounded"
-                >
-                  <Trash2 size={11} />
-                </button>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
 
-      {/* Center Pane */}
-      <div className="flex flex-col lg:flex-1 h-[550px] lg:h-full space-y-6">
-        
-        {/* Top Coach Selection */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-surface/50 border border-border rounded-card p-4">
-          {[
-            { id: 'morning', label: 'Morning Coach', desc: 'Plan your day with clarity', icon: Sparkles, locked: false },
-            { id: 'review', label: 'Review Coach', desc: 'Reflect and improve daily', icon: Brain, locked: false },
-            { id: 'strategic', label: 'Strategic Coach', desc: 'Long-term growth partner', icon: Target, locked: true },
-          ].map((c) => {
-            const isActive = selectedCoachType === c.id
+      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1">
+        {filteredChats.length === 0 ? (
+          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] text-center py-8 px-3">
+            No conversations yet. Start a new chat above.
+          </p>
+        ) : (
+          filteredChats.map((chat) => {
+            const active = activeChatId === chat.id
             return (
-              <button
-                key={c.id}
-                onClick={() => setSelectedCoachType(c.id as any)}
-                className={`p-4 rounded-xl text-left border transition-all flex flex-col justify-between h-24 relative overflow-hidden group ${
-                  isActive
-                    ? 'bg-primary/10 border-primary text-primary font-bold'
-                    : 'bg-background/40 border-border text-textSecondary hover:border-primary/30'
+              <div
+                key={chat.id}
+                onClick={() => {
+                  setActiveChatId(chat.id)
+                  setMobileHistoryOpen(false)
+                }}
+                className={`p-2.5 rounded-xl text-xs flex items-center justify-between gap-2 cursor-pointer border group transition-colors ${
+                  active
+                    ? 'bg-[#6C3BFF]/12 dark:bg-[#6C3BFF]/24 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 text-[#111735] dark:text-white font-semibold'
+                    : 'bg-transparent border-transparent text-[#47516D] dark:text-[#B9C4DE] hover:bg-[#6C3BFF]/6 dark:hover:bg-white/5 hover:text-[#111735] dark:hover:text-white'
                 }`}
               >
-                <div className="flex items-center justify-between w-full">
-                  <span className="text-xs font-extrabold text-textPrimary uppercase tracking-wider">{c.label}</span>
-                  <c.icon size={16} className={isActive ? 'text-primary' : 'text-textSecondary/70'} />
-                </div>
-                <p className="text-[10px] text-textSecondary mt-1 leading-snug">{c.desc}</p>
-                {c.locked && (
-                  <span className="absolute bottom-2 right-2 text-textSecondary/40 group-hover:text-primary transition-colors">
-                    <Lock size={12} />
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Chat Pane */}
-        <div className="flex bg-surface/50 border border-border rounded-card flex-col overflow-hidden relative shadow-card flex-1">
-          {/* Header */}
-          <div className="px-6 py-4 border-b border-border bg-surface/80 backdrop-blur-md flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5">
-              <span className="p-2.5 rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-sm flex items-center justify-center">
-                <Sparkles size={16} strokeWidth={2.2} />
-              </span>
-              <div>
-                <h2 className="text-sm font-bold text-textPrimary uppercase tracking-wider">AI Executive Advisor</h2>
-                <p className="text-[10px] text-success font-extrabold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> Connected to CEO OS Engine
-                </p>
-              </div>
-            </div>
-
-            {/* Daily AI Limit Progress Tracker */}
-            <div className="flex items-center gap-3">
-              <div className="text-right">
-                <span className="text-[9px] font-extrabold uppercase text-textSecondary">Daily AI Limit</span>
-                <p className="text-xs font-black text-textPrimary">{usageCount} / {usageLimit} used</p>
-              </div>
-              <div className="w-20 h-1.5 bg-background rounded-full overflow-hidden border border-border/60">
-                <div
-                  className="h-full bg-primary rounded-full transition-all duration-300"
-                  style={{ width: `${(usageCount / usageLimit) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-6 scrollbar-none">
-            
-            {/* Prepend loaded coach advice formatted response if available */}
-            {coachLoading ? (
-              <div className="p-6 border border-border/60 bg-background/20 rounded-card space-y-4 animate-pulse">
-                <div className="h-3 w-1/3 bg-border rounded" />
-                <div className="h-10 w-full bg-border rounded" />
-                <div className="grid grid-cols-5 gap-4">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="h-12 bg-border rounded" />
-                  ))}
-                </div>
-              </div>
-            ) : coachData ? (
-              <div className="p-6 border border-primary/20 bg-primary/5 rounded-card space-y-5 animate-fade-in relative overflow-hidden">
-                <div className="flex justify-between items-start border-b border-border/40 pb-3">
-                  <div>
-                    <h4 className="text-xs font-extrabold uppercase text-primary tracking-wider">Performance Audit Snapshot</h4>
-                    <p className="text-[10px] text-textSecondary mt-0.5">Analysed with Gemini &bull; Today</p>
-                  </div>
-                  {coachData.locked && (
-                    <span className="text-[9px] bg-warning/10 text-warning px-2.5 py-0.5 rounded border border-warning/20 font-extrabold uppercase tracking-wide flex items-center gap-1">
-                      <Lock size={10} /> Locked
-                    </span>
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <MessageSquare
+                    size={13}
+                    className={`shrink-0 ${
+                      active ? 'text-[#6C3BFF] dark:text-[#00DDF1]' : ''
+                    }`}
+                  />
+                  {editingChatId === chat.id ? (
+                    <form
+                      onSubmit={(e) => renameChat(chat.id, e)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex-1"
+                    >
+                      <input
+                        autoFocus
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        onBlur={(e) => renameChat(chat.id, e as unknown as React.FormEvent)}
+                        className="w-full px-1.5 py-0.5 rounded bg-white dark:bg-[#090D20] border border-[#6C3BFF] text-xs text-[#111735] dark:text-white focus:outline-none"
+                      />
+                    </form>
+                  ) : (
+                    <span className="truncate">{chat.title}</span>
                   )}
                 </div>
 
-                <p className="text-xs leading-relaxed text-textPrimary font-semibold">
-                  {coachData.summary}
-                </p>
-
-                {!coachData.locked && (
-                  <>
-                    {/* Today at a glance row */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-2 text-center">
-                      <div className="bg-surface border border-border p-2.5 rounded-lg">
-                        <span className="text-[9px] font-bold text-textSecondary uppercase">Activities</span>
-                        <p className="text-xs font-black text-textPrimary mt-1">{summary?.todayActivitiesCount ?? 0} Completed</p>
-                      </div>
-                      <div className="bg-surface border border-border p-2.5 rounded-lg">
-                        <span className="text-[9px] font-bold text-textSecondary uppercase">Deep Work</span>
-                        <p className="text-xs font-black text-textPrimary mt-1">{formatMinutes(todayOverview?.deepWorkSummary?.totalMinutes ?? 0)}</p>
-                      </div>
-                      <div className="bg-surface border border-border p-2.5 rounded-lg">
-                        <span className="text-[9px] font-bold text-textSecondary uppercase">Goals Progress</span>
-                        <p className="text-xs font-black text-primary mt-1">On Track</p>
-                      </div>
-                      <div className="bg-surface border border-border p-2.5 rounded-lg">
-                        <span className="text-[9px] font-bold text-textSecondary uppercase">Skills</span>
-                        <p className="text-xs font-black text-textPrimary mt-1">7 Tracked</p>
-                      </div>
-                      <div className="bg-surface border border-border p-2.5 rounded-lg">
-                        <span className="text-[9px] font-bold text-textSecondary uppercase">CEO Score</span>
-                        <p className="text-xs font-black text-success mt-1">{summary?.currentCeoScore ?? 78}/100</p>
-                      </div>
-                    </div>
-
-                    {/* Wins & Misses bullets */}
-                    {coachData.strengths && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-border/40 pt-4">
-                        <div className="space-y-2">
-                          <h5 className="text-[9px] font-extrabold uppercase text-success flex items-center gap-1"><Smile size={12} /> Wins</h5>
-                          {coachData.strengths.map((s: string, idx: number) => (
-                            <p key={idx} className="text-xs text-textSecondary font-medium">&bull; {s}</p>
-                          ))}
-                        </div>
-                        <div className="space-y-2">
-                          <h5 className="text-[9px] font-extrabold uppercase text-danger flex items-center gap-1"><AlertTriangle size={12} /> Misses</h5>
-                          {coachData.weaknesses?.map((w: string, idx: number) => (
-                            <p key={idx} className="text-xs text-textSecondary font-medium">&bull; {w}</p>
-                          )) || <p className="text-xs text-textSecondary italic">&bull; None identified.</p>}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Recommendations */}
-                    {coachData.recommendations && (
-                      <div className="border-t border-border/40 pt-4 space-y-2">
-                        <h5 className="text-[9px] font-extrabold uppercase text-primary flex items-center gap-1"><TrendingUp size={12} /> Action Recommendations</h5>
-                        {coachData.recommendations.map((r: string, idx: number) => (
-                          <p key={idx} className="text-xs text-textSecondary font-medium">&bull; {r}</p>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-
-              </div>
-            ) : null}
-
-            <AnimatePresence>
-              {messages.map((msg, i) => (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  key={i}
-                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div className={`flex items-start gap-2.5 max-w-[85%] ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                    <div className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold border ${
-                      msg.role === 'user' ? 'bg-primary text-white border-primary shadow-sm' : 'bg-accent/15 text-accent border-accent/20'
-                    }`}>
-                      {msg.role === 'user' ? 'ME' : 'AI'}
-                    </div>
-                    <div className="space-y-1">
-                      <div className={`px-4 py-3 rounded-2xl text-xs leading-relaxed shadow-sm ${
-                        msg.role === 'user'
-                          ? 'bg-gradient-to-r from-primary to-secondary text-white rounded-tr-none'
-                          : 'bg-background/80 border border-border text-textPrimary rounded-tl-none'
-                      }`}>
-                        {msg.content === "AI Coach is temporarily unavailable." ? (
-                          <span className="text-danger font-extrabold flex items-center gap-1.5">
-                            <AlertTriangle size={14} /> AI Coach is temporarily unavailable.
-                          </span>
-                        ) : msg.content}
-                      </div>
-                      {msg.time && (
-                        <p className={`text-[9px] text-textSecondary font-bold ${msg.role === 'user' ? 'text-right' : ''}`}>
-                          {msg.time}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-
-            {isTyping && (
-              <div className="flex justify-start">
-                <div className="flex items-start gap-2.5 max-w-[80%]">
-                  <div className="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[10px] font-bold bg-accent/15 text-accent border border-accent/20">
-                    AI
-                  </div>
-                  <div className="px-4 py-3 bg-background border border-border text-textPrimary rounded-2xl rounded-tl-none shadow-sm flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 bg-textSecondary rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-1.5 h-1.5 bg-textSecondary rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-1.5 h-1.5 bg-textSecondary rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-                  </div>
+                <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Rename conversation"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setEditingChatId(chat.id)
+                      setEditTitle(chat.title)
+                    }}
+                    className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    <Edit3 size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Delete conversation"
+                    onClick={(e) => deleteChat(chat.id, e)}
+                    className="p-1 rounded hover:text-red-500 hover:bg-red-500/10"
+                  >
+                    <Trash2 size={11} />
+                  </button>
                 </div>
               </div>
-            )}
-            <div ref={chatEndRef} />
-          </div>
-
-          {/* Quick prompts */}
-          <div className="px-6 py-3 flex flex-wrap gap-2 border-t border-border/40 bg-surface/30 overflow-x-auto scrollbar-none shrink-0">
-            {suggestedPrompts.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => sendMessage(p)}
-                disabled={usageCount >= usageLimit}
-                className="text-[10px] font-extrabold bg-surface hover:bg-background text-textSecondary hover:text-textPrimary px-3 py-1.5 rounded-full border border-border transition-all flex items-center gap-1 shrink-0 disabled:opacity-50"
-              >
-                {p} <ArrowUpRight size={10} strokeWidth={2} />
-              </button>
-            ))}
-          </div>
-
-          {/* Sticky input */}
-          <div className="p-4 border-t border-border bg-surface/80 backdrop-blur-md flex gap-3 shrink-0">
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && sendMessage(input)}
-              disabled={usageCount >= usageLimit}
-              className="w-full px-4 py-3 border border-border rounded-input bg-background text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs disabled:opacity-50"
-              placeholder={usageCount >= usageLimit ? "You've reached today's AI limit." : "Ask your performance coach..."}
-            />
-            <button
-              onClick={() => sendMessage(input)}
-              disabled={chatMutation.isPending || usageCount >= usageLimit}
-              className="px-5 py-2.5 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-xs shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              <Send size={14} />
-            </button>
-          </div>
-        </div>
+            )
+          })
+        )}
       </div>
+    </div>
+  )
 
-      {/* Right Sidebar: Context Used, AI Insights, Conversation History */}
-      <div className="w-full lg:w-72 space-y-6 shrink-0 mt-4 lg:mt-0 overflow-y-auto scrollbar-none">
-        
-        {/* Context Used Panel */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-3">
-          <div className="flex justify-between items-center border-b border-border/40 pb-2">
-            <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider flex items-center gap-1.5">
-              <Database size={13} className="text-primary" /> Context Used
-            </h3>
-            <span className="text-[9px] font-extrabold text-success flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" /> Live
+  const contextContent = (
+    <div className="flex flex-col h-full min-h-0 overflow-y-auto p-4 space-y-5">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between border-b border-[#6C3BFF]/12 dark:border-white/10 pb-2">
+          <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white flex items-center gap-1.5">
+            <Database size={13} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+            Context Used
+          </h3>
+          <span className="text-[10px] font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00DDF1]" /> Live
+          </span>
+        </div>
+
+        <div className="space-y-2.5 text-xs">
+          <div className="flex justify-between items-center">
+            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Activity size={13} /> Activities
+            </span>
+            <span className="font-bold text-[#111735] dark:text-white">
+              {summary?.todayActivitiesCount ?? 0} today
             </span>
           </div>
-          <div className="space-y-2.5 pt-1 text-xs">
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary flex items-center gap-1.5"><Activity size={12} /> Activities</span>
-              <span className="font-bold text-textPrimary">{summary?.todayActivitiesCount ?? 0} today</span>
+          <div className="flex justify-between items-center">
+            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Clock size={13} /> Deep Work Sessions
+            </span>
+            <span className="font-bold text-[#111735] dark:text-white">
+              {summary?.todayDeepWorkSessionsCount ?? 0} today
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Target size={13} /> Goals
+            </span>
+            <span className="font-bold text-[#111735] dark:text-white">
+              {summary?.currentGoalsCount ?? 0} active
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <Brain size={13} /> Deep Work Today
+            </span>
+            <span className="font-bold text-[#111735] dark:text-white">
+              {formatMinutes(todayOverview?.deepWorkSummary?.totalMinutes ?? 0)}
+            </span>
+          </div>
+          <div className="flex justify-between items-center border-t border-[#6C3BFF]/10 dark:border-white/10 pt-2.5">
+            <span className="text-[#47516D] dark:text-[#B9C4DE]">Morning Check-in</span>
+            <span
+              className={`font-bold text-[11px] uppercase ${
+                todayOverview?.morningCheckIn
+                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
+                  : 'text-amber-500'
+              }`}
+            >
+              {todayOverview?.morningCheckIn ? 'Completed' : 'Pending'}
+            </span>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-[#47516D] dark:text-[#B9C4DE]">CEO Score</span>
+            <span className="font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+              {summary?.currentCeoScore ?? 0} / 100
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {coachData && !coachData.error && (
+        <div className="p-3.5 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1]">
+              Mode Insight
+            </span>
+            {coachData.locked && <Lock size={11} className="text-amber-500" />}
+          </div>
+          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+            {coachData.summary}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="flex gap-4 h-[calc(100dvh-5.75rem)] md:h-[calc(100dvh-6.75rem)] min-h-0 min-w-0 relative">
+      {/* Desktop Left Panel: Collapsible Conversation History */}
+      {historyOpen && (
+        <aside className="hidden lg:flex flex-col w-64 shrink-0 zn-app-card overflow-hidden min-h-0">
+          {historyListContent}
+        </aside>
+      )}
+
+      {/* Mobile / Tablet History Drawer */}
+      <AnimatePresence>
+        {mobileHistoryOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileHistoryOpen(false)}
+              className="fixed inset-0 bg-[#090D20]/60 backdrop-blur-sm"
+            />
+            <motion.aside
+              initial={{ x: -280 }}
+              animate={{ x: 0 }}
+              exit={{ x: -280 }}
+              transition={{ duration: 0.2 }}
+              className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#10162C] border-r border-[#6C3BFF]/15 dark:border-white/10 flex flex-col"
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#6C3BFF]/10 dark:border-white/10">
+                <span className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
+                  Conversations
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileHistoryOpen(false)}
+                  aria-label="Close conversations"
+                  className="p-1.5 rounded-lg text-[#47516D] dark:text-[#B9C4DE]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0">{historyListContent}</div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Center Pane: Conversation-First Interface */}
+      <section className="flex-1 min-w-0 min-h-0 zn-app-card flex flex-col overflow-hidden relative">
+        {/* Compact Header */}
+        <header className="px-4 sm:px-6 py-3 border-b border-[#6C3BFF]/12 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white/60 dark:bg-[#10162C]/60 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  setMobileHistoryOpen(true)
+                } else {
+                  setHistoryOpen((v) => !v)
+                }
+              }}
+              aria-label="Toggle conversation history"
+              title="Toggle conversation history"
+              className="p-2 rounded-xl border border-[#6C3BFF]/15 dark:border-white/12 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+            >
+              <PanelLeft size={16} />
+            </button>
+
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shrink-0">
+              <Sparkles size={16} />
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary flex items-center gap-1.5"><Clock size={12} /> Deep Work Sessions</span>
-              <span className="font-bold text-textPrimary">{summary?.todayDeepWorkSessionsCount ?? 0} today</span>
+
+            <div className="min-w-0">
+              <h1 className="zn-app-heading text-sm sm:text-base font-bold text-[#111735] dark:text-white truncate">
+                AI Coach
+              </h1>
+              <p className="text-[10px] font-semibold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00DDF1]" />
+                Connected to CEO OS
+              </p>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary flex items-center gap-1.5"><Target size={12} /> Goals</span>
-              <span className="font-bold text-textPrimary">{summary?.currentGoalsCount ?? 0} active</span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Compact Mode Segmented Control */}
+            <div className="inline-flex items-center p-1 rounded-xl bg-[#EDF1FF] dark:bg-[#090D20]/80 border border-[#6C3BFF]/15 dark:border-white/10">
+              {(
+                [
+                  { id: 'morning', label: 'Morning', locked: false },
+                  { id: 'review', label: 'Review', locked: false },
+                  { id: 'strategic', label: 'Strategic', locked: true },
+                ] as const
+              ).map((m) => {
+                const active = selectedCoachType === m.id
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedCoachType(m.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-all ${
+                      active
+                        ? 'bg-white dark:bg-[#151B38] text-[#6C3BFF] dark:text-[#00DDF1] shadow-sm'
+                        : 'text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white'
+                    }`}
+                  >
+                    {m.label}
+                    {m.locked && <Lock size={10} />}
+                  </button>
+                )
+              })}
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary flex items-center gap-1.5"><Brain size={12} /> Skills</span>
-              <span className="font-bold text-textPrimary">7 tracked</span>
-            </div>
-            <div className="flex justify-between items-center border-t border-border/40 pt-2.5">
-              <span className="text-textSecondary">Morning Check-in</span>
-              <span className={`font-bold text-[10px] uppercase ${todayOverview?.morningCheckIn ? 'text-success' : 'text-warning'}`}>
-                {todayOverview?.morningCheckIn ? 'Completed' : 'Pending'}
+
+            {/* Daily AI Usage Pill */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 text-[11px] font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              <span>
+                {usageCount}/{usageLimit}
               </span>
+              <div className="w-12 h-1.5 rounded-full bg-[#EDF1FF] dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1]"
+                  style={{ width: `${Math.min(100, (usageCount / Math.max(1, usageLimit)) * 100)}%` }}
+                />
+              </div>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary">Latest Review</span>
-              <span className="font-bold text-textPrimary">Today</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary">CEO Score</span>
-              <span className="font-bold text-primary">{summary?.currentCeoScore ?? 78} / 100</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary">Weekly Trend</span>
-              <span className="font-bold text-success">Good</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-textSecondary">Monthly Trend</span>
-              <span className="font-bold text-success">On Track</span>
-            </div>
-          </div>
-        </div>
 
-        {/* AI Insights panel */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
-          <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles size={13} className="text-accent" /> AI Insights
-          </h3>
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-background rounded border border-border/60">
-              <span className="font-bold text-primary block text-[10px] uppercase">Goal Insight</span>
-              <p className="text-textSecondary text-[10px] leading-relaxed mt-1">You're 18% toward your MRR goal. Maintain this pace!</p>
-            </div>
-            <div className="p-3 bg-background rounded border border-border/60">
-              <span className="font-bold text-success block text-[10px] uppercase">Focus Insight</span>
-              <p className="text-textSecondary text-[10px] leading-relaxed mt-1">Your deep work consistency is improving. Keep protecting focus time.</p>
-            </div>
-            <div className="p-3 bg-background rounded border border-border/60">
-              <span className="font-bold text-indigo-500 block text-[10px] uppercase">Skill Insight</span>
-              <p className="text-textSecondary text-[10px] leading-relaxed mt-1">You practiced 7 skills today. Communication is your top skill!</p>
-            </div>
+            {/* Context Panel Toggle */}
+            <button
+              type="button"
+              onClick={() => setContextOpen((v) => !v)}
+              aria-label="Toggle context panel"
+              title="Toggle context & insights"
+              className={`p-2 rounded-xl border transition-colors ${
+                contextOpen
+                  ? 'border-[#6C3BFF] dark:border-[#00DDF1] bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#00DDF1]'
+                  : 'border-[#6C3BFF]/15 dark:border-white/12 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1]'
+              }`}
+            >
+              <PanelRight size={16} />
+            </button>
           </div>
-        </div>
+        </header>
 
-        {/* Conversation History */}
-        <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-3">
-          <div className="flex justify-between items-center border-b border-border/40 pb-2">
-            <h3 className="text-xs font-bold text-textPrimary uppercase tracking-wider">Conversation History</h3>
-            <button onClick={createNewChat} className="text-[10px] text-primary font-bold hover:underline">New Chat</button>
-          </div>
-          <div className="space-y-2 overflow-y-auto max-h-[180px] pr-1">
-            {filteredChats.map((c) => (
+        {/* Scrollable Chat Messages Area */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleChatScroll}
+          className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 relative"
+        >
+          {/* Collapsible Coach Mode Snapshot Banner */}
+          {coachData && (
+            <div className="max-w-3xl mx-auto rounded-2xl border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 bg-[#F7F8FF]/90 dark:bg-[#090D20]/65 overflow-hidden">
               <button
-                key={c.id}
-                onClick={() => setActiveChatId(c.id)}
-                className={`w-full flex items-center justify-between py-1.5 border-b border-border last:border-0 text-left transition-all ${
-                  activeChatId === c.id ? 'text-primary font-bold' : 'hover:opacity-85'
-                }`}
+                type="button"
+                onClick={() => setAuditExpanded((v) => !v)}
+                className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#111735] dark:text-white"
               >
-                <span className="text-[10px] text-textPrimary truncate">{c.title}</span>
-                <span className="text-[9px] text-textSecondary shrink-0">{new Date(c.updatedAt).toLocaleDateString()}</span>
+                <span className="flex items-center gap-2">
+                  <Sparkles size={13} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                  <span className="uppercase tracking-wider">
+                    {selectedCoachType} Coach Snapshot
+                  </span>
+                  {coachData.locked && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">
+                      Locked
+                    </span>
+                  )}
+                </span>
+                {auditExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+
+              {auditExpanded && (
+                <div className="px-4 pb-4 pt-1 border-t border-[#6C3BFF]/10 dark:border-white/10 space-y-3 text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                  {coachLoading ? (
+                    <p className="italic">Loading coach snapshot...</p>
+                  ) : (
+                    <>
+                      <p className="text-[#111735] dark:text-[#F8FAFF] leading-relaxed">
+                        {coachData.summary}
+                      </p>
+                      {Array.isArray(coachData.recommendations) &&
+                        coachData.recommendations.length > 0 && (
+                          <ul className="space-y-1 text-xs">
+                            {coachData.recommendations.map((r: string, idx: number) => (
+                              <li key={idx}>• {r}</li>
+                            ))}
+                          </ul>
+                        )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Empty State vs Conversation Messages */}
+          {messages.length === 0 && !isTyping ? (
+            <div className="max-w-2xl mx-auto py-8 sm:py-12 text-center space-y-6">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center mx-auto shadow-lg">
+                <Sparkles size={26} />
+              </div>
+              <div className="space-y-2">
+                <h2 className="zn-app-heading text-xl sm:text-2xl font-bold text-[#111735] dark:text-white">
+                  Start a conversation with your AI Coach
+                </h2>
+                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] max-w-md mx-auto">
+                  Get personalized guidance grounded in your real activities, deep work sessions, goals, and skills.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
+                {suggestedPrompts.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => sendMessage(p)}
+                    disabled={usageCount >= usageLimit}
+                    className="p-3.5 rounded-2xl border border-[#6C3BFF]/15 dark:border-white/10 bg-white/80 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/45 dark:hover:border-[#00DDF1]/45 text-xs sm:text-sm font-semibold text-[#111735] dark:text-white flex items-center justify-between gap-2 transition-all disabled:opacity-50"
+                  >
+                    <span>{p}</span>
+                    <ArrowUpRight size={14} className="text-[#6C3BFF] dark:text-[#00DDF1] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="max-w-3xl mx-auto space-y-5">
+              {messages.map((msg, i) => {
+                const isLastAi = msg.role === 'ai' && i === messages.length - 1
+                return (
+                  <div
+                    key={i}
+                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`flex items-start gap-3 max-w-[92%] sm:max-w-[84%] ${
+                        msg.role === 'user' ? 'flex-row-reverse' : ''
+                      }`}
+                    >
+                      <div
+                        className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold ${
+                          msg.role === 'user'
+                            ? 'bg-gradient-to-br from-[#6C3BFF] to-[#5265F5] text-white'
+                            : 'bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] border border-[#00DDF1]/30'
+                        }`}
+                      >
+                        {msg.role === 'user' ? 'You' : 'AI'}
+                      </div>
+
+                      <div className="space-y-1.5 min-w-0">
+                        <div
+                          className={`px-4 py-3.5 rounded-2xl ${
+                            msg.role === 'user'
+                              ? 'bg-gradient-to-r from-[#6C3BFF] to-[#5265F5] text-white rounded-tr-sm shadow-sm'
+                              : msg.isError
+                                ? 'bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 rounded-tl-sm'
+                                : 'bg-[#F7F8FF] dark:bg-[#090D20]/75 border border-[#6C3BFF]/15 dark:border-white/10 text-[#111735] dark:text-[#F8FAFF] rounded-tl-sm'
+                          }`}
+                        >
+                          {msg.isError ? (
+                            <div className="space-y-2.5 text-sm">
+                              <div className="flex items-center gap-2 font-semibold">
+                                <AlertTriangle size={16} />
+                                <span>{msg.content}</span>
+                              </div>
+                              {msg.failedPrompt && (
+                                <button
+                                  type="button"
+                                  onClick={() => sendMessage(msg.failedPrompt!, true)}
+                                  className="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                                >
+                                  <RefreshCw size={12} /> Retry
+                                </button>
+                              )}
+                            </div>
+                          ) : msg.role === 'user' ? (
+                            <p className="text-sm sm:text-[15px] leading-relaxed whitespace-pre-wrap break-words">
+                              {msg.content}
+                            </p>
+                          ) : (
+                            <FormattedMessage content={msg.content} />
+                          )}
+                        </div>
+
+                        <div
+                          className={`flex items-center gap-3 px-1 text-[11px] text-[#47516D] dark:text-[#B9C4DE] ${
+                            msg.role === 'user' ? 'justify-end' : 'justify-start'
+                          }`}
+                        >
+                          {msg.time && <span>{msg.time}</span>}
+                          {msg.role === 'ai' && !msg.isError && (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(msg.content, i)}
+                                aria-label="Copy response"
+                                className="inline-flex items-center gap-1 hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+                              >
+                                {copiedIdx === i ? (
+                                  <>
+                                    <Check size={12} /> Copied
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={12} /> Copy
+                                  </>
+                                )}
+                              </button>
+                              {isLastAi && !chatMutation.isPending && (
+                                <button
+                                  type="button"
+                                  onClick={handleRegenerate}
+                                  aria-label="Regenerate response"
+                                  className="inline-flex items-center gap-1 hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+                                >
+                                  <RefreshCw size={12} /> Regenerate
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+
+              {isTyping && (
+                <div className="flex justify-start">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] border border-[#00DDF1]/30">
+                      AI
+                    </div>
+                    <div className="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-[#F7F8FF] dark:bg-[#090D20]/75 border border-[#6C3BFF]/15 dark:border-white/10 flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#6C3BFF] dark:bg-[#00DDF1] animate-bounce"
+                        style={{ animationDelay: '0ms' }}
+                      />
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#5265F5] animate-bounce"
+                        style={{ animationDelay: '150ms' }}
+                      />
+                      <span
+                        className="w-2 h-2 rounded-full bg-[#00DDF1] animate-bounce"
+                        style={{ animationDelay: '300ms' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Scroll to Latest Floating Button */}
+        {showScrollBottom && (
+          <button
+            type="button"
+            onClick={() => {
+              isNearBottomRef.current = true
+              scrollToBottom(true)
+            }}
+            className="absolute bottom-28 right-6 z-20 px-3.5 py-2 rounded-full bg-white dark:bg-[#151B38] border border-[#6C3BFF]/30 dark:border-[#00DDF1]/40 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] shadow-lg inline-flex items-center gap-1.5"
+          >
+            <ArrowDown size={13} /> Scroll to Latest
+          </button>
+        )}
+
+        {/* Compact Quick Prompts Bar (during active conversation) */}
+        {messages.length > 0 && (
+          <div className="px-4 sm:px-6 py-2 border-t border-[#6C3BFF]/10 dark:border-white/10 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0 bg-white/40 dark:bg-[#10162C]/40">
+            {suggestedPrompts.map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => sendMessage(p)}
+                disabled={usageCount >= usageLimit || chatMutation.isPending}
+                className="text-[11px] font-semibold px-3 py-1 rounded-full border border-[#6C3BFF]/20 dark:border-white/12 bg-white/80 dark:bg-[#090D20]/70 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:border-[#6C3BFF]/45 whitespace-nowrap shrink-0 transition-colors disabled:opacity-45"
+              >
+                {p}
               </button>
             ))}
           </div>
+        )}
+
+        {/* Bottom Composer */}
+        <div className="p-3 sm:p-4 border-t border-[#6C3BFF]/12 dark:border-white/10 bg-white/75 dark:bg-[#10162C]/80 backdrop-blur-md shrink-0">
+          {usageCount >= usageLimit ? (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs">
+              <span className="font-semibold text-amber-700 dark:text-amber-300">
+                Daily AI limit reached ({usageCount}/{usageLimit} used today).
+              </span>
+              <Link
+                href="/subscription"
+                className="px-3.5 py-1.5 rounded-lg zn-app-btn-primary text-white font-semibold"
+              >
+                View Plans
+              </Link>
+            </div>
+          ) : (
+            <div className="max-w-3xl mx-auto flex items-end gap-2.5">
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    sendMessage(input)
+                  }
+                }}
+                placeholder="Ask your AI Coach anything..."
+                aria-label="Message AI Coach"
+                className="flex-1 px-4 py-3 zn-app-input text-sm resize-none max-h-[140px]"
+              />
+              <button
+                type="button"
+                onClick={() => sendMessage(input)}
+                disabled={chatMutation.isPending || !input.trim()}
+                aria-label="Send message"
+                className="h-12 px-4 sm:px-5 zn-app-btn-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
+              >
+                <Send size={16} />
+              </button>
+            </div>
+          )}
         </div>
+      </section>
 
-      </div>
+      {/* Right Panel: Collapsible Context & Insights (Desktop xl+ or Drawer) */}
+      {contextOpen && (
+        <>
+          <aside className="hidden xl:flex flex-col w-72 shrink-0 zn-app-card overflow-hidden min-h-0">
+            {contextContent}
+          </aside>
 
+          <div className="fixed inset-0 z-50 xl:hidden flex justify-end">
+            <div
+              onClick={() => setContextOpen(false)}
+              className="fixed inset-0 bg-[#090D20]/60 backdrop-blur-sm"
+            />
+            <aside className="relative z-10 w-80 max-w-[88vw] h-full bg-white dark:bg-[#10162C] border-l border-[#6C3BFF]/15 dark:border-white/10 flex flex-col">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#6C3BFF]/10 dark:border-white/10">
+                <span className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
+                  Coach Context
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setContextOpen(false)}
+                  aria-label="Close context panel"
+                  className="p-1.5 rounded-lg text-[#47516D] dark:text-[#B9C4DE]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="flex-1 min-h-0">{contextContent}</div>
+            </aside>
+          </div>
+        </>
+      )}
     </div>
   )
 }

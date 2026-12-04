@@ -88,21 +88,21 @@ export default function DeepWorkHistory() {
   }
 
   return (
-    <div className="space-y-8 pb-20 relative">
+    <div className="space-y-6 sm:space-y-8 pb-20 relative">
       {/* Back Button and Header */}
       <div className="space-y-4">
-        <Link href="/deep-work" className="inline-flex items-center gap-1 text-xs font-bold text-textSecondary hover:text-primary transition-colors">
-          <ArrowLeft size={14} /> Back to Deep Work
+        <Link href="/deep-work" className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors">
+          <ArrowLeft size={15} /> Back to Deep Work
         </Link>
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-textPrimary">Deep Work History</h1>
-          <p className="text-xs text-textSecondary mt-1">Review and audit your deep focus blocks and achievements.</p>
+        <div className="zn-app-card p-5 sm:p-7">
+          <h1 className="zn-app-heading font-bold text-[#111735] dark:text-white" style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}>Deep Work History</h1>
+          <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">Review and audit your deep focus blocks and achievements.</p>
         </div>
       </div>
 
       {/* Filters Box */}
-      <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
-        <h3 className="text-xs font-extrabold text-textPrimary uppercase tracking-wider">Filters</h3>
+      <div className="zn-app-card p-5 sm:p-6 space-y-4">
+        <h3 className="zn-app-heading text-xs font-bold text-[#111735] dark:text-white uppercase tracking-wider">Filters</h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <div className="space-y-1">
             <label className="text-[10px] uppercase font-bold text-textSecondary">Date From</label>

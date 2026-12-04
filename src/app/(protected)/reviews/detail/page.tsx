@@ -89,32 +89,32 @@ function ReviewDetailContent() {
   return (
     <div className="space-y-6 pb-16 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <Link href="/reviews" className="inline-flex items-center gap-1.5 text-xs font-bold text-textSecondary hover:text-primary transition-colors mb-2">
+          <Link href="/reviews" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors mb-2">
             <ArrowLeft size={14} /> Back to Reviews
           </Link>
-          <h1 className="text-3xl font-extrabold tracking-tight text-textPrimary">
+          <h1 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
             {review.type} Review &bull; {new Date(review.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </h1>
-          <p className="text-xs text-textSecondary mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 bg-surface border border-border text-textPrimary px-3.5 py-2 rounded-button text-xs font-bold hover:border-primary/40 transition-all"
+            className="flex items-center gap-1.5 bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:border-[#6C3BFF]/40 transition-all"
           >
             <Download size={13} /> Export CSV
           </button>
           <button
             type="button"
             onClick={handleExportJson}
-            className="flex items-center gap-1.5 bg-surface border border-border text-textPrimary px-3.5 py-2 rounded-button text-xs font-bold hover:border-primary/40 transition-all"
+            className="flex items-center gap-1.5 bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:border-[#6C3BFF]/40 transition-all"
           >
             <Download size={13} /> Export JSON
           </button>
-          <span className="flex items-center gap-1.5 bg-success/10 border border-success/20 text-success px-4 py-2.5 rounded-button text-xs font-extrabold shadow-sm uppercase tracking-wider">
+          <span className="flex items-center gap-1.5 bg-[#00DDF1]/12 border border-[#00DDF1]/30 text-[#0099AD] dark:text-[#00DDF1] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
             <Lock size={13} /> Locked Review
           </span>
         </div>

@@ -1,13 +1,38 @@
 'use client'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useTheme } from '@/context/ThemeContext'
-import { Sparkles, ChevronLeft, Sun, Moon, Eye, EyeOff, Check, User, Briefcase, Award, GraduationCap, Zap, Users, Code, Brush, BarChart, ShieldCheck, Heart, Landmark, HelpCircle } from 'lucide-react'
 import { useState } from 'react'
+import Link from 'next/link'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import {
+  Sparkles,
+  ChevronLeft,
+  Sun,
+  Moon,
+  Eye,
+  EyeOff,
+  Check,
+  User,
+  Briefcase,
+  Award,
+  GraduationCap,
+  Zap,
+  Users,
+  Code,
+  Brush,
+  BarChart,
+  ShieldCheck,
+  Heart,
+  Landmark,
+  HelpCircle,
+  ArrowRight,
+} from 'lucide-react'
+import { useTheme } from '@/context/ThemeContext'
 import { useSignupMutation } from '@/hooks/useAuth'
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
+import '@/components/auth/auth.css'
+import AuthVisualPanel from '@/components/auth/AuthVisualPanel'
 
 const ROLES = [
   { name: 'Founder', icon: Award },
@@ -30,12 +55,14 @@ const ROLES = [
 export default function Signup() {
   const router = useRouter()
   const { theme, toggle } = useTheme()
+  const prefersReduced = useReducedMotion()
+
   const [showPassword, setShowPassword] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isPasswordValid, setIsPasswordValid] = useState(false)
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState<1 | 2>(1)
   const [selectedRole, setSelectedRole] = useState('Founder')
 
   const signupMutation = useSignupMutation()
@@ -52,246 +79,343 @@ export default function Signup() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background font-sans overflow-hidden transition-colors duration-500 relative">
-      
-      {/* Theme Toggle Button */}
-      <div className="absolute top-6 right-6 z-50">
-        <button
-          onClick={toggle}
-          className="p-2.5 hover:bg-surface/80 dark:hover:bg-white/5 rounded-full transition-all border border-border/40 text-textSecondary hover:text-textPrimary"
-          title="Toggle Theme"
-        >
-          {theme === 'dark' ? <Sun size={16} className="text-warning" /> : <Moon size={16} className="text-primary" />}
-        </button>
-      </div>
+    <div className="zn-auth min-h-screen flex flex-col lg:flex-row relative overflow-x-hidden transition-colors duration-300">
+      {/* Left Split Panel (Desktop & TV) */}
+      <AuthVisualPanel
+        headline="Build your personal"
+        highlightedWord="growth engine."
+        description="Configure your focus slots, score daily energy indicators, monitor skill radars, and align operational tasks with high-level priorities."
+        badgeLabel={`Step ${step} of 2`}
+        cardTitle="Setup Wizard"
+        cardBody={
+          step === 1
+            ? 'Initialize your dashboard by providing your account details. No credit card required during setup.'
+            : 'Select the role that best describes you to personalize your Zero Noise CEO OS workspace.'
+        }
+      />
 
-      {/* LEFT PANEL: Branding & Visuals */}
-      <div className="hidden md:flex md:w-[40%] lg:w-[45%] bg-gradient-to-br from-surface to-background dark:from-[#080d21] dark:to-[#050816] border-r border-border p-12 flex-col justify-between relative overflow-hidden">
-        <div className="absolute top-[20%] right-[20%] w-72 h-72 rounded-full bg-secondary/10 blur-[80px] animate-pulse-ring" />
-        <div className="absolute bottom-[20%] left-[10%] w-80 h-80 rounded-full bg-primary/10 blur-[100px]" />
-        
-        {/* Top Logo */}
-        <div className="flex items-center gap-2.5 z-10">
-          <span className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-white font-extrabold text-sm shadow-sm">ZN</span>
-          <div>
-            <span className="text-md font-extrabold tracking-tight text-textPrimary">Zero Noise</span>
-            <span className="text-[9px] uppercase font-bold tracking-widest text-textSecondary block -mt-1">CEO OS</span>
-          </div>
+      {/* Right Panel: Registration & Role Selection */}
+      <main className="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 relative min-h-screen lg:min-h-0 overflow-y-auto">
+        {/* Top Bar: Back & Theme Toggle */}
+        <div className="flex items-center justify-between gap-4 z-20">
+          <button
+            type="button"
+            onClick={() => (step === 2 ? setStep(1) : router.push('/'))}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
+          >
+            <ChevronLeft size={16} /> Back
+          </button>
+
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="p-2.5 rounded-full border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#F8FAFF] hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all"
+          >
+            {theme === 'dark' ? (
+              <Sun size={16} className="text-[#00DDF1]" />
+            ) : (
+              <Moon size={16} className="text-[#6C3BFF]" />
+            )}
+          </button>
         </div>
 
-        {/* Feature Visual Preview */}
-        <div className="my-auto space-y-6 z-10 max-w-lg">
-          <h2 className="text-4xl font-extrabold text-textPrimary leading-tight tracking-tight">
-            Build your personal growth engine.
-          </h2>
-          <p className="text-sm text-textSecondary leading-relaxed">
-            Configure your focus slots, score daily energy indicators, monitor skill radars, and align operational tasks with high-level priorities.
-          </p>
-
-          <div className="bg-surface/50 dark:bg-white/5 border border-border rounded-card p-5 shadow-sm relative overflow-hidden backdrop-blur-md">
-            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
-              <span className="text-xs font-bold text-textPrimary flex items-center gap-1.5"><Sparkles size={13} className="text-secondary" /> Setup Wizard</span>
-              <span className="text-[10px] text-textSecondary font-semibold">Step {step} of 2</span>
-            </div>
-            <p className="text-xs text-textSecondary leading-relaxed italic">
-              {step === 1 
-                ? "“Welcome aboard. Initialize your dashboard by providing your account details. No credit card required during setup.”"
-                : "“Let's customize your Zero Noise CEO OS dashboard experience based on your professional role.”"
-              }
-            </p>
-          </div>
-        </div>
-
-        <div className="text-xs text-textSecondary z-10">
-          © 2026 Zero Noise CEO OS. All rights reserved.
-        </div>
-      </div>
-
-      {/* RIGHT PANEL: Authentication Form */}
-      <div className="flex-1 flex items-center justify-center p-6 relative overflow-y-auto">
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.2] md:hidden -z-10" />
-
-        <button
-          onClick={() => step === 2 ? setStep(1) : router.push('/')}
-          className="absolute top-6 left-6 flex items-center gap-1 text-xs font-bold text-textSecondary hover:text-textPrimary transition-all"
-        >
-          <ChevronLeft size={14} /> Back
-        </button>
-
-        <motion.div
-          layout
-          className={`w-full ${step === 2 ? 'max-w-2xl' : 'max-w-md'} p-8 rounded-card border border-border bg-surface/50 dark:bg-surface/40 backdrop-blur-xl shadow-card relative overflow-hidden transition-all duration-300`}
-        >
-          {/* Header Step Indicators */}
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-border/40">
-            <div className="flex items-center gap-2">
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${step >= 1 ? 'bg-primary text-white' : 'bg-border text-textSecondary'}`}>
-                {step > 1 ? <Check size={10} /> : '1'}
-              </span>
-              <span className={`text-[10px] uppercase font-bold tracking-wider ${step >= 1 ? 'text-textPrimary' : 'text-textSecondary'}`}>Account Info</span>
-            </div>
-            <div className="w-8 h-px bg-border" />
-            <div className="flex items-center gap-2">
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${step >= 2 ? 'bg-primary text-white' : 'bg-border text-textSecondary'}`}>
-                2
-              </span>
-              <span className={`text-[10px] uppercase font-bold tracking-wider ${step >= 2 ? 'text-textPrimary' : 'text-textSecondary'}`}>Your Role</span>
-            </div>
-            <div className="w-8 h-px bg-border" />
-            <div className="flex items-center gap-2">
-              <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-border text-textSecondary`}>
-                3
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-textSecondary">Verify Email</span>
-            </div>
+        {/* Center Card */}
+        <div className="my-auto py-6 flex flex-col items-center justify-center w-full">
+          {/* Mobile & Tablet Original Logo */}
+          <div className="lg:hidden mb-5">
+            <Link href="/" aria-label="ZERØNOISE Home" className="inline-block">
+              <Image
+                src="/images/zero-noise-logo.png"
+                alt="ZERØNOISE"
+                width={1024}
+                height={170}
+                priority
+                unoptimized
+                className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
+              />
+            </Link>
           </div>
 
-          <AnimatePresence mode="wait">
-            {step === 1 ? (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: -15 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 15 }}
-                transition={{ duration: 0.2 }}
-              >
-                <h1 className="text-2xl font-extrabold text-textPrimary tracking-tight">Create Workspace</h1>
-                <p className="text-xs text-textSecondary mt-1 mb-6 font-semibold">Start building your executive operating system</p>
+          <motion.div
+            layout={!prefersReduced}
+            className={`w-full ${
+              step === 2 ? 'max-w-[640px]' : 'max-w-[480px]'
+            } zn-auth-card rounded-[26px] p-6 sm:p-9 transition-all duration-300`}
+          >
+            {/* Step Progress Indicator */}
+            <nav aria-label="Registration steps" className="flex items-center justify-between gap-3 mb-7 pb-5 border-b border-[#6C3BFF]/12 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                    step > 1
+                      ? 'bg-[#00DDF1] text-[#090D20]'
+                      : 'bg-gradient-to-br from-[#6C3BFF] to-[#5265F5] text-white'
+                  }`}
+                >
+                  {step > 1 ? <Check size={14} /> : '1'}
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  Account Info
+                </span>
+              </div>
 
-                <form onSubmit={handleNextStep} className="space-y-4">
+              <div className="flex-1 h-0.5 rounded-full bg-[#6C3BFF]/15 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] transition-all duration-300"
+                  style={{ width: step === 2 ? '100%' : '50%' }}
+                />
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <span
+                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                    step === 2
+                      ? 'bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white'
+                      : 'bg-[#6C3BFF]/12 dark:bg-white/10 text-[#47516D] dark:text-[#B9C4DE]'
+                  }`}
+                >
+                  2
+                </span>
+                <span
+                  className={`text-xs font-bold uppercase tracking-wider ${
+                    step === 2
+                      ? 'text-[#111735] dark:text-white'
+                      : 'text-[#47516D] dark:text-[#B9C4DE]'
+                  }`}
+                >
+                  Your Role
+                </span>
+              </div>
+            </nav>
+
+            <AnimatePresence mode="wait">
+              {step === 1 ? (
+                <motion.div
+                  key="step1"
+                  initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, x: 12 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="mb-6">
+                    <h1
+                      className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                      style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
+                    >
+                      Create Workspace
+                    </h1>
+                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                      Start building your executive operating system
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleNextStep} className="space-y-4">
+                    {signupMutation.isError && (
+                      <div
+                        role="alert"
+                        className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
+                      >
+                        {(signupMutation.error as { response?: { data?: { message?: string } } })
+                          ?.response?.data?.message || 'Registration failed. Please try again.'}
+                      </div>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="signup-name"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                      >
+                        Full Name
+                      </label>
+                      <input
+                        id="signup-name"
+                        type="text"
+                        required
+                        autoComplete="name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="w-full px-4 zn-auth-input text-sm sm:text-base"
+                        placeholder="Enter your full name"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="signup-email"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                      >
+                        Email Address
+                      </label>
+                      <input
+                        id="signup-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full px-4 zn-auth-input text-sm sm:text-base"
+                        placeholder="you@example.com"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="signup-password"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                      >
+                        Password
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="signup-password"
+                          type={showPassword ? 'text' : 'password'}
+                          required
+                          autoComplete="new-password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full pl-4 pr-12 zn-auth-input text-sm sm:text-base"
+                          placeholder="••••••••"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white"
+                        >
+                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                        </button>
+                      </div>
+
+                      <PasswordRequirementsChecklist
+                        password={password}
+                        onValidationChange={setIsPasswordValid}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={!isPasswordValid || !name.trim() || !email.trim()}
+                      className="w-full zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-45"
+                    >
+                      Continue <ArrowRight size={17} />
+                    </button>
+                  </form>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="step2"
+                  initial={prefersReduced ? false : { opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, x: -12 }}
+                  transition={{ duration: 0.2 }}
+                  className="space-y-6"
+                >
+                  <div>
+                    <h1
+                      className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                      style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
+                    >
+                      What best describes you?
+                    </h1>
+                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                      This helps us personalize your Zero Noise experience.
+                    </p>
+                  </div>
+
                   {signupMutation.isError && (
-                    <div className="p-3 text-xs rounded bg-red-500/10 border border-red-500/20 text-red-500 font-semibold animate-shake">
-                      {(signupMutation.error as any)?.response?.data?.message || 'Registration failed. Please try again.'}
+                    <div
+                      role="alert"
+                      className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
+                    >
+                      {(signupMutation.error as { response?: { data?: { message?: string } } })
+                        ?.response?.data?.message || 'Registration failed. Please try again.'}
                     </div>
                   )}
 
-                  <div className="space-y-1.5">
-                    <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Full Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
-                      placeholder="John Doe"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Email address</label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
-                      placeholder="you@example.com"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Password</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-4 pr-10 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3.5 text-textSecondary hover:text-textPrimary"
-                      >
-                        {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-
-                    <PasswordRequirementsChecklist password={password} onValidationChange={setIsPasswordValid} />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={!isPasswordValid || !name.trim() || !email.trim()}
-                    className="w-full py-3.5 mt-2 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-sm shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:scale-100"
+                  <div
+                    role="radiogroup"
+                    aria-label="Select your role"
+                    className="grid grid-cols-2 sm:grid-cols-3 gap-3"
                   >
-                    Continue &rarr;
-                  </button>
-                </form>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 15 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -15 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-6"
+                    {ROLES.map((r) => {
+                      const active = selectedRole === r.name
+                      const Icon = r.icon
+                      return (
+                        <button
+                          key={r.name}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setSelectedRole(r.name)}
+                          className={`p-3.5 sm:p-4 rounded-2xl border text-center flex flex-col items-center justify-center gap-2 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] dark:focus-visible:ring-[#00DDF1] ${
+                            active
+                              ? 'border-[#6C3BFF] dark:border-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#6C3BFF]/22 text-[#111735] dark:text-white shadow-[0_0_24px_-6px_rgba(108,59,255,0.45)] font-semibold'
+                              : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 text-[#47516D] dark:text-[#B9C4DE] hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40 hover:text-[#111735] dark:hover:text-white'
+                          }`}
+                        >
+                          <Icon
+                            size={20}
+                            className={
+                              active
+                                ? 'text-[#6C3BFF] dark:text-[#00DDF1]'
+                                : 'text-[#47516D] dark:text-[#B9C4DE]'
+                            }
+                          />
+                          <span className="text-xs leading-tight">{r.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#6C3BFF]/12 dark:border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      disabled={signupMutation.isPending}
+                      className="flex-1 h-[52px] rounded-[14px] border border-[#6C3BFF]/20 dark:border-white/15 bg-white/75 dark:bg-white/5 text-[#111735] dark:text-white font-semibold text-sm hover:bg-[#6C3BFF]/5 dark:hover:bg-white/10 transition-colors"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSignup}
+                      disabled={signupMutation.isPending}
+                      className="flex-1 zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-55"
+                    >
+                      {signupMutation.isPending ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          Initializing...
+                        </>
+                      ) : (
+                        <>
+                          Complete Setup <ArrowRight size={17} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <p className="text-center text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-6">
+              Already have a workspace?{' '}
+              <Link
+                href="/login"
+                className="font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
               >
-                <div>
-                  <h1 className="text-2xl font-extrabold text-textPrimary tracking-tight">What best describes you?</h1>
-                  <p className="text-xs text-textSecondary mt-1 font-semibold">This helps us personalize your Zero Noise experience.</p>
-                </div>
+                Sign In
+              </Link>
+            </p>
+          </motion.div>
+        </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {ROLES.map((r) => {
-                    const active = selectedRole === r.name
-                    const Icon = r.icon
-                    return (
-                      <button
-                        key={r.name}
-                        onClick={() => setSelectedRole(r.name)}
-                        className={`p-4 border rounded-card text-center flex flex-col items-center justify-center gap-2.5 transition-all ${
-                          active
-                            ? 'border-primary bg-primary/5 dark:bg-primary/10 ring-2 ring-primary/20 shadow-sm text-primary dark:text-white font-bold'
-                            : 'border-border bg-surface text-textSecondary hover:bg-background/80 hover:text-textPrimary'
-                        }`}
-                      >
-                        <Icon size={20} className={active ? 'text-primary dark:text-accent' : 'text-textSecondary'} />
-                        <span className="text-[11px] truncate w-full">{r.name}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <div className="flex gap-4 pt-4 border-t border-border/40">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="flex-1 py-3.5 rounded-button bg-surface border border-border text-textPrimary font-bold text-sm hover:bg-background/80 transition-all"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSignup}
-                    disabled={signupMutation.isPending}
-                    className="flex-1 py-3.5 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-sm shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {signupMutation.isPending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                        Initializing...
-                      </>
-                    ) : (
-                      'Complete Setup'
-                    )}
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <p className="text-center text-xs text-textSecondary font-bold mt-6">
-            Already have a workspace?{' '}
-            <Link href="/login" className="text-primary hover:text-secondary transition-all">
-              Sign In
-            </Link>
-          </p>
-        </motion.div>
-      </div>
+        <p className="lg:hidden text-center text-xs text-[#47516D] dark:text-[#B9C4DE] pb-2">
+          © 2026 Zero Noise CEO OS. All rights reserved.
+        </p>
+      </main>
     </div>
   )
 }

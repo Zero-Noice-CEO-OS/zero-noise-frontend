@@ -1,411 +1,240 @@
 'use client'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
-import Modal from '@/components/Modal'
-import OtpInput from '@/components/OtpInput'
+import Image from 'next/image'
+import { useSearchParams } from 'next/navigation'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { ChevronLeft, Sun, Moon, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
-import { Sparkles, ChevronLeft, Sun, Moon, Eye, EyeOff } from 'lucide-react'
 import { useLoginMutation } from '@/hooks/useAuth'
-import { authService } from '@/services/auth-service'
-
-import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
+import '@/components/auth/auth.css'
+import AuthVisualPanel from '@/components/auth/AuthVisualPanel'
+import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal'
 
 export default function Login() {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const { theme, toggle } = useTheme()
-  
-  // Login form states
+  const prefersReduced = useReducedMotion()
+
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [toastMessage, setToastMessage] = useState('')
-  const [isPasswordValid, setIsPasswordValid] = useState(false)
+  const [resetOpen, setResetOpen] = useState(false)
+
+  const loginMutation = useLoginMutation()
 
   useEffect(() => {
     const msg = searchParams.get('message')
     if (msg === 'changed') {
       setToastMessage('Password updated successfully. Please log in again using your new password.')
-      setTimeout(() => setToastMessage(''), 5000)
+      const timer = setTimeout(() => setToastMessage(''), 5000)
+      return () => clearTimeout(timer)
     }
   }, [searchParams])
-  
-  // Forgot Password state stages
-  const [resetOpen, setResetOpen] = useState(false)
-  const [resetStage, setResetStage] = useState<'email' | 'otp' | 'password' | 'success'>('email')
-  const [resetEmail, setResetEmail] = useState('')
-  const [otpCode, setOtpCode] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [otpTimer, setOtpTimer] = useState(300) // 5 minutes
-  const [errorMsg, setErrorMsg] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const loginMutation = useLoginMutation()
-
-  // Countdown logic for Reset Password OTP
-  useEffect(() => {
-    if (resetOpen && resetStage === 'otp' && otpTimer > 0) {
-      const interval = setInterval(() => setOtpTimer(t => t - 1), 1000)
-      return () => clearInterval(interval)
-    }
-  }, [resetOpen, resetStage, otpTimer])
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
     loginMutation.mutate({ email, password })
   }
 
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setErrorMsg('')
-    try {
-      await authService.forgotPassword(resetEmail)
-      setOtpTimer(300)
-      setResetStage('otp')
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Failed to dispatch OTP')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setErrorMsg('')
-    try {
-      const res = await authService.verifyOtp(resetEmail, otpCode)
-      if (res.verified) {
-        setResetStage('password')
-      } else {
-        setErrorMsg('Invalid verification code')
-      }
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'OTP verification failed')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleResetPassword = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (newPassword !== confirmPassword) {
-      setErrorMsg('Passwords do not match')
-      return
-    }
-    setLoading(true)
-    setErrorMsg('')
-    try {
-      await authService.resetPassword({
-        email: resetEmail,
-        code: otpCode,
-        password: newPassword
-      })
-      
-      // Enforce immediate session clearing and redirection
-      setResetStage('success')
-      const { setAccessToken } = require('@/services/api-client')
-      setAccessToken(null)
-      localStorage.clear()
-      sessionStorage.clear()
-      
-      setTimeout(() => {
-        setResetOpen(false)
-        router.push('/login?message=changed')
-      }, 1500)
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Failed to reset password')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const formatTimer = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, '0')}`
-  }
-
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background font-sans overflow-hidden transition-colors duration-500 relative">
-      
-      {/* Floating Theme Toggle (Top Right) */}
-      <div className="absolute top-6 right-6 z-50">
-        <button
-          onClick={toggle}
-          className="p-2.5 hover:bg-surface/80 dark:hover:bg-white/5 rounded-full transition-all border border-border/40 text-textSecondary hover:text-textPrimary"
-          title="Toggle Theme"
-        >
-          {theme === 'dark' ? <Sun size={16} className="text-warning" /> : <Moon size={16} className="text-primary" />}
-        </button>
-      </div>
+    <div className="zn-auth min-h-screen flex flex-col lg:flex-row relative overflow-x-hidden transition-colors duration-300">
+      {/* Left Split Panel (Desktop & TV) */}
+      <AuthVisualPanel
+        headline="The professional workspace for"
+        highlightedWord="startup leaders."
+        description="Zero Noise CEO OS is an integrated suite built to manage priorities, track focus capacity, benchmark metrics, and coach you daily using AI insights."
+        badgeLabel="Cockpit"
+        cardTitle="Executive Suite"
+        cardBody="Sign in to access your daily command center, structured activity audits, deep work timers, and AI performance advisor."
+      />
 
-      {/* LEFT PANEL: Branding & Visuals */}
-      <div className="hidden md:flex md:w-[50%] lg:w-[55%] bg-gradient-to-br from-surface to-background dark:from-[#080d21] dark:to-[#050816] border-r border-border p-12 flex-col justify-between relative overflow-hidden">
-        <div className="absolute top-[20%] left-[20%] w-72 h-72 rounded-full bg-primary/10 blur-[80px] animate-pulse-ring" />
-        <div className="absolute bottom-[20%] right-[10%] w-80 h-80 rounded-full bg-secondary/10 blur-[100px]" />
-        
-        <div className="flex items-center gap-2.5 z-10">
-          <span className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-white font-extrabold text-sm shadow-sm">ZN</span>
-          <div>
-            <span className="text-md font-extrabold tracking-tight text-textPrimary">Zero Noise</span>
-            <span className="text-[9px] uppercase font-bold tracking-widest text-textSecondary block -mt-1">CEO OS</span>
-          </div>
-        </div>
+      {/* Right Panel: Sign-In Form */}
+      <main className="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-12 relative min-h-screen lg:min-h-0">
+        {/* Top Bar: Back & Theme Toggle */}
+        <div className="flex items-center justify-between gap-4 z-20">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
+          >
+            <ChevronLeft size={16} /> Back
+          </Link>
 
-        <div className="my-auto space-y-6 z-10 max-w-lg">
-          <h2 className="text-4xl font-extrabold text-textPrimary leading-tight tracking-tight">
-            The professional workspace for startup leaders.
-          </h2>
-          <p className="text-sm text-textSecondary leading-relaxed">
-            Zero Noise CEO OS is an integrated suite built to manage priorities, track focus capacity, benchmark metrics, and coach you daily using AI insights.
-          </p>
-
-          <div className="bg-surface/50 dark:bg-white/5 border border-border rounded-card p-5 shadow-sm relative overflow-hidden backdrop-blur-md">
-            <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
-              <span className="text-xs font-bold text-textPrimary flex items-center gap-1.5"><Sparkles size={13} className="text-primary" /> AI Recommendation</span>
-              <span className="text-[10px] text-textSecondary">Just now</span>
-            </div>
-            <p className="text-xs text-textSecondary leading-relaxed italic">
-              &ldquo;Welcome back, founder. Strategic focus time is predicted at 09:00 AM today. Start a Deep Work block to begin.&rdquo;
-            </p>
-          </div>
-        </div>
-
-        <div className="text-xs text-textSecondary z-10">
-          © 2026 Zero Noise CEO OS. All rights reserved.
-        </div>
-      </div>
-
-      {/* RIGHT PANEL: Authentication Form */}
-      <div className="flex-1 flex items-center justify-center p-6 relative">
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.2] md:hidden -z-10" />
-
-        <Link
-          href="/"
-          className="absolute top-6 left-6 flex items-center gap-1 text-xs font-bold text-textSecondary hover:text-textPrimary transition-all"
-        >
-          <ChevronLeft size={14} /> Back
-        </Link>
-
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md p-8 rounded-card border border-border bg-surface/50 dark:bg-surface/40 backdrop-blur-xl shadow-card relative overflow-hidden"
-        >
-          <div className="md:hidden flex items-center gap-2 mb-6">
-            <span className="p-2 rounded-xl bg-gradient-to-br from-primary to-secondary text-white font-extrabold text-xs">ZN</span>
-            <div>
-              <h2 className="text-sm font-extrabold text-textPrimary leading-none">Zero Noise</h2>
-              <span className="text-[9px] uppercase font-bold tracking-widest text-textSecondary">CEO OS</span>
-            </div>
-          </div>
-
-          <h1 className="text-2xl font-extrabold text-textPrimary tracking-tight">Welcome Back</h1>
-          <p className="text-xs text-textSecondary mt-1 mb-6 font-semibold">Sign in to your private cockpit</p>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <AnimatePresence>
-              {toastMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="p-3 text-xs rounded bg-success/15 border border-success/30 text-success font-semibold"
-                >
-                  {toastMessage}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {loginMutation.isError && (
-              <div className="p-3 text-xs rounded bg-red-500/10 border border-red-500/20 text-red-500 font-semibold animate-shake">
-                Invalid email or password.
-              </div>
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="p-2.5 rounded-full border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#F8FAFF] hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all"
+          >
+            {theme === 'dark' ? (
+              <Sun size={16} className="text-[#00DDF1]" />
+            ) : (
+              <Moon size={16} className="text-[#6C3BFF]" />
             )}
+          </button>
+        </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Email address</label>
-              <div className="relative">
+        {/* Center Form Container */}
+        <div className="my-auto py-8 flex flex-col items-center justify-center w-full">
+          {/* Mobile & Tablet Original Logo */}
+          <div className="lg:hidden mb-6">
+            <Link href="/" aria-label="ZERØNOISE Home" className="inline-block">
+              <Image
+                src="/images/zero-noise-logo.png"
+                alt="ZERØNOISE"
+                width={1024}
+                height={170}
+                priority
+                unoptimized
+                className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
+              />
+            </Link>
+          </div>
+
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-[460px] zn-auth-card rounded-[26px] p-6 sm:p-9"
+          >
+            <div className="mb-7">
+              <h1
+                className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                style={{ fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)' }}
+              >
+                Welcome Back
+              </h1>
+              <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1.5">
+                Sign in to your private cockpit
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-5">
+              <AnimatePresence>
+                {toastMessage && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    role="status"
+                    className="p-3.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-medium"
+                  >
+                    {toastMessage}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {loginMutation.isError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
+                >
+                  Invalid email or password.
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="login-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                >
+                  Email Address
+                </label>
                 <input
+                  id="login-email"
                   type="email"
                   required
+                  autoComplete="email"
                   disabled={loginMutation.isPending}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm disabled:opacity-55"
+                  className="w-full px-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
                   placeholder="you@example.com"
                 />
               </div>
-            </div>
-            
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Password</label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setResetStage('email')
-                    setResetOpen(true)
-                  }}
-                  disabled={loginMutation.isPending}
-                  className="text-xs font-bold text-primary hover:text-secondary transition-all disabled:opacity-50"
-                >
-                  Forgot password?
-                </button>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="login-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setResetOpen(true)}
+                    disabled={loginMutation.isPending}
+                    className="text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline disabled:opacity-50"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    disabled={loginMutation.isPending}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-4 pr-12 zn-auth-input text-sm sm:text-base disabled:opacity-55"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    disabled={loginMutation.isPending}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white disabled:opacity-50"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  disabled={loginMutation.isPending}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-4 pr-10 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm disabled:opacity-55"
-                  placeholder="••••••••"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  disabled={loginMutation.isPending}
-                  className="absolute right-3 top-3.5 text-textSecondary hover:text-textPrimary disabled:opacity-50"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loginMutation.isPending}
-              className="w-full py-3.5 mt-2 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-sm shadow-md hover:opacity-90 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:scale-100"
-            >
-              {loginMutation.isPending ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                  Connecting...
-                </>
-              ) : (
-                'Sign In to Workspace'
-              )}
-            </button>
-          </form>
-
-          <p className="text-center text-xs text-textSecondary font-bold mt-6">
-            Don&apos;t have a workspace?{' '}
-            <Link href="/signup" className="text-primary hover:text-secondary transition-all">
-              Register Account
-            </Link>
-          </p>
-        </motion.div>
-      </div>
-
-      {/* Forgot Password Flow Modal utilizing reusable OtpInput component */}
-      <Modal open={resetOpen} onClose={() => setResetOpen(false)} title="Forgot Password">
-        <div className="space-y-4">
-          {errorMsg && (
-            <div className="p-3 text-xs rounded bg-red-500/10 border border-red-500/20 text-red-500 font-bold">
-              {errorMsg}
-            </div>
-          )}
-
-          {resetStage === 'email' && (
-            <form onSubmit={handleSendOtp} className="space-y-4">
-              <p className="text-xs text-textSecondary">Enter your registered email and we will send you a 6-digit OTP code.</p>
-              <input
-                type="email"
-                required
-                value={resetEmail}
-                onChange={e => setResetEmail(e.target.value)}
-                className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
-                placeholder="arjun@zeronoise.co"
-              />
-              <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setResetOpen(false)} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Cancel</button>
-                <button type="submit" disabled={loading} className="px-4 py-2 rounded-button bg-primary text-white font-bold text-xs shadow-md">
-                  {loading ? 'Sending OTP...' : 'Send OTP'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {resetStage === 'otp' && (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              <p className="text-xs text-textSecondary text-center">We&apos;ve sent a 6-digit code to <strong className="text-textPrimary">{resetEmail}</strong></p>
-              
-              <OtpInput value={otpCode} onChange={setOtpCode} length={6} disabled={loading} />
-
-              <div className="text-center text-[11px] text-textSecondary font-semibold">
-                {otpTimer > 0 ? (
-                  <span>Resend OTP in ({formatTimer(otpTimer)})</span>
+              <button
+                type="submit"
+                disabled={loginMutation.isPending}
+                className="w-full zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-55 mt-2"
+              >
+                {loginMutation.isPending ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Connecting...
+                  </>
                 ) : (
-                  <button type="button" onClick={handleSendOtp} className="text-primary hover:underline">Resend OTP</button>
+                  <>
+                    Sign In to Workspace <ArrowRight size={17} />
+                  </>
                 )}
-              </div>
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button type="button" onClick={() => setResetStage('email')} className="px-4 py-2 rounded-button bg-surface border border-border text-textPrimary text-xs font-bold hover:bg-background/80 transition-all">Back</button>
-                <button type="submit" disabled={otpCode.length !== 6 || loading} className="px-4 py-2 rounded-button bg-primary text-white font-bold text-xs shadow-md">
-                  {loading ? 'Verifying...' : 'Verify OTP'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {resetStage === 'password' && (
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <p className="text-xs text-textSecondary">Enter your new workspace password credentials.</p>
-              
-              <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">New Password</label>
-                <input
-                  type="password"
-                  required
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary focus:outline-none text-sm"
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Confirm Password</label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  className="w-full px-4 py-3 border border-border rounded-input bg-surface text-textPrimary focus:outline-none text-sm"
-                  placeholder="••••••••"
-                />
-              </div>
-
-              <PasswordRequirementsChecklist password={newPassword} confirmPassword={confirmPassword} onValidationChange={setIsPasswordValid} />
-
-              <div className="flex justify-end gap-3 pt-2">
-                <button type="submit" disabled={loading || !isPasswordValid} className="w-full py-3 rounded-button bg-gradient-to-r from-primary to-secondary text-white font-bold text-xs shadow-md disabled:opacity-50">
-                  {loading ? 'Updating Password...' : 'Update Password'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {resetStage === 'success' && (
-            <div className="text-center py-6 space-y-4 animate-fade-in">
-              <span className="w-12 h-12 bg-success/15 text-success rounded-full flex items-center justify-center mx-auto text-xl font-bold">✓</span>
-              <h3 className="text-sm font-bold text-textPrimary">Password Updated!</h3>
-              <p className="text-xs text-textSecondary">Your password has been changed successfully. You can now close this and sign in.</p>
-              <button onClick={() => setResetOpen(false)} className="w-full py-2.5 rounded-button bg-primary text-white font-bold text-xs shadow-sm">
-                Go to Sign In
               </button>
-            </div>
-          )}
+            </form>
+
+            <p className="text-center text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-7">
+              Don&apos;t have a workspace?{' '}
+              <Link
+                href="/signup"
+                className="font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+              >
+                Register Account
+              </Link>
+            </p>
+          </motion.div>
         </div>
-      </Modal>
+
+        {/* Mobile Footer Note */}
+        <p className="lg:hidden text-center text-xs text-[#47516D] dark:text-[#B9C4DE] pb-2">
+          © 2026 Zero Noise CEO OS. All rights reserved.
+        </p>
+      </main>
+
+      <ForgotPasswordModal open={resetOpen} onClose={() => setResetOpen(false)} />
     </div>
   )
 }

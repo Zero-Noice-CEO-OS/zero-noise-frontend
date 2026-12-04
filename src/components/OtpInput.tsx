@@ -84,10 +84,10 @@ export default function OtpInput({ length = 6, value, onChange, disabled = false
           onChange={e => handleChange(e.target.value, idx)}
           onKeyDown={e => handleKeyDown(e, idx)}
           onPaste={handlePaste}
-          className={`w-10 h-12 text-center text-lg font-bold border rounded-xl bg-surface focus:outline-none transition-all ${
+          className={`w-11 h-12 sm:w-12 sm:h-14 text-center text-lg font-bold border rounded-xl bg-white dark:bg-[#090D20]/80 focus:outline-none transition-all ${
             error
-              ? 'border-red-500 text-red-500 focus:ring-2 focus:ring-red-500/20'
-              : 'border-border text-textPrimary focus:ring-2 focus:ring-primary/20 focus:border-primary'
+              ? 'border-red-500 text-red-500 focus:ring-2 focus:ring-red-500/25'
+              : 'border-[#6C3BFF]/25 dark:border-white/15 text-[#111735] dark:text-white focus:ring-2 focus:ring-[#6C3BFF]/25 dark:focus:ring-[#00DDF1]/25 focus:border-[#6C3BFF] dark:focus:border-[#00DDF1]'
           } disabled:opacity-50`}
         />
       ))}

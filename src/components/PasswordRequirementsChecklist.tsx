@@ -70,12 +70,12 @@ export default function PasswordRequirementsChecklist({
       return { label: 'Weak', color: 'bg-red-500', textClass: 'text-red-500', pct: 25 };
     }
     if (score === 2 || score === 3) {
-      return { label: 'Medium', color: 'bg-orange-500', textClass: 'text-orange-500', pct: 50 };
+      return { label: 'Medium', color: 'bg-[#8A65F7]', textClass: 'text-[#6C3BFF] dark:text-[#8A65F7]', pct: 50 };
     }
     if (score === 4) {
-      return { label: 'Strong', color: 'bg-blue-500', textClass: 'text-blue-500', pct: 75 };
+      return { label: 'Strong', color: 'bg-[#5265F5]', textClass: 'text-[#5265F5] dark:text-[#00DDF1]', pct: 75 };
     }
-    return { label: 'Excellent', color: 'bg-green-500', textClass: 'text-green-500', pct: 100 };
+    return { label: 'Excellent', color: 'bg-[#00DDF1]', textClass: 'text-[#0099AD] dark:text-[#00DDF1]', pct: 100 };
   };
 
   const strength = getStrength();
