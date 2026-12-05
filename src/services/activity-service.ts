@@ -24,6 +24,13 @@ export interface PaginatedActivities {
   };
 }
 
+export interface AutoCategorizeResult {
+  suggestedCategory: 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste' | null;
+  confidence: number;
+  matchedKeywords: string[];
+  fallbackUsed: boolean;
+}
+
 export interface ActivitySummary {
   totalHours: number;
   totalDurationMinutes: number;
@@ -105,6 +112,11 @@ export const activityService = {
     const from = params?.from || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
     const to = params?.to || new Date().toISOString().split('T')[0];
     const response = await apiClient.get<ActivitySummary>('/activities/summary', { params: { from, to } });
+    return response.data;
+  },
+
+  async autoCategorize(title: string): Promise<AutoCategorizeResult> {
+    const response = await apiClient.post<AutoCategorizeResult>('/activities/auto-categorize', { title });
     return response.data;
   },
 

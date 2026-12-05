@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { activityService } from '@/services/activity-service';
+import { activityService, type AutoCategorizeResult } from '@/services/activity-service';
 import { useAuth } from '@/context/AuthContext';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 export function useActivities(params?: {
   page?: number;
@@ -110,4 +111,51 @@ export function useActivitiesWeeklyHistory(params?: {
     queryFn: () => activityService.getWeeklyHistory(params),
     enabled: authReady && !!user,
   });
+}
+
+export function useAutoCategorize() {
+  const { authReady, user } = useAuth();
+  return useMutation({
+    mutationFn: (title: string) => activityService.autoCategorize(title),
+  });
+}
+
+export function useDebounceAutoCategorize(
+  title: string,
+  debounceMs = 400
+): AutoCategorizeResult | null {
+  const autoCategorize = useAutoCategorize();
+  const [result, setResult] = useState<AutoCategorizeResult | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevTitleRef = useRef<string>('');
+
+  useEffect(() => {
+    const trimmed = title.trim();
+
+    if (trimmed.length < 3) {
+      setResult(null);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      prevTitleRef.current = trimmed;
+      return;
+    }
+
+    if (trimmed === prevTitleRef.current) return;
+
+    if (timerRef.current) clearTimeout(timerRef.current);
+
+    timerRef.current = setTimeout(() => {
+      autoCategorize
+        .mutateAsync(trimmed)
+        .then((res) => setResult(res))
+        .catch(() => setResult(null));
+    }, debounceMs);
+
+    prevTitleRef.current = trimmed;
+
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [title, debounceMs, autoCategorize]);
+
+  return result;
 }

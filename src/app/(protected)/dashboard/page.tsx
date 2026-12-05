@@ -34,6 +34,59 @@ import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
 import NoiseAlert from '@/components/NoiseAlert'
 
+/**
+ * Compact sparkline for dashboard Compound Index card.
+ * Renders daily scores over the last 7 days as a trend line.
+ */
+function DashboardCompoundSparkline({
+  data,
+}: {
+  data: Array<{ date: string; score: number }>;
+}) {
+  if (!data || data.length === 0) return null
+  const scores = data.map((d) => d.score)
+  const max = Math.max(10, ...scores)
+  const min = 0
+  const range = max - min || 1
+  const width = 100
+  const height = 24
+  const stepX = width / (data.length - 1 || 1)
+
+  const pathD = data
+    .map((d, i) => {
+      const x = i * stepX
+      const y = height - ((d.score - min) / range) * height
+      return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)},${y.toFixed(1)}`
+    })
+    .join(' ')
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full">
+      <path
+        d={pathD}
+        className="stroke-current text-[#00DDF1]"
+        fill="none"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {data.map((d, i) => {
+        const x = i * stepX
+        const y = height - ((d.score - min) / range) * height
+        return (
+          <circle
+            key={d.date}
+            cx={x}
+            cy={y}
+            r="1.5"
+            className="fill-[#00DDF1]"
+          />
+        )
+      })}
+    </svg>
+  )
+}
+
 export default function Dashboard() {
   const prefersReduced = useReducedMotion()
   const [activityModal, setActivityModal] = useState(false)
@@ -493,6 +546,72 @@ export default function Dashboard() {
               style={{ width: `${Math.min(100, currentStreak * 10)}%` }}
             />
           </div>
+        </motion.div>
+
+        {/* 6. Compound Index (7-Day Rolling Improvement) */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:col-span-2 lg:col-span-1"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <TrendingUp size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+              Compound Index
+            </span>
+            {summary?.compoundIndex && (
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                  summary.compoundIndex.compoundingStatus === 'Compounding'
+                    ? 'text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12'
+                    : summary.compoundIndex.compoundingStatus === 'Regressing'
+                    ? 'text-red-500 bg-red-500/12'
+                    : 'text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/10'
+                }`}
+              >
+                <TrendingUp
+                  size={11}
+                  className={
+                    summary.compoundIndex.compoundingStatus === 'Regressing' ? 'rotate-180' : ''
+                  }
+                />
+                {summary.compoundIndex.compoundingStatus}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              7-Day Rolling Improvement
+            </p>
+            <h3
+              className={`zn-app-heading text-2xl sm:text-3xl font-bold mt-1 ${
+                summary?.compoundIndex && summary.compoundIndex.percentageDelta >= 0
+                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
+                  : summary?.compoundIndex && summary.compoundIndex.percentageDelta < 0
+                  ? 'text-red-500'
+                  : 'text-[#6C3BFF] dark:text-[#00DDF1]'
+              }`}
+            >
+              {summary?.compoundIndex
+                ? `${
+                    summary.compoundIndex.percentageDelta >= 0 ? '+' : ''
+                  }${Math.round(summary.compoundIndex.percentageDelta * 10) / 10}%`
+                : '—'}
+            </h3>
+          </div>
+
+          {summary?.compoundIndex?.dailyBreakdown &&
+          summary.compoundIndex.dailyBreakdown.length > 0 ? (
+            <div className="h-10 w-full mt-1">
+              <DashboardCompoundSparkline data={summary.compoundIndex.dailyBreakdown} />
+            </div>
+          ) : (
+            <div className="h-10 w-full mt-1 flex items-center justify-center">
+              <p className="text-[10px] text-[#47516D] dark:text-[#B9C4DE]">
+                Log skill entries to see your trend
+              </p>
+            </div>
+          )}
         </motion.div>
       </motion.div>
 

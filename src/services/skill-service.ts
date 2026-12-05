@@ -27,12 +27,34 @@ export interface SkillEntry {
   createdAt: string;
 }
 
+export interface CompoundIndexResult {
+  value: number;
+  percentageDelta: number;
+  previous7DayAvg: number | null;
+  current7DayAvg: number;
+  compoundingStatus: 'Compounding' | 'Flat' | 'Regressing';
+  prioritySkillsBreakdown?: Array<{
+    skillId: string;
+    skillName: string;
+    current7DayAvg: number;
+    previous7DayAvg: number | null;
+    baselineScore: number;
+    delta: number;
+    percentageDelta: number;
+    entriesInCurrentWindow: number;
+    entriesInPreviousWindow: number;
+    usedBaselineFallback: boolean;
+  }>;
+  dailyBreakdown: Array<{ date: string; score: number }>;
+}
+
 export interface SkillSummary {
   averageScore: number;
   totalTracked: number;
   monthlyGrowth: number;
   topSkills: Array<{ name: string; score: number }>;
   weakestSkills: Array<{ name: string; score: number }>;
+  compoundIndex?: CompoundIndexResult;
 }
 
 export interface RadarData {
