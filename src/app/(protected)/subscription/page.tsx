@@ -322,12 +322,11 @@ export default function SubscriptionPage() {
   const getPlanLimitLabel = (plan: string) => {
     switch (plan) {
       case 'Free':
-        return { ai: '5 requests / day', goals: '5 active goals', reports: 'Not included' }
+        return { goals: '5 active goals', reports: 'Not included' }
       case 'Starter':
-        return { ai: '20 requests / day', goals: 'Unlimited active goals', reports: 'Weekly logs only' }
+        return { goals: 'Unlimited active goals', reports: 'Weekly logs only' }
       default:
         return {
-          ai: 'Unlimited requests',
           goals: 'Unlimited active goals',
           reports: 'Advanced reports included',
         }
@@ -336,6 +335,10 @@ export default function SubscriptionPage() {
 
   const activePlan = subDetails?.subscription?.plan || 'Free'
   const planLimits = getPlanLimitLabel(activePlan)
+  // Same numbers the AI Coach page shows (both come from the backend's daily AI usage)
+  const aiUsed = subDetails?.usage?.aiRequests ?? 0
+  const aiLimit = subDetails?.usage?.aiRequestLimit ?? '—'
+  const activeGoals = subDetails?.usage?.activeGoals ?? 0
   const isUnlimitedDuration = activePlan === 'Free' || activePlan === 'Lifetime Founder'
   const expiresAt = subDetails?.subscription?.expiresAt
   const remainingDays =
@@ -465,10 +468,10 @@ export default function SubscriptionPage() {
                     AI Coach Prompts
                   </p>
                   <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
-                    {subDetails.usage?.aiRequests ?? 0} used today
+                    {aiUsed} / {aiLimit} used today
                   </p>
                   <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
-                    Limit: {planLimits.ai}
+                    Limit: {aiLimit} prompts / day
                   </p>
                 </div>
               </div>
@@ -497,10 +500,10 @@ export default function SubscriptionPage() {
                     Goals &amp; Reports
                   </p>
                   <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
-                    {planLimits.goals}
+                    {activeGoals} active {activeGoals === 1 ? 'goal' : 'goals'}
                   </p>
                   <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
-                    Reports: {planLimits.reports}
+                    Plan: {planLimits.goals} &middot; Reports: {planLimits.reports}
                   </p>
                 </div>
               </div>
@@ -747,10 +750,10 @@ export default function SubscriptionPage() {
                   AI Coach Prompts
                 </span>
                 <p className="text-xs font-bold text-[#111735] dark:text-white mt-0.5">
-                  {subDetails?.usage?.aiRequests ?? 0} Used today
+                  {aiUsed} / {aiLimit} Used today
                 </p>
                 <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
-                  Limit: {planLimits.ai}
+                  Limit: {aiLimit} prompts / day
                 </p>
               </div>
             </div>
@@ -779,7 +782,8 @@ export default function SubscriptionPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#47516D] dark:text-[#B9C4DE]">
               <p>
                 Active Goals:{' '}
-                <strong className="text-[#111735] dark:text-white">{planLimits.goals}</strong>
+                <strong className="text-[#111735] dark:text-white">{activeGoals}</strong> (plan:{' '}
+                {planLimits.goals})
               </p>
               <p>
                 Reports:{' '}

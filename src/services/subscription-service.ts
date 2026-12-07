@@ -24,6 +24,8 @@ export interface SubscriptionDetails {
   }>;
   usage: {
     aiRequests: number;
+    aiRequestLimit: number;
+    activeGoals: number;
     deepWorkHours: number;
     reportsGenerated: number;
   };
