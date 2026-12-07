@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import VoiceInput from '@/components/VoiceInput'
+import ReportExport from '@/components/ReportExport'
 import {
   CheckCircle2,
   Sparkles,
@@ -168,6 +169,8 @@ export default function ReviewsHub() {
           </div>
         </div>
       </div>
+
+      <ReportExport />
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label="Review periods">

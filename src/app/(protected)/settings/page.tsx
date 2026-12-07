@@ -13,6 +13,7 @@ import {
   Key,
   Mail,
   Upload,
+  Download,
   LogOut,
   Settings as SettingsIcon,
   Check,
@@ -22,6 +23,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Modal from '@/components/Modal'
 import Link from 'next/link'
 import OtpInput from '@/components/OtpInput'
+import ReportExport from '@/components/ReportExport'
 import {
   useProfile,
   useUpdateProfileMutation,
@@ -50,14 +52,16 @@ const ROLES = [
   'Other',
 ]
 
+type SettingsTab = 'profile' | 'notifications' | 'security' | 'export'
+
 export default function SettingsPage() {
   const { theme, toggle } = useTheme()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const initialTab = (searchParams.get('tab') as 'profile' | 'notifications' | 'security') || 'profile'
+  const initialTab = searchParams.get('tab')
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'notifications' | 'security'>(
-    initialTab === 'notifications' || initialTab === 'security' ? initialTab : 'profile'
+  const [activeTab, setActiveTab] = useState<SettingsTab>(
+    initialTab === 'notifications' || initialTab === 'security' || initialTab === 'export' ? initialTab : 'profile'
   )
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleteInput, setDeleteInput] = useState('')
@@ -274,11 +278,12 @@ export default function SettingsPage() {
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label="Settings sections">
-        {[
+        {([
           { id: 'profile', label: 'Profile', icon: User },
           { id: 'notifications', label: 'Notifications', icon: Bell },
           { id: 'security', label: 'Security & Access', icon: Shield },
-        ].map((tab) => {
+          { id: 'export', label: 'Data & Reports Export', icon: Download },
+        ] as const).map((tab) => {
           const active = activeTab === tab.id
           const Icon = tab.icon
           return (
@@ -287,7 +292,7 @@ export default function SettingsPage() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id as 'profile' | 'notifications' | 'security')}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active
                   ? 'zn-app-btn-primary text-white shadow-sm'
@@ -300,6 +305,7 @@ export default function SettingsPage() {
           )
         })}
       </div>
+      {activeTab === 'export' && <ReportExport />}
 
       {isProfileLoading ? (
         <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[260px]">

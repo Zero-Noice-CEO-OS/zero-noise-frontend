@@ -11,8 +11,8 @@ import {
   Zap,
   BookOpen,
   CheckCircle2,
-  Download
 } from 'lucide-react'
+import { ReportExportButtons } from '@/components/ReportExport'
 import { useReview } from '@/hooks/useReviews'
 
 function ReviewDetailContent() {
@@ -55,37 +55,6 @@ function ReviewDetailContent() {
     return `${h}h ${m}m`
   }
 
-  const downloadFile = (content: string, filename: string, mimeType: string) => {
-    const blob = new Blob([content], { type: mimeType })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
-
-  const handleExportJson = () => {
-    downloadFile(
-      JSON.stringify(review, null, 2),
-      `zero-noise-${review.type.toLowerCase()}-review-${new Date(review.date).toISOString().slice(0, 10)}.json`,
-      'application/json'
-    )
-  }
-
-  const handleExportCsv = () => {
-    const dateStr = new Date(review.date).toISOString().slice(0, 10)
-    const escapeCsv = (val: unknown) => `"${String(val ?? '').replace(/"/g, '""')}"`
-    const rows = [
-      ['Type', 'Date', 'Summary', 'CEO Score', 'Deep Work Minutes'],
-      [review.type, dateStr, review.summary, stats.ceoScore ?? '', stats.deepWorkMinutes ?? '']
-    ]
-    const csv = rows.map(r => r.map(escapeCsv).join(',')).join('\n')
-    downloadFile(csv, `zero-noise-${review.type.toLowerCase()}-review-${dateStr}.csv`, 'text/csv;charset=utf-8;')
-  }
-
   return (
     <div className="space-y-6 pb-16 animate-fade-in">
       {/* Header */}
@@ -100,20 +69,10 @@ function ReviewDetailContent() {
           <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="flex items-center gap-1.5 bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:border-[#6C3BFF]/40 transition-all"
-          >
-            <Download size={13} /> Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="flex items-center gap-1.5 bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:border-[#6C3BFF]/40 transition-all"
-          >
-            <Download size={13} /> Export JSON
-          </button>
+          <ReportExportButtons
+            path={`/reviews/${review.id}/export`}
+            filename={`zero-noise-${review.type.toLowerCase()}-review-${review.date.slice(0, 10)}`}
+          />
           <span className="flex items-center gap-1.5 bg-[#00DDF1]/12 border border-[#00DDF1]/30 text-[#0099AD] dark:text-[#00DDF1] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
             <Lock size={13} /> Locked Review
           </span>
@@ -202,11 +161,11 @@ function ReviewDetailContent() {
             <div className="space-y-4 pt-1">
               <div className="flex items-center gap-4">
                 <div className="relative w-16 h-16 shrink-0 flex items-center justify-center bg-gradient-to-br from-primary/5 to-secondary/5 border border-border rounded-full shadow-inner">
-                  <span className="text-lg font-black text-primary">{stats.ceoScore || 70}</span>
+                  <span className="text-lg font-black text-primary">{stats.ceoScore ?? '—'}</span>
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-extrabold text-textSecondary">CEO Score Snapshot</span>
-                  <p className="text-xs font-black text-textPrimary mt-0.5">{stats.ceoScore || 70} / 100</p>
+                  <p className="text-xs font-black text-textPrimary mt-0.5">{stats.ceoScore ?? '—'} / 100</p>
                 </div>
               </div>
 
@@ -216,7 +175,7 @@ function ReviewDetailContent() {
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-extrabold text-textSecondary">Energy level</span>
-                  <p className="text-xs font-black text-textPrimary mt-0.5">{stats.energy || 7} / 10</p>
+                  <p className="text-xs font-black text-textPrimary mt-0.5">{stats.energy ?? '—'} / 10</p>
                 </div>
               </div>
 
