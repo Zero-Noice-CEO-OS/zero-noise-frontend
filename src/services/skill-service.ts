@@ -65,6 +65,27 @@ export interface RadarData {
   scores: Record<string, number>;
 }
 
+/** Core executive/founder skills, always offered in the Morning Check-in, even before any skill is tracked. */
+export const CORE_SKILLS = [
+  'Strategy',
+  'Decision Making',
+  'Leadership',
+  'Sales',
+  'Negotiation',
+  'Public Speaking',
+  'Fundraising',
+  'Product Thinking',
+  'Hiring',
+  'Financial Acumen',
+] as const
+
+/** The user's tracked skills first, then the core skills they do not track yet (names compared case-insensitively). */
+export function mainSkillOptions(tracked: { name: string }[] = []) {
+  const own = tracked.map((s) => s.name.trim()).filter(Boolean)
+  const seen = new Set(own.map((n) => n.toLowerCase()))
+  return { own, core: CORE_SKILLS.filter((n) => !seen.has(n.toLowerCase())) }
+}
+
 export const skillService = {
   async getSkills(params?: { page?: number; limit?: number }): Promise<{ data: Skill[] }> {
     const response = await apiClient.get<{ data: Skill[] }>('/skills', { params });

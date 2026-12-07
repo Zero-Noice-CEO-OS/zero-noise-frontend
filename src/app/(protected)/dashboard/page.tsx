@@ -33,6 +33,7 @@ import {
 import { useCreateActivityMutation, useActivitySummary } from '@/hooks/useActivities'
 import ActivityCategoryFields from '@/components/ActivityCategoryFields'
 import { VALUE_SCORE, type ActivityCategory } from '@/services/activity-service'
+import { mainSkillOptions } from '@/services/skill-service'
 import { compoundPercent, CompoundIndexChange, CompoundIndexTrend } from '@/components/CompoundIndexTrend'
 import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
@@ -65,6 +66,7 @@ export default function Dashboard() {
 
   const morningMutation = useMorningCheckInMutation()
   const { data: skillsData } = useSkills()
+  const mainSkillChoices = mainSkillOptions(Array.isArray(skillsData?.data) ? skillsData.data : [])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && user) {
@@ -108,7 +110,7 @@ export default function Dashboard() {
         date: dateStr,
         energy: morningEnergy,
         topPriorities,
-        mainSkill: mainSkill || 'Focus Execution',
+        mainSkill,
         risks: risks || undefined,
       })
       setMorningSuccess(true)
@@ -219,7 +221,8 @@ export default function Dashboard() {
     Array.from({ length: radarAxisCount }, (_, index) => radarPoint(score, index))
 
   const ceoScore = summary?.currentCeoScore ?? 0
-  const energy = summary?.energy ?? 0
+  // Same value the Reviews page and AI Coach use: today's Morning Check-in energy, or null before it
+  const energy = summary?.energy ?? null
   const topPriority = summary?.topPriorities?.[0] || 'No top priorities set for today.'
   const currentStreak = summary?.currentStreak ?? 0
   const currentCapability = summary?.currentCapability ?? 0
@@ -425,19 +428,19 @@ export default function Dashboard() {
               Energy Level
             </span>
             <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full">
-              {energy >= 7 ? 'Good' : energy >= 4 ? 'Moderate' : 'Low'}
+              {energy === null ? 'Not logged' : energy >= 7 ? 'Good' : energy >= 4 ? 'Moderate' : 'Low'}
             </span>
           </div>
 
           <div>
             <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
-              {energy}{' '}
+              {energy ?? '—'}{' '}
               <span className="text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE]">
                 /10
               </span>
             </h3>
             <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
-              Calculated at morning check-in
+              {energy === null ? 'Complete the Morning Check-in to log it' : 'Logged at morning check-in'}
             </p>
           </div>
 
@@ -446,7 +449,7 @@ export default function Dashboard() {
               <span
                 key={dot}
                 className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
-                  dot <= energy
+                  energy !== null && dot <= energy
                     ? 'bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1]'
                     : 'bg-[#EDF1FF] dark:bg-white/10'
                 }`}
@@ -1135,17 +1138,30 @@ export default function Dashboard() {
                 </label>
                 <select
                   id="morning-main-skill"
+                  required
                   value={mainSkill}
                   onChange={(e) => setMainSkill(e.target.value)}
                   className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                 >
-                  <option value="">No Skill Selected</option>
-                  {Array.isArray(skillsData?.data) &&
-                    skillsData.data.map((s: { id: string; name: string }) => (
-                      <option key={s.id} value={s.name}>
-                        {s.name}
+                  <option value="" disabled>
+                    Select today&apos;s main skill
+                  </option>
+                  {mainSkillChoices.own.length > 0 && (
+                    <optgroup label="Your skills">
+                      {mainSkillChoices.own.map((name) => (
+                        <option key={`own-${name}`} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label="Core executive skills">
+                    {mainSkillChoices.core.map((name) => (
+                      <option key={`core-${name}`} value={name}>
+                        {name}
                       </option>
                     ))}
+                  </optgroup>
                 </select>
               </div>
               <div className="space-y-1.5">

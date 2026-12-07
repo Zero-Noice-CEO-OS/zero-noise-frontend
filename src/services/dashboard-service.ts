@@ -3,7 +3,8 @@ import type { CompoundIndexResult } from './skill-service';
 
 export interface DashboardSummary {
   currentCeoScore: number;
-  energy: number;
+  /** Morning Check-in energy (1-10); null until today's check-in is saved. */
+  energy: number | null;
   topPriorities: string[] | any;
   todayActivitiesCount: number;
   todayDeepWorkSessionsCount: number;
