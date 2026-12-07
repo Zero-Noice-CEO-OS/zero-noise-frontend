@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { activityService, type AutoCategorizeResult } from '@/services/activity-service';
+import { activityService } from '@/services/activity-service';
 import { useAuth } from '@/context/AuthContext';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 export function useActivities(params?: {
   page?: number;
@@ -25,15 +25,7 @@ export function useCreateActivityMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: {
-      title: string;
-      category: string;
-      durationMinutes: number;
-      valueScore: number;
-      goalId?: string | null;
-      startedAt?: string;
-      endedAt?: string;
-    }) => activityService.createActivity(data),
+    mutationFn: activityService.createActivity,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activities'] });
       queryClient.invalidateQueries({ queryKey: ['activitySummary'] });
@@ -54,13 +46,7 @@ export function useUpdateActivityMutation() {
       data,
     }: {
       id: string;
-      data: {
-        title?: string;
-        category?: string;
-        durationMinutes?: number;
-        valueScore?: number;
-        goalId?: string | null;
-      };
+      data: Parameters<typeof activityService.updateActivity>[1];
     }) => activityService.updateActivity(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['activities'] });
@@ -113,49 +99,29 @@ export function useActivitiesWeeklyHistory(params?: {
   });
 }
 
-export function useAutoCategorize() {
+export function useActivityCategorySuggestion(title: string, description: string, enabled: boolean) {
   const { authReady, user } = useAuth();
-  return useMutation({
-    mutationFn: (title: string) => activityService.autoCategorize(title),
-  });
-}
-
-export function useDebounceAutoCategorize(
-  title: string,
-  debounceMs = 400
-): AutoCategorizeResult | null {
-  const autoCategorize = useAutoCategorize();
-  const [result, setResult] = useState<AutoCategorizeResult | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const prevTitleRef = useRef<string>('');
+  const [input, setInput] = useState({ title: '', description: '' });
+  const active = enabled && authReady && !!user && !!title;
 
   useEffect(() => {
-    const trimmed = title.trim();
+    if (!active) return;
+    const timer = setTimeout(() => setInput({ title, description }), 250);
+    return () => clearTimeout(timer);
+  }, [active, title, description]);
 
-    if (trimmed.length < 3) {
-      setResult(null);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      prevTitleRef.current = trimmed;
-      return;
-    }
+  const current = active && input.title === title && input.description === description;
+  const query = useQuery({
+    queryKey: ['activity-category-suggestion', user?.id, input],
+    queryFn: ({ signal }) => activityService.autoCategorize(input, signal),
+    enabled: current,
+    retry: false,
+    staleTime: Infinity,
+  });
 
-    if (trimmed === prevTitleRef.current) return;
-
-    if (timerRef.current) clearTimeout(timerRef.current);
-
-    timerRef.current = setTimeout(() => {
-      autoCategorize
-        .mutateAsync(trimmed)
-        .then((res) => setResult(res))
-        .catch(() => setResult(null));
-    }, debounceMs);
-
-    prevTitleRef.current = trimmed;
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, [title, debounceMs, autoCategorize]);
-
-  return result;
+  return {
+    suggestion: current ? query.data : undefined,
+    pending: active && (!current || query.isFetching),
+    failed: current && query.isError,
+  };
 }

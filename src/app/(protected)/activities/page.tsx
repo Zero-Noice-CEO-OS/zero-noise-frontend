@@ -1,17 +1,18 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Pencil, Trash2, Calendar, Clock, Star, Search, BarChart3, Layers, Target, Sparkles, Check, Loader2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, Calendar, Clock, Star, Search, BarChart3, Layers, Target } from 'lucide-react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import Modal from '@/components/Modal'
+import ActivityCategoryFields from '@/components/ActivityCategoryFields'
+import type { Activity, ActivityCategory } from '@/services/activity-service'
 import {
   useActivities,
   useCreateActivityMutation,
   useUpdateActivityMutation,
   useDeleteActivityMutation,
   useActivitySummary,
-  useDebounceAutoCategorize,
 } from '@/hooks/useActivities'
 import { useGoals } from '@/hooks/useGoals'
 import NoiseAlert from '@/components/NoiseAlert'
@@ -50,13 +51,11 @@ export default function Activities() {
 
   // Form Fields States
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState<'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'>('Build')
+  const [description, setDescription] = useState('')
+  const [category, setCategory] = useState<ActivityCategory | ''>('')
   const [duration, setDuration] = useState<number>(60)
   const [valueScore, setValueScore] = useState<number>(8)
   const [goalId, setGoalId] = useState<string | null>(null)
-
-  // Auto-categorize suggestion
-  const autoSuggestion = useDebounceAutoCategorize(title, 400)
 
   const getDateRange = () => {
     if (timeFilter === 'All') return { from: undefined, to: undefined }
@@ -112,23 +111,18 @@ export default function Activities() {
 
   const handleOpenAdd = () => {
     setTitle('')
-    setCategory('Build')
+    setDescription('')
+    setCategory('')
     setDuration(60)
     setValueScore(8)
     setGoalId(null)
     setAddOpen(true)
   }
 
-  const handleOpenEdit = (act: {
-    id: string
-    title: string
-    category: 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'
-    durationMinutes: number
-    valueScore: number
-    goalId?: string | null
-  }) => {
+  const handleOpenEdit = (act: Activity) => {
     setSelectedActivityId(act.id)
     setTitle(act.title)
+    setDescription(act.description ?? '')
     setCategory(act.category)
     setDuration(act.durationMinutes)
     setValueScore(act.valueScore * 2)
@@ -147,13 +141,14 @@ export default function Activities() {
       if (editOpen && selectedActivityId) {
         await updateMutation.mutateAsync({
           id: selectedActivityId,
-          data: { title, category, durationMinutes: Number(duration), valueScore, goalId },
+          data: { title, description, category: category || undefined, durationMinutes: Number(duration), valueScore, goalId },
         })
         setEditOpen(false)
       } else {
         await createMutation.mutateAsync({
           title,
-          category,
+          description,
+          category: category || undefined,
           durationMinutes: Number(duration),
           valueScore,
           goalId,
@@ -581,76 +576,15 @@ export default function Activities() {
               className="w-full px-3.5 py-2.5 zn-app-input text-sm"
               placeholder="Activity name"
             />
-            {/* Auto-categorize suggestion badge */}
-            <AnimatePresence>
-              {autoSuggestion && autoSuggestion.suggestedCategory ? (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div
-                    className={`mt-1.5 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-                      autoSuggestion.confidence >= 0.7
-                        ? 'border-[#00DDF1]/30 bg-[#00DDF1]/8 dark:bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]'
-                        : 'border-[#6C3BFF]/25 bg-[#6C3BFF]/8 dark:bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-1.5">
-                      {autoSuggestion.confidence >= 0.7 ? (
-                        <Sparkles size={13} />
-                      ) : (
-                        <Sparkles size={13} />
-                      )}
-                      Auto-suggested:{' '}
-                      <span className="uppercase">{autoSuggestion.suggestedCategory}</span>
-                      {autoSuggestion.fallbackUsed && (
-                        <span className="text-[10px] opacity-70">(AI)</span>
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setCategory(autoSuggestion.suggestedCategory as typeof category)}
-                      className="flex items-center gap-1 rounded-md bg-white/60 dark:bg-white/10 px-2 py-1 text-[10px] font-bold hover:bg-white/90 dark:hover:bg-white/20 transition-colors"
-                      title="Apply suggestion"
-                    >
-                      <Check size={11} /> Apply
-                    </button>
-                  </div>
-                </motion.div>
-              ) : autoSuggestion && !autoSuggestion.suggestedCategory ? (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="mt-1.5 flex items-center gap-1.5 rounded-lg border border-[#47516D]/25 bg-[#47516D]/5 px-3 py-2 text-[10px] font-semibold text-[#47516D] dark:text-[#B9C4DE]">
-                    <Loader2 size={12} className="animate-spin" />
-                    Analyzing title...
-                  </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
           </div>
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-              Category
-            </label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value as typeof category)}
-              className="w-full px-3.5 py-2.5 zn-app-input text-sm"
-            >
-              <option value="Build">Build</option>
-              <option value="Sell">Sell</option>
-              <option value="Lead">Lead</option>
-              <option value="Learn">Learn</option>
-              <option value="Maintain">Maintain</option>
-              <option value="Waste">Waste</option>
-            </select>
-          </div>
+          <ActivityCategoryFields
+            title={title}
+            description={description}
+            setDescription={setDescription}
+            category={category}
+            setCategory={setCategory}
+            automatic={addOpen}
+          />
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
               Linked Goal (Optional)

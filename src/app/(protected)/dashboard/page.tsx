@@ -30,6 +30,8 @@ import {
   useDashboardAnalytics,
 } from '@/hooks/useDashboard'
 import { useCreateActivityMutation, useActivitySummary } from '@/hooks/useActivities'
+import ActivityCategoryFields from '@/components/ActivityCategoryFields'
+import type { ActivityCategory } from '@/services/activity-service'
 import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
 import NoiseAlert from '@/components/NoiseAlert'
@@ -91,9 +93,8 @@ export default function Dashboard() {
   const prefersReduced = useReducedMotion()
   const [activityModal, setActivityModal] = useState(false)
   const [actTitle, setActTitle] = useState('')
-  const [actCategory, setActCategory] = useState<
-    'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'
-  >('Build')
+  const [actDescription, setActDescription] = useState('')
+  const [actCategory, setActCategory] = useState<ActivityCategory | ''>('')
   const [actDuration, setActDuration] = useState(45)
   const [actValueScore, setActValueScore] = useState(8)
   const [saveSuccess, setSaveSuccess] = useState(false)
@@ -126,7 +127,8 @@ export default function Dashboard() {
     try {
       await createActivityMutation.mutateAsync({
         title: actTitle,
-        category: actCategory,
+        description: actDescription,
+        category: actCategory || undefined,
         durationMinutes: Number(actDuration),
         valueScore: Number(actValueScore),
       })
@@ -135,6 +137,8 @@ export default function Dashboard() {
         setActivityModal(false)
         setSaveSuccess(false)
         setActTitle('')
+        setActDescription('')
+        setActCategory('')
       }, 1000)
     } catch (err) {
       console.error(err)
@@ -991,23 +995,14 @@ export default function Dashboard() {
                 placeholder="Activity name"
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                Category
-              </label>
-              <select
-                value={actCategory}
-                onChange={(e) => setActCategory(e.target.value as typeof actCategory)}
-                className="w-full px-3.5 py-2.5 zn-app-input text-sm"
-              >
-                <option value="Build">Build</option>
-                <option value="Sell">Sell</option>
-                <option value="Lead">Lead</option>
-                <option value="Learn">Learn</option>
-                <option value="Maintain">Maintain</option>
-                <option value="Waste">Waste</option>
-              </select>
-            </div>
+            <ActivityCategoryFields
+              title={actTitle}
+              description={actDescription}
+              setDescription={setActDescription}
+              category={actCategory}
+              setCategory={setActCategory}
+              automatic={activityModal}
+            />
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">

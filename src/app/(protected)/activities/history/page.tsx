@@ -5,6 +5,8 @@ import { Plus, Pencil, Trash2, Calendar, Clock, Star, ArrowLeft } from 'lucide-r
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import Modal from '@/components/Modal'
+import ActivityCategoryFields from '@/components/ActivityCategoryFields'
+import type { Activity, ActivityCategory } from '@/services/activity-service'
 import { useCreateActivityMutation, useUpdateActivityMutation, useDeleteActivityMutation, useActivitiesWeeklyHistory } from '@/hooks/useActivities'
 import { useGoals } from '@/hooks/useGoals'
 
@@ -43,7 +45,8 @@ export default function ActivitiesHistory() {
 
   // Form Fields States
   const [title, setTitle] = useState('')
-  const [category, setCategory] = useState<'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste'>('Build')
+  const [description, setDescription] = useState('')
+  const [category, setCategory] = useState<ActivityCategory | ''>('')
   const [duration, setDuration] = useState<number>(60)
   const [valueScore, setValueScore] = useState<number>(8)
   const [goalId, setGoalId] = useState<string | null>(null)
@@ -74,16 +77,18 @@ export default function ActivitiesHistory() {
 
   const handleOpenAdd = () => {
     setTitle('')
-    setCategory('Build')
+    setDescription('')
+    setCategory('')
     setDuration(60)
     setValueScore(8)
     setGoalId(null)
     setAddOpen(true)
   }
 
-  const handleOpenEdit = (act: any) => {
+  const handleOpenEdit = (act: Activity) => {
     setSelectedActivityId(act.id)
     setTitle(act.title)
+    setDescription(act.description ?? '')
     setCategory(act.category)
     setDuration(act.durationMinutes)
     setValueScore(act.valueScore * 2)
@@ -102,13 +107,14 @@ export default function ActivitiesHistory() {
       if (editOpen && selectedActivityId) {
         await updateMutation.mutateAsync({
           id: selectedActivityId,
-          data: { title, category, durationMinutes: Number(duration), valueScore, goalId }
+          data: { title, description, category: category || undefined, durationMinutes: Number(duration), valueScore, goalId }
         })
         setEditOpen(false)
       } else {
         await createMutation.mutateAsync({
           title,
-          category,
+          description,
+          category: category || undefined,
           durationMinutes: Number(duration),
           valueScore,
           goalId
@@ -392,21 +398,14 @@ export default function ActivitiesHistory() {
               placeholder="Activity name"
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Category</label>
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value as any)}
-              className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
-            >
-              <option value="Build">Build</option>
-              <option value="Sell">Sell</option>
-              <option value="Lead">Lead</option>
-              <option value="Learn">Learn</option>
-              <option value="Maintain">Maintain</option>
-              <option value="Waste">Waste</option>
-            </select>
-          </div>
+          <ActivityCategoryFields
+            title={title}
+            description={description}
+            setDescription={setDescription}
+            category={category}
+            setCategory={setCategory}
+            automatic={addOpen}
+          />
           <div className="space-y-1.5">
             <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Linked Goal (Optional)</label>
             <select

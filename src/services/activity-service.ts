@@ -1,11 +1,14 @@
 import { apiClient } from './api-client';
 
+export type ActivityCategory = 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste';
+
 export interface Activity {
   id: string;
   userId: string;
   goalId: string | null;
   title: string;
-  category: 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste';
+  description: string | null;
+  category: ActivityCategory;
   durationMinutes: number;
   valueScore: number; // 1-5 in backend, mapped to 1-10 in frontend
   startedAt: string;
@@ -25,10 +28,8 @@ export interface PaginatedActivities {
 }
 
 export interface AutoCategorizeResult {
-  suggestedCategory: 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste' | null;
-  confidence: number;
-  matchedKeywords: string[];
-  fallbackUsed: boolean;
+  category: ActivityCategory;
+  reason: string;
 }
 
 export interface ActivitySummary {
@@ -63,7 +64,8 @@ export const activityService = {
 
   async createActivity(data: {
     title: string;
-    category: string;
+    description?: string;
+    category?: ActivityCategory;
     durationMinutes: number;
     valueScore: number;
     goalId?: string | null;
@@ -89,7 +91,8 @@ export const activityService = {
     id: string,
     data: {
       title?: string;
-      category?: string;
+      description?: string;
+      category?: ActivityCategory;
       durationMinutes?: number;
       valueScore?: number;
       goalId?: string | null;
@@ -115,8 +118,8 @@ export const activityService = {
     return response.data;
   },
 
-  async autoCategorize(title: string): Promise<AutoCategorizeResult> {
-    const response = await apiClient.post<AutoCategorizeResult>('/activities/auto-categorize', { title });
+  async autoCategorize(data: { title: string; description: string }, signal: AbortSignal): Promise<AutoCategorizeResult> {
+    const response = await apiClient.post<AutoCategorizeResult>('/activities/auto-categorize', data, { signal });
     return response.data;
   },
 
