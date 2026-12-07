@@ -10,6 +10,7 @@ import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
 import {
   useNotificationsList,
+  useNotificationUpdates,
   useUnreadNotificationsCount,
   useMarkReadMutation,
   useMarkAllReadMutation,
@@ -34,6 +35,7 @@ export default function Topbar() {
 
   const countQuery = useUnreadNotificationsCount()
   const listQuery = useNotificationsList({ page: 1, limit: 5 })
+  useNotificationUpdates()
   const markReadMutation = useMarkReadMutation()
   const markAllReadMutation = useMarkAllReadMutation()
 
@@ -46,23 +48,6 @@ export default function Topbar() {
   const activePlan = subQuery.data?.subscription?.plan || 'Free'
   const unreadCount = countQuery.data?.count ?? 0
   const notifications = listQuery.data?.data ?? []
-
-  const [notifiedIds, setNotifiedIds] = useState<string[]>([])
-  useEffect(() => {
-    if (
-      notifications.length > 0 &&
-      typeof window !== 'undefined' &&
-      'Notification' in window &&
-      Notification.permission === 'granted'
-    ) {
-      notifications.forEach((item) => {
-        if (item.status === 'UNREAD' && !notifiedIds.includes(item.id)) {
-          new Notification(item.title, { body: item.message })
-          setNotifiedIds((prev) => [...prev, item.id])
-        }
-      })
-    }
-  }, [notifications, notifiedIds])
 
   const handleMarkRead = async (id: string) => {
     try {

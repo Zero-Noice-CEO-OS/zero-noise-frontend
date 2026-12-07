@@ -24,6 +24,8 @@ import Modal from '@/components/Modal'
 import Link from 'next/link'
 import OtpInput from '@/components/OtpInput'
 import ReportExport from '@/components/ReportExport'
+import BrowserPushSettings from '@/components/BrowserPushSettings'
+import { useSendTestNotification } from '@/hooks/useNotifications'
 import {
   useProfile,
   useUpdateProfileMutation,
@@ -72,6 +74,7 @@ export default function SettingsPage() {
   const updateProfileMutation = useUpdateProfileMutation()
   const preferencesQuery = usePreferences()
   const updatePreferencesMutation = useUpdatePreferencesMutation()
+  const sendTestNotification = useSendTestNotification()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -146,8 +149,8 @@ export default function SettingsPage() {
     try {
       await updatePreferencesMutation.mutateAsync({ [key]: !currentValue })
       showToast('Notification preference updated!')
-    } catch (err) {
-      console.error(err)
+    } catch {
+      showToast('Could not save the notification preference.')
     }
   }
 
@@ -523,8 +526,8 @@ export default function SettingsPage() {
                 {[
                   {
                     key: 'reminderEnabled' as const,
-                    title: 'Daily Review Reminders',
-                    desc: 'Show workspace reminders to complete your evening operating logs.',
+                    title: 'Scheduled Reminders',
+                    desc: 'Enable morning check-in, deep-work, and evening review reminders.',
                     checked: !!preferencesQuery.data?.reminderEnabled,
                   },
                   {
@@ -569,7 +572,7 @@ export default function SettingsPage() {
                       role="switch"
                       aria-checked={item.checked}
                       aria-label={item.title}
-                      disabled={updatePreferencesMutation.isPending}
+                      disabled={!preferencesQuery.data || updatePreferencesMutation.isPending}
                       onClick={() => handleTogglePreference(item.key, item.checked)}
                       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] ${
                         item.checked ? 'bg-[#6C3BFF] dark:bg-[#00DDF1]' : 'bg-[#CBD5E1] dark:bg-white/20'
@@ -583,6 +586,22 @@ export default function SettingsPage() {
                     </button>
                   </div>
                 ))}
+                <BrowserPushSettings />
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={sendTestNotification.isPending}
+                  onClick={() => sendTestNotification.mutate(undefined, {
+                    onSuccess: () => showToast('Test notification sent. Check your notification bell.'),
+                  })}
+                  className="zn-app-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-50"
+                >
+                  {sendTestNotification.isPending ? 'Sending…' : 'Send Test Notification'}
+                </button>
+                {sendTestNotification.isError && (
+                  <p role="alert" className="text-xs text-red-600 dark:text-red-300">Could not send the test notification. Try again.</p>
+                )}
               </div>
             </div>
           )}
