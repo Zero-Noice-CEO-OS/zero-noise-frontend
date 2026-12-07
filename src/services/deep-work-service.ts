@@ -13,6 +13,7 @@ export interface DeepWorkSession {
   startedAt: string;
   endedAt: string | null;
   pausedDurationMinutes: number;
+  pausedDurationMs?: number;
   lastPausedAt: string | null;
   createdAt: string;
   updatedAt: string;

@@ -1,5 +1,8 @@
 'use client'
 
+import FormError from '@/components/FormError'
+import { formError } from '@/services/form-error'
+
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTheme } from '@/context/ThemeContext'
@@ -79,6 +82,7 @@ export default function SettingsPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [timezone, setTimezone] = useState('')
+  const [profileError, setProfileError] = useState('')
   const [mobileNumber, setMobileNumber] = useState('')
   const [role, setRole] = useState('')
   const [avatar, setAvatar] = useState<string | null>(null)
@@ -104,7 +108,7 @@ export default function SettingsPage() {
       setName(profileQuery.data.name || '')
       setEmail(profileQuery.data.email || '')
       setTimezone(profileQuery.data.timezone || 'UTC')
-      setMobileNumber((profileQuery.data as any).mobileNumber || '')
+      setMobileNumber(profileQuery.data.mobileNumber || '')
       setRole((profileQuery.data as any).role || '')
       setAvatar(localStorage.getItem(`avatar_${profileQuery.data.id}`))
     }
@@ -118,12 +122,12 @@ export default function SettingsPage() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
+    setProfileError('')
     try {
-      await updateProfileMutation.mutateAsync({ name, timezone, mobileNumber, role })
+      await updateProfileMutation.mutateAsync({ name: name.trim(), timezone, mobileNumber: mobileNumber.trim(), role: role.trim() })
       showToast('Profile settings saved successfully!')
     } catch (err) {
-      console.error(err)
-      showToast('Failed to save profile settings.')
+      setProfileError(formError(err, 'Could not save your profile. Your changes are still here. Try again.'))
     }
   }
 
@@ -322,6 +326,7 @@ export default function SettingsPage() {
           {/* 1. Profile Tab */}
           {activeTab === 'profile' && (
             <form onSubmit={handleSaveProfile} className="zn-app-card p-6 sm:p-8 space-y-7 max-w-4xl">
+              <FormError message={profileError} />
               {/* Avatar Row */}
               <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#6C3BFF]/12 dark:border-white/10">
                 {avatar ? (

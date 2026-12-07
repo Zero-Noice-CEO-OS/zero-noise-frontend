@@ -41,8 +41,7 @@ export function RouteGuard({ children }: { children: React.ReactNode }) {
       // Redirect unauthenticated to login
       router.push('/login');
     } else if (user && isLoginOrSignup) {
-      // Redirect authenticated away from login/signup to dashboard
-      router.push('/dashboard');
+      router.replace(user.onboardingCompletedAt ? '/dashboard' : '/onboarding');
     }
 
     // Request browser notification permission once user is authenticated

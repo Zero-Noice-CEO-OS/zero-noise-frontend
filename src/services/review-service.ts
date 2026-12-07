@@ -30,6 +30,7 @@ export const reviewService = {
     challenge?: string;
     lessons?: string;
     tomorrowPriorities?: string;
+    quickNote?: string;
     energy?: number;
   }): Promise<Review> {
     const response = await apiClient.post<Review>('/reviews/generate', {

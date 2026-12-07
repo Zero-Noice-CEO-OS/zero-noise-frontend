@@ -48,12 +48,22 @@ export function useGoalInsight(goalId?: string) {
   });
 }
 
+export const coachUsageKey = (userId?: string) => ['coachUsage', userId];
+
 /** Morning or Review snapshot on the Coach page: one request per mode, not one per mount. */
 export function useCoachAdvice(mode: 'morning' | 'review', enabled: boolean) {
   const { authReady, user } = useAuth();
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ['coachAdvice', mode, user?.id],
-    queryFn: () => (mode === 'morning' ? aiService.getMorningCoachAdvice() : aiService.getDailyReviewAdvice()),
+    queryFn: async () => {
+      const advice = await (mode === 'morning' ? aiService.getMorningCoachAdvice() : aiService.getDailyReviewAdvice());
+      const queryKey = coachUsageKey(user?.id);
+      if (advice.metadata?.fallbackUsed === false && queryClient.getQueryState(queryKey)) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+      return advice;
+    },
     staleTime: 10 * 60_000,
     enabled: enabled && authReady && !!user,
     ...aiQueryOptions,

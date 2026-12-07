@@ -2,21 +2,23 @@ import { useQuery } from '@tanstack/react-query';
 import { dashboardService } from '@/services/dashboard-service';
 import { useAuth } from '@/context/AuthContext';
 
-export function useDashboardSummary() {
+export function useDashboardSummary(enabled = true, staleTime?: number) {
   const { authReady, user } = useAuth();
   return useQuery({
     queryKey: ['dashboardSummary'],
     queryFn: () => dashboardService.getSummary(),
-    enabled: authReady && !!user,
+    enabled: enabled && authReady && !!user,
+    staleTime,
   });
 }
 
-export function useDashboardToday() {
+export function useDashboardToday(enabled = true, staleTime?: number) {
   const { authReady, user } = useAuth();
   return useQuery({
     queryKey: ['dashboardToday'],
     queryFn: () => dashboardService.getTodayOverview(),
-    enabled: authReady && !!user,
+    enabled: enabled && authReady && !!user,
+    staleTime,
   });
 }
 

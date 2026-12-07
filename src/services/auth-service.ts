@@ -4,6 +4,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  mobileNumber?: string | null;
   timezone: string;
   role: string;
   onboardingCompletedAt: string | null;

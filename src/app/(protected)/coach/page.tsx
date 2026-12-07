@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '@/context/AuthContext'
 import VoiceInput from '@/components/VoiceInput'
 import {
   Send,
@@ -30,7 +32,7 @@ import {
   X,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useChatCoachMutation, useCoachAdvice, useStrategicCoachMutation, useStrategicCoachStatus } from '@/hooks/useAi'
+import { coachUsageKey, useChatCoachMutation, useCoachAdvice, useStrategicCoachMutation, useStrategicCoachStatus } from '@/hooks/useAi'
 import { aiService } from '@/services/ai-service'
 import { useDashboardSummary, useDashboardToday } from '@/hooks/useDashboard'
 
@@ -114,9 +116,34 @@ function FormattedMessage({ content }: { content: string }) {
 }
 
 export default function Coach() {
-  const [chats, setChats] = useState<ChatSession[]>([])
-  const [activeChatId, setActiveChatId] = useState<string | null>(null)
-  const [messages, setMessages] = useState<Message[]>([])
+  const queryClient = useQueryClient()
+  const { authReady, user } = useAuth()
+  const chatsKey = ['coachChats', user?.id]
+  const messagesKey = (chatId: string | null) => ['coachMessages', user?.id, chatId]
+  const cacheOptions = { staleTime: 60_000, refetchOnWindowFocus: false, retry: false }
+  const chatsQuery = useQuery<ChatSession[]>({
+    queryKey: chatsKey,
+    queryFn: aiService.getUserChats,
+    enabled: authReady && !!user,
+    ...cacheOptions,
+  })
+  const chats = chatsQuery.data ?? []
+  const setChats = (update: (chats: ChatSession[]) => ChatSession[]) =>
+    queryClient.setQueryData<ChatSession[]>(chatsKey, (current) => update(current ?? []))
+  const [selectedChatId, setActiveChatId] = useState<string | null>(null)
+  const activeChatId = selectedChatId ?? chats[0]?.id ?? null
+  const messagesQuery = useQuery<Message[]>({
+    queryKey: messagesKey(activeChatId),
+    queryFn: async () => (await aiService.getChatMessages(activeChatId!)).map((message) => ({
+      role: message.role,
+      content: message.content,
+      time: new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    })),
+    enabled: authReady && !!user && !!activeChatId,
+    ...cacheOptions,
+  })
+  const messages = messagesQuery.data ?? []
+  const sending = useRef(false)
   const [input, setInput] = useState('')
   const [isTyping, setIsTyping] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -133,10 +160,6 @@ export default function Coach() {
   // Coach Modes
   const [selectedCoachType, setSelectedCoachType] = useState<CoachMode>('morning')
 
-  // Rate Limiting States
-  const [usageCount, setUsageCount] = useState(0)
-  const [usageLimit, setUsageLimit] = useState(20)
-
   // Scroll tracking
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [showScrollBottom, setShowScrollBottom] = useState(false)
@@ -147,8 +170,8 @@ export default function Coach() {
   const isStrategicMode = selectedCoachType === 'strategic'
   const strategicStatusQuery = useStrategicCoachStatus(isStrategicMode)
   const strategicMutation = useStrategicCoachMutation()
-  const dashboardSummaryQuery = useDashboardSummary()
-  const todayOverviewQuery = useDashboardToday()
+  const dashboardSummaryQuery = useDashboardSummary(contextOpen, 60_000)
+  const todayOverviewQuery = useDashboardToday(contextOpen, 60_000)
 
   const summary = dashboardSummaryQuery.data
   const todayOverview = todayOverviewQuery.data
@@ -156,16 +179,6 @@ export default function Coach() {
   const strategicAdvice = strategicMutation.data && !('locked' in strategicMutation.data)
     ? strategicMutation.data
     : undefined
-
-  const loadUsage = async () => {
-    try {
-      const data = await aiService.getUsage()
-      setUsageCount(data.count)
-      setUsageLimit(data.limit)
-    } catch (e) {
-      console.error(e)
-    }
-  }
 
   // One request per mode (shared across re-mounts) instead of a new AI call on every mount or tab switch
   const coachAdviceQuery = useCoachAdvice(selectedCoachType === 'review' ? 'review' : 'morning', !isStrategicMode)
@@ -183,54 +196,16 @@ export default function Coach() {
           }
         : null)
 
-  useEffect(() => {
-    if (coachAdviceQuery.dataUpdatedAt) loadUsage()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [coachAdviceQuery.dataUpdatedAt])
-
-  useEffect(() => {
-    loadUsage()
-  }, [messages])
-
-  const loadChats = async () => {
-    try {
-      const data = await aiService.getUserChats()
-      setChats(data)
-      if (data.length > 0 && !activeChatId) {
-        setActiveChatId(data[0].id)
-      }
-    } catch (err) {
-      console.error('Failed to load chats:', err)
-    }
-  }
-
-  useEffect(() => {
-    loadChats()
-  }, [])
-
-  useEffect(() => {
-    if (!activeChatId) return
-    aiService
-      .getChatMessages(activeChatId)
-      .then((data) => {
-        if (data.length === 0) {
-          setMessages([])
-        } else {
-          setMessages(
-            data.map((m) => ({
-              role: m.role as 'user' | 'ai',
-              content: m.content,
-              time: new Date(m.createdAt).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              }),
-            }))
-          )
-        }
-        isNearBottomRef.current = true
-      })
-      .catch(console.error)
-  }, [activeChatId])
+  const usageKey = coachUsageKey(user?.id)
+  const usageQuery = useQuery({
+    queryKey: usageKey,
+    queryFn: aiService.getUsage,
+    enabled: authReady && !!user && (isStrategicMode || !coachAdviceQuery.isPending),
+    ...cacheOptions,
+  })
+  const usageCount = usageQuery.data?.count ?? 0
+  const usageLimit = usageQuery.data?.limit ?? 20
+  const loadUsage = () => queryClient.invalidateQueries({ queryKey: usageKey })
 
   const scrollToBottom = useCallback((smooth = true) => {
     const el = scrollContainerRef.current
@@ -269,11 +244,13 @@ export default function Coach() {
   }, [input])
 
   const createNewChat = async () => {
+    if (chatsQuery.isPending) return
     try {
       const newChat = await aiService.createUserChat(`Chat ${chats.length + 1}`)
-      setChats([newChat, ...chats])
+      await queryClient.cancelQueries({ queryKey: chatsKey })
+      setChats((previous) => [newChat, ...previous])
+      queryClient.setQueryData(messagesKey(newChat.id), [])
       setActiveChatId(newChat.id)
-      setMessages([])
       setMobileHistoryOpen(false)
     } catch (err) {
       console.error(err)
@@ -284,11 +261,12 @@ export default function Coach() {
     e.stopPropagation()
     try {
       await aiService.deleteUserChat(id)
+      await queryClient.cancelQueries({ queryKey: chatsKey })
       const remaining = chats.filter((c) => c.id !== id)
-      setChats(remaining)
+      setChats((previous) => previous.filter((chat) => chat.id !== id))
+      queryClient.removeQueries({ queryKey: messagesKey(id), exact: true })
       if (activeChatId === id) {
         setActiveChatId(remaining.length > 0 ? remaining[0].id : null)
-        if (remaining.length === 0) setMessages([])
       }
     } catch (err) {
       console.error(err)
@@ -300,7 +278,8 @@ export default function Coach() {
     if (!editTitle.trim()) return
     try {
       await aiService.renameUserChat(id, editTitle)
-      setChats(chats.map((c) => (c.id === id ? { ...c, title: editTitle } : c)))
+      await queryClient.cancelQueries({ queryKey: chatsKey })
+      setChats((previous) => previous.map((c) => (c.id === id ? { ...c, title: editTitle } : c)))
       setEditingChatId(null)
     } catch (err) {
       console.error(err)
@@ -309,21 +288,30 @@ export default function Coach() {
 
   const sendMessage = async (text: string, isRetry = false) => {
     const trimmed = text.trim()
-    if (!trimmed || chatMutation.isPending) return
+    if (!trimmed || sending.current || chatsQuery.isPending || (activeChatId && messagesQuery.isPending)) return
     if (usageCount >= usageLimit) return
 
+    sending.current = true
     let targetChatId = activeChatId
     if (!targetChatId) {
       try {
         const newChat = await aiService.createUserChat(trimmed.slice(0, 30) || 'New Conversation')
+        await queryClient.cancelQueries({ queryKey: chatsKey })
         setChats((prev) => [newChat, ...prev])
+        queryClient.setQueryData(messagesKey(newChat.id), [])
         setActiveChatId(newChat.id)
         targetChatId = newChat.id
       } catch (err) {
         console.error(err)
+        sending.current = false
         return
       }
     }
+
+    const targetMessagesKey = messagesKey(targetChatId)
+    await queryClient.cancelQueries({ queryKey: targetMessagesKey })
+    const setMessages = (update: (messages: Message[]) => Message[]) =>
+      queryClient.setQueryData<Message[]>(targetMessagesKey, (current) => update(current ?? []))
 
     if (!isRetry) {
       const userMsg: Message = {
@@ -362,6 +350,7 @@ export default function Coach() {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       }
       setMessages((prev) => [...prev, aiResponse])
+      if (!result.metadata?.fallbackUsed) void loadUsage()
 
       const currentChat = chats.find((c) => c.id === targetChatId)
       if (
@@ -369,10 +358,9 @@ export default function Coach() {
         (currentChat.title.startsWith('Chat ') || currentChat.title === 'New AI Coach Session')
       ) {
         const cleanTitle = trimmed.slice(0, 28) + (trimmed.length > 28 ? '...' : '')
-        await aiService.renameUserChat(targetChatId as string, cleanTitle)
-        setChats((prev) =>
-          prev.map((c) => (c.id === targetChatId ? { ...c, title: cleanTitle } : c))
-        )
+        void aiService.renameUserChat(targetChatId, cleanTitle).then(() => {
+          setChats((prev) => prev.map((c) => (c.id === targetChatId ? { ...c, title: cleanTitle } : c)))
+        }).catch(console.error)
       }
     } catch (err) {
       console.error(err)
@@ -387,6 +375,8 @@ export default function Coach() {
           failedPrompt: trimmed,
         },
       ])
+    } finally {
+      sending.current = false
     }
   }
 
@@ -1085,7 +1075,7 @@ export default function Coach() {
               <button
                 type="button"
                 onClick={() => sendMessage(input)}
-                disabled={chatMutation.isPending || !input.trim()}
+                disabled={chatMutation.isPending || chatsQuery.isPending || !!(activeChatId && messagesQuery.isPending) || !input.trim()}
                 aria-label="Send message"
                 className="h-12 px-4 sm:px-5 zn-app-btn-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0 disabled:opacity-45"
               >

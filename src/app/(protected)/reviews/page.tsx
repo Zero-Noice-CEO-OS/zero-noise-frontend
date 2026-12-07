@@ -1,5 +1,9 @@
 'use client'
 
+import FormError from '@/components/FormError'
+import { useAuth } from '@/context/AuthContext'
+import { formError } from '@/services/form-error'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import VoiceInput from '@/components/VoiceInput'
@@ -27,7 +31,23 @@ import { useReviews, useGenerateReviewMutation } from '@/hooks/useReviews'
 import { useDashboardToday } from '@/hooks/useDashboard'
 import { useDailyLogByDate } from '@/hooks/useDailyLogs'
 
+type ReflectionDraft = {
+  wins: string
+  misses: string
+  achievement: string
+  challenge: string
+  lessons: string
+  tomorrowPriorities: string
+  energy: number | null
+  quickNote: string
+}
+
 export default function ReviewsHub() {
+  const { user } = useAuth()
+  const [reviewError, setReviewError] = useState('')
+  const [draftNotice, setDraftNotice] = useState('')
+  const [edits, setEdits] = useState<Record<string, Partial<ReflectionDraft>>>({})
+  const [savedDraft, setSavedDraft] = useState<{ key: string; data: ReflectionDraft } | null>(null)
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly'>('daily')
 
   const getLocalDateString = (d = new Date()) => {
@@ -44,16 +64,6 @@ export default function ReviewsHub() {
   const todayOverviewQuery = useDashboardToday()
   const dailyLogQuery = useDailyLogByDate(selectedDate)
 
-  // Form States for Daily Review Reflection
-  const [wins, setWins] = useState('')
-  const [misses, setMisses] = useState('')
-  const [achievement, setAchievement] = useState('')
-  const [challenge, setChallenge] = useState('')
-  const [lessons, setLessons] = useState('')
-  const [tomorrowPriorities, setTomorrowPriorities] = useState('')
-  // null until the user picks a mood, so the morning check-in energy is shown and kept
-  const [energy, setEnergy] = useState<number | null>(null)
-  const [quickNote, setQuickNote] = useState('')
   const [isEditing, setIsEditing] = useState(false)
 
   const reviews = reviewsQuery.data?.data || []
@@ -69,31 +79,50 @@ export default function ReviewsHub() {
     }
   })
 
+  const draftKey = 'zero-noise:daily-reflection:' + user?.id + ':' + selectedDate
   useEffect(() => {
-    if (currentDailyReview) {
-      const recs = currentDailyReview.recommendations as any
-      if (recs && recs.reflection) {
-        setWins(recs.reflection.wins || '')
-        setMisses(recs.reflection.misses || '')
-        setAchievement(recs.reflection.achievement || '')
-        setChallenge(recs.reflection.challenge || '')
-        setLessons(recs.reflection.lessons || '')
-        setTomorrowPriorities(recs.reflection.tomorrowPriorities || '')
-        setEnergy(recs.stats?.energy ?? null)
-      }
-    } else {
-      setWins('')
-      setMisses('')
-      setAchievement('')
-      setChallenge('')
-      setLessons('')
-      setTomorrowPriorities('')
-      setEnergy(null)
+    setDraftNotice('')
+    setReviewError('')
+    setIsEditing(false)
+    try {
+      const stored = localStorage.getItem(draftKey)
+      setSavedDraft(stored ? { key: draftKey, data: JSON.parse(stored) as ReflectionDraft } : null)
+    } catch {
+      setSavedDraft(null)
     }
-  }, [currentDailyReview, selectedDate])
+  }, [draftKey])
+
+  const recommendations = currentDailyReview?.recommendations as { reflection?: Partial<ReflectionDraft>; stats?: { energy?: number } } | undefined
+  const draft: ReflectionDraft = {
+    wins: '', misses: '', achievement: '', challenge: '', lessons: '', tomorrowPriorities: '', quickNote: '',
+    energy: recommendations?.stats?.energy ?? null,
+    ...recommendations?.reflection,
+    ...(savedDraft?.key === draftKey ? savedDraft.data : {}),
+    ...edits[draftKey],
+  }
+  const { wins, misses, achievement, challenge, lessons, tomorrowPriorities, energy, quickNote } = draft
+  const editingReflection = isEditing || savedDraft?.key === draftKey || !!edits[draftKey]
+
+  function changeDraft(changes: Partial<ReflectionDraft>) {
+    setDraftNotice('')
+    setEdits((previous) => ({ ...previous, [draftKey]: { ...previous[draftKey], ...changes } }))
+  }
+
+  function saveDraft() {
+    setReviewError('')
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(draft))
+      setSavedDraft({ key: draftKey, data: draft })
+      setDraftNotice('Draft saved on this device.')
+    } catch {
+      setReviewError('Could not save this draft on this device. Your edits are still here.')
+    }
+  }
 
   const handleDailySubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setReviewError('')
+    setDraftNotice('')
     try {
       await generateReviewMutation.mutateAsync({
         type: 'Daily',
@@ -105,31 +134,37 @@ export default function ReviewsHub() {
           challenge,
           lessons,
           tomorrowPriorities,
+          quickNote,
           energy: energy ?? undefined,
         },
       })
       setIsEditing(false)
-      reviewsQuery.refetch()
+      setEdits(({ [draftKey]: _submitted, ...remaining }) => remaining)
+      setSavedDraft(null)
+      try { localStorage.removeItem(draftKey) } catch { /* The submitted review is already saved. */ }
+      void reviewsQuery.refetch()
     } catch (err) {
-      console.error(err)
+      setReviewError(formError(err, 'Could not submit your reflection. Your answers are still here. Try again.'))
     }
   }
 
   const handleWeeklyGenerate = async () => {
+    setReviewError('')
     try {
       await generateReviewMutation.mutateAsync({ type: 'Weekly', date: todayStr })
       reviewsQuery.refetch()
     } catch (e) {
-      console.error(e)
+      setReviewError(formError(e, 'Could not generate the weekly review. Try again.'))
     }
   }
 
   const handleMonthlyGenerate = async () => {
+    setReviewError('')
     try {
       await generateReviewMutation.mutateAsync({ type: 'Monthly', date: todayStr })
       reviewsQuery.refetch()
     } catch (e) {
-      console.error(e)
+      setReviewError(formError(e, 'Could not generate the monthly review. Try again.'))
     }
   }
 
@@ -149,6 +184,8 @@ export default function ReviewsHub() {
 
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
+      <FormError message={reviewError} />
+      {activeTab === 'daily' && draftNotice && <p role="status" className="text-sm text-textSecondary">{draftNotice}</p>}
       {/* Header Banner */}
       <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
@@ -189,7 +226,10 @@ export default function ReviewsHub() {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setActiveTab(tab.id as 'daily' | 'weekly' | 'monthly')}
+              onClick={() => {
+                setReviewError('')
+                setActiveTab(tab.id as 'daily' | 'weekly' | 'monthly')
+              }}
               className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active
                   ? 'zn-app-btn-primary text-white shadow-sm'
@@ -207,7 +247,7 @@ export default function ReviewsHub() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* Left/Middle: Reflection Form or Locked View */}
           <div className="lg:col-span-2 space-y-6">
-            {!currentDailyReview || isEditing ? (
+            {!currentDailyReview || editingReflection ? (
               <form onSubmit={handleDailySubmit} className="zn-app-card p-6 sm:p-7 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#6C3BFF]/10 dark:border-white/10 pb-4">
                   <div>
@@ -231,12 +271,12 @@ export default function ReviewsHub() {
                     <textarea
                       required
                       value={wins}
-                      onChange={(e) => setWins(e.target.value)}
+                      onChange={(e) => changeDraft({ wins: e.target.value })}
                       className="w-full px-3.5 py-3 zn-app-input text-sm"
                       rows={3}
                       placeholder="Identified wins, shipped modules, resolved issues..."
                     />
-                    <VoiceInput context="reflection" onTranscript={(text) => setWins((previous) => [previous, text].filter(Boolean).join(' '))} />
+                    <VoiceInput context="reflection" onTranscript={(text) => changeDraft({ wins: [wins, text].filter(Boolean).join(' ') })} />
                   </div>
 
                   <div className="space-y-1.5">
@@ -246,7 +286,7 @@ export default function ReviewsHub() {
                     <textarea
                       required
                       value={misses}
-                      onChange={(e) => setMisses(e.target.value)}
+                      onChange={(e) => changeDraft({ misses: e.target.value })}
                       className="w-full px-3.5 py-3 zn-app-input text-sm"
                       rows={3}
                       placeholder="Distractions, dependency blockers, skipped tasks..."
@@ -261,7 +301,7 @@ export default function ReviewsHub() {
                       <input
                         required
                         value={achievement}
-                        onChange={(e) => setAchievement(e.target.value)}
+                        onChange={(e) => changeDraft({ achievement: e.target.value })}
                         className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                         placeholder="Single major highlight"
                       />
@@ -273,7 +313,7 @@ export default function ReviewsHub() {
                       <input
                         required
                         value={challenge}
-                        onChange={(e) => setChallenge(e.target.value)}
+                        onChange={(e) => changeDraft({ challenge: e.target.value })}
                         className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                         placeholder="Key blocker or friction point"
                       />
@@ -287,7 +327,7 @@ export default function ReviewsHub() {
                     <input
                       required
                       value={lessons}
-                      onChange={(e) => setLessons(e.target.value)}
+                      onChange={(e) => changeDraft({ lessons: e.target.value })}
                       className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                       placeholder="Tactical adjustment for the next session"
                     />
@@ -300,7 +340,7 @@ export default function ReviewsHub() {
                     <input
                       required
                       value={tomorrowPriorities}
-                      onChange={(e) => setTomorrowPriorities(e.target.value)}
+                      onChange={(e) => changeDraft({ tomorrowPriorities: e.target.value })}
                       className="w-full px-3.5 py-2.5 zn-app-input text-sm"
                       placeholder="e.g. Complete review screen, schedule pitch"
                     />
@@ -311,7 +351,10 @@ export default function ReviewsHub() {
                   {isEditing && (
                     <button
                       type="button"
-                      onClick={() => setIsEditing(false)}
+                      onClick={() => {
+                        setEdits(({ [draftKey]: _discarded, ...remaining }) => remaining)
+                        setIsEditing(false)
+                      }}
                       className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#47516D] dark:text-[#B9C4DE] text-xs font-semibold"
                     >
                       Cancel Edit
@@ -319,10 +362,7 @@ export default function ReviewsHub() {
                   )}
                   <button
                     type="button"
-                    onClick={() => {
-                      setWins('')
-                      setMisses('')
-                    }}
+                    onClick={saveDraft}
                     className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
                   >
                     Save Draft
@@ -566,7 +606,7 @@ export default function ReviewsHub() {
                       <button
                         type="button"
                         key={m.val}
-                        onClick={() => setEnergy(m.val)}
+                        onClick={() => changeDraft({ energy: m.val })}
                         className={`flex-1 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
                           todayStats.energy === m.val
                             ? 'bg-[#6C3BFF]/12 border-[#6C3BFF] dark:border-[#00DDF1] text-[#6C3BFF] dark:text-[#00DDF1]'
@@ -587,7 +627,7 @@ export default function ReviewsHub() {
                   </label>
                   <input
                     value={quickNote}
-                    onChange={(e) => setQuickNote(e.target.value)}
+                    onChange={(e) => changeDraft({ quickNote: e.target.value })}
                     className="w-full px-3.5 py-2.5 zn-app-input text-xs sm:text-sm"
                     placeholder="Mindset, blockers, focus triggers..."
                   />

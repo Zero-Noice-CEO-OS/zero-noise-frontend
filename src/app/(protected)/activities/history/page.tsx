@@ -1,5 +1,8 @@
 'use client'
 
+import FormError from '@/components/FormError'
+import { formError } from '@/services/form-error'
+
 import { useState } from 'react'
 import { Plus, Pencil, Trash2, Calendar, Clock, Star, ArrowLeft } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -22,6 +25,7 @@ const categoryColors: Record<string, string> = {
 }
 
 export default function ActivitiesHistory() {
+  const [saveError, setSaveError] = useState('')
   const [addOpen, setAddOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -82,6 +86,7 @@ export default function ActivitiesHistory() {
     setDuration(60)
     setValueScore(VALUE_SCORE.default)
     setGoalId(null)
+    setSaveError('')
     setAddOpen(true)
   }
 
@@ -93,6 +98,7 @@ export default function ActivitiesHistory() {
     setDuration(act.durationMinutes)
     setValueScore(act.valueScore)
     setGoalId(act.goalId || null)
+    setSaveError('')
     setEditOpen(true)
   }
 
@@ -103,6 +109,7 @@ export default function ActivitiesHistory() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
+    setSaveError('')
     try {
       if (editOpen && selectedActivityId) {
         await updateMutation.mutateAsync({
@@ -123,7 +130,7 @@ export default function ActivitiesHistory() {
       }
       refetch()
     } catch (err) {
-      console.error(err)
+      setSaveError(formError(err, 'Could not save this activity. Your changes are still here. Try again.'))
     }
   }
 
@@ -388,6 +395,7 @@ export default function ActivitiesHistory() {
       {/* Add / Edit Modal */}
       <Modal open={addOpen || editOpen} onClose={() => { setAddOpen(false); setEditOpen(false) }} title={editOpen ? 'Edit Activity' : 'Add Activity'}>
         <form className="space-y-4" onSubmit={handleSave}>
+          <FormError message={saveError} />
           <div className="space-y-1.5">
             <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Title</label>
             <input

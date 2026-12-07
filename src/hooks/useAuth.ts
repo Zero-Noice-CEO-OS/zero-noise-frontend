@@ -11,7 +11,7 @@ export function useLoginMutation() {
     mutationFn: (credentials: any) => authService.login(credentials),
     onSuccess: (data) => {
       login(data.accessToken, data.user);
-      router.replace(data.user.onboardingCompletedAt === null ? '/onboarding' : '/dashboard');
+      router.replace(data.user.onboardingCompletedAt ? '/dashboard' : '/onboarding');
     },
   });
 }

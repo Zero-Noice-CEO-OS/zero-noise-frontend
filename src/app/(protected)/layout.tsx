@@ -11,7 +11,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   const { sidebarCollapsed } = useTheme()
   const { user, isLoading } = useAuth()
   const router = useRouter()
-  const requiresOnboarding = user?.onboardingCompletedAt === null
+  const requiresOnboarding = !!user && !user.onboardingCompletedAt
 
   useEffect(() => {
     if (isLoading) return

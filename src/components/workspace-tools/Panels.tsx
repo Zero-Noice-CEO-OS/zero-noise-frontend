@@ -126,9 +126,16 @@ export function CalendarPanel() {
 
 export function WhatsAppPanel() {
   const status = useToolQuery('whatsapp', v2Service.whatsAppStatus)
+  const queryClient = useQueryClient()
   const action = useAction()
   const [code, setCode] = useState('')
-  const [command, setCommand] = useState('MORNING 7 Ship the demo')
+  const commands = {
+    MORNING: '7 Ship the demo',
+    ACTIVITY: '30 Write API tests',
+    EVENING: 'The demo went live',
+  }
+  const [command, setCommand] = useState<keyof typeof commands>('MORNING')
+  const [details, setDetails] = useState(commands.MORNING)
   const [reply, setReply] = useState('')
   const businessNumber = status.data?.businessNumber?.replace(/\D/g, '')
   return (
@@ -154,20 +161,35 @@ export function WhatsAppPanel() {
           {businessNumber && <a className="text-sm underline" href={'https://wa.me/' + businessNumber + '?text=' + encodeURIComponent('LINK ' + code)} target="_blank" rel="noreferrer">Open WhatsApp</a>}
         </div>}
       </>}
-      {status.data?.mode === 'test' && (
+      {status.data && (
         <form className="space-y-3" onSubmit={(event) => {
           event.preventDefault()
           void action.run(async () => {
-            setReply((await v2Service.whatsAppTest(command)).reply)
+            setReply('')
+            setReply((await v2Service.whatsAppTest(command + ' ' + details.trim())).reply)
+            for (const key of ['activities', 'activitySummary', 'dailyLog', 'dailyLogsHistory', 'dashboardSummary', 'dashboardToday']) {
+              void queryClient.invalidateQueries({ queryKey: [key] })
+            }
             return ''
           })
         }}>
-          <p className={muted}>Test mode uses your workspace records without sending WhatsApp messages.</p>
-          <Field label="Bot command"><input value={command} onChange={(e) => setCommand(e.target.value)} className={control} required /></Field>
-          <button className={primary} disabled={action.pending}>Run test command</button>
+          <p className={muted}>The simulator writes to your workspace without sending WhatsApp messages.</p>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="WhatsApp command">
+            {(Object.keys(commands) as (keyof typeof commands)[]).map((name) => (
+              <button key={name} type="button" className={name === command ? primary : secondary}
+                aria-pressed={name === command} disabled={action.pending} onClick={() => {
+                  setCommand(name)
+                  setDetails(commands[name])
+                  setReply('')
+                }}>{name}</button>
+            ))}
+          </div>
+          <Field label={command + ' command details'}>
+            <input value={details} onChange={(event) => setDetails(event.target.value)} className={control} required />
+          </Field>
+          <button className={primary} disabled={action.pending || !details.trim()}>Run {command}</button>
         </form>
       )}
-      <ul className={muted + ' space-y-1'}><li><code>MORNING 7 Ship the demo</code></li><li><code>ACTIVITY 30 Write API tests</code></li><li><code>EVENING The demo went live</code></li></ul>
       {reply && <p className={row + ' whitespace-pre-line'} role="status">{reply}</p>}
       {action.status}
     </div>

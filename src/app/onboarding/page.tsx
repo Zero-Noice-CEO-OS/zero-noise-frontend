@@ -26,10 +26,10 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (isLoading) return
     if (!user) router.replace('/login')
-    else if (user.onboardingCompletedAt !== null) router.replace('/dashboard')
+    else if (user.onboardingCompletedAt) router.replace('/dashboard')
   }, [isLoading, user, router])
 
-  if (isLoading || !user || user.onboardingCompletedAt !== null) return null
+  if (isLoading || !user || Boolean(user.onboardingCompletedAt)) return null
   return <OnboardingForm key={user.id} user={user} />
 }
 

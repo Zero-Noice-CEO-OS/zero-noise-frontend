@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 const activeSessionKey = ['activeDeepWorkSession'];
 const historyKey = ['deepWorkHistory'];
 
-async function syncSession(queryClient: QueryClient, session: DeepWorkSession) {
+async function syncSession(queryClient: QueryClient, session: DeepWorkSession, refreshHistory = false) {
   const activeQuery = { queryKey: activeSessionKey };
   const historyQueries = { queryKey: historyKey };
   await Promise.all([
@@ -18,10 +18,9 @@ async function syncSession(queryClient: QueryClient, session: DeepWorkSession) {
     ...history,
     data: history.data.map((entry) => entry.id === session.id ? { ...entry, ...session } : entry),
   }));
-  return Promise.all([
-    queryClient.invalidateQueries(activeQuery),
-    queryClient.invalidateQueries(historyQueries),
-  ]);
+  if (refreshHistory) {
+    void queryClient.invalidateQueries(historyQueries);
+  }
 }
 
 export function useActiveSession() {
@@ -64,7 +63,7 @@ export function useStartDeepWorkMutation() {
       queryClient.invalidateQueries({ queryKey: ['dashboardToday'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardWeek'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
-      return syncSession(queryClient, session);
+      return syncSession(queryClient, session, true);
     },
   });
 }
@@ -100,7 +99,7 @@ export function useCompleteDeepWorkMutation() {
       queryClient.invalidateQueries({ queryKey: ['dashboardToday'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardWeek'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
-      return syncSession(queryClient, session);
+      return syncSession(queryClient, session, true);
     },
   });
 }

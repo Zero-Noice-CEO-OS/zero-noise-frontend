@@ -73,29 +73,16 @@ export default function DeepWork() {
     ? [activeSession, ...savedHistory.filter((session) => session.id !== activeSession.id)].slice(0, 10)
     : savedHistory
 
-  // Sync timer state with active session
+  function elapsedSeconds(session: NonNullable<typeof activeSession>) {
+    const start = Date.parse(session.startedAt)
+    const until = session.status === 'PAUSED' && session.lastPausedAt ? Date.parse(session.lastPausedAt) : Date.now()
+    const pausedMs = session.pausedDurationMs ?? session.pausedDurationMinutes * 60_000
+    return Math.max(0, Math.floor((until - start - pausedMs) / 1000))
+  }
+
   useEffect(() => {
     if (activeSession) {
-      const session = activeSession
-      const plannedSeconds = (session.plannedDurationMinutes || 50) * 60
-      if (session.status === 'ACTIVE') {
-        const startTime = new Date(session.startedAt).getTime()
-        const totalElapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000))
-        const pausedMins = session.pausedDurationMinutes || 0
-        const pausedSeconds = pausedMins * 60
-        const activeElapsed = Math.max(0, totalElapsed - pausedSeconds)
-        setSeconds(plannedSeconds - activeElapsed)
-      } else if (session.status === 'PAUSED') {
-        const startTime = new Date(session.startedAt).getTime()
-        const lastPausedTime = session.lastPausedAt
-          ? new Date(session.lastPausedAt).getTime()
-          : Date.now()
-        const totalElapsedAtPause = Math.max(0, Math.floor((lastPausedTime - startTime) / 1000))
-        const pausedMins = session.pausedDurationMinutes || 0
-        const pausedSeconds = pausedMins * 60
-        const activeElapsed = Math.max(0, totalElapsedAtPause - pausedSeconds)
-        setSeconds(plannedSeconds - activeElapsed)
-      }
+      setSeconds(activeSession.plannedDurationMinutes * 60 - elapsedSeconds(activeSession))
     } else {
       setSeconds(plannedMins * 60)
     }
@@ -127,21 +114,7 @@ export default function DeepWork() {
     return isNegative ? `-${formatted}` : formatted
   }
 
-  const getElapsedSeconds = () => {
-    if (!activeSessionQuery.data) return 0
-    const session = activeSessionQuery.data
-    const startTime = new Date(session.startedAt).getTime()
-    const totalElapsed = Math.floor((Date.now() - startTime) / 1000)
-    const pausedMins = session.pausedDurationMinutes || 0
-    const pausedSeconds = pausedMins * 60
-    let extraPausedSeconds = 0
-    if (session.status === 'PAUSED' && session.lastPausedAt) {
-      extraPausedSeconds = Math.floor(
-        (Date.now() - new Date(session.lastPausedAt).getTime()) / 1000
-      )
-    }
-    return Math.max(0, totalElapsed - (pausedSeconds + extraPausedSeconds))
-  }
+  const getElapsedSeconds = () => activeSession ? elapsedSeconds(activeSession) : 0
 
   const handleStart = async () => {
     try {
