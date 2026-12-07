@@ -26,7 +26,7 @@ import {
   usePauseDeepWorkMutation,
   useResumeDeepWorkMutation,
   useCompleteDeepWorkMutation,
-  useUpdateDeepWorkMutation,
+  useLogInterruptionMutation,
 } from '@/hooks/useDeepWork'
 import { useGoals } from '@/hooks/useGoals'
 import { deepWorkService } from '@/services/deep-work-service'
@@ -34,7 +34,6 @@ import { deepWorkService } from '@/services/deep-work-service'
 export default function DeepWork() {
   const prefersReduced = useReducedMotion()
   const [seconds, setSeconds] = useState(0)
-  const [running, setRunning] = useState(false)
   const [focusMode, setFocusMode] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const interval = useRef<NodeJS.Timeout | null>(null)
@@ -45,7 +44,6 @@ export default function DeepWork() {
   const [startOutput, setStartOutput] = useState('')
 
   // Completion Form State
-  const [interruptions, setInterruptions] = useState<number>(0)
   const [outputNotes, setOutputNotes] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
@@ -64,13 +62,21 @@ export default function DeepWork() {
   const pauseMutation = usePauseDeepWorkMutation()
   const resumeMutation = useResumeDeepWorkMutation()
   const completeMutation = useCompleteDeepWorkMutation()
-  const updateMutation = useUpdateDeepWorkMutation()
+  const logInterruptionMutation = useLogInterruptionMutation()
+  const activeSession = activeSessionQuery.data
+  const running = activeSession?.status === 'ACTIVE'
+  const interruptions = activeSession?.interruptions ?? 0
+  const sessionActionPending = pauseMutation.isPending || resumeMutation.isPending ||
+    logInterruptionMutation.isPending || completeMutation.isPending
+  const savedHistory = historyQuery.data?.data ?? []
+  const historySessions = activeSession
+    ? [activeSession, ...savedHistory.filter((session) => session.id !== activeSession.id)].slice(0, 10)
+    : savedHistory
 
   // Sync timer state with active session
   useEffect(() => {
-    if (activeSessionQuery.data) {
-      const session = activeSessionQuery.data
-      setInterruptions(session.interruptions || 0)
+    if (activeSession) {
+      const session = activeSession
       const plannedSeconds = (session.plannedDurationMinutes || 50) * 60
       if (session.status === 'ACTIVE') {
         const startTime = new Date(session.startedAt).getTime()
@@ -79,9 +85,7 @@ export default function DeepWork() {
         const pausedSeconds = pausedMins * 60
         const activeElapsed = Math.max(0, totalElapsed - pausedSeconds)
         setSeconds(plannedSeconds - activeElapsed)
-        setRunning(true)
       } else if (session.status === 'PAUSED') {
-        setRunning(false)
         const startTime = new Date(session.startedAt).getTime()
         const lastPausedTime = session.lastPausedAt
           ? new Date(session.lastPausedAt).getTime()
@@ -93,10 +97,9 @@ export default function DeepWork() {
         setSeconds(plannedSeconds - activeElapsed)
       }
     } else {
-      setRunning(false)
       setSeconds(plannedMins * 60)
     }
-  }, [activeSessionQuery.data, plannedMins])
+  }, [activeSession, plannedMins])
 
   // Timer Tick
   useEffect(() => {
@@ -156,7 +159,6 @@ export default function DeepWork() {
     if (activeSessionQuery.data) {
       try {
         await pauseMutation.mutateAsync({ id: activeSessionQuery.data.id })
-        setRunning(false)
       } catch (e) {
         console.error(e)
       }
@@ -167,7 +169,6 @@ export default function DeepWork() {
     if (activeSessionQuery.data) {
       try {
         await resumeMutation.mutateAsync(activeSessionQuery.data.id)
-        setRunning(true)
       } catch (e) {
         console.error(e)
       }
@@ -186,13 +187,9 @@ export default function DeepWork() {
           id: activeSessionQuery.data.id,
           data: {
             output: outputNotes || 'Completed deep focus block.',
-            interruptions: Number(interruptions),
           },
         })
         setSummaryOpen(false)
-        setSeconds(0)
-        setRunning(false)
-        setInterruptions(0)
         setOutputNotes('')
       } catch (e) {
         console.error(e)
@@ -202,13 +199,8 @@ export default function DeepWork() {
 
   const handleLogInterruption = async () => {
     if (activeSessionQuery.data) {
-      const nextVal = interruptions + 1
-      setInterruptions(nextVal)
       try {
-        await updateMutation.mutateAsync({
-          id: activeSessionQuery.data.id,
-          data: { interruptions: nextVal },
-        })
+        await logInterruptionMutation.mutateAsync(activeSessionQuery.data.id)
         setToastMessage('Interruption logged.')
         setTimeout(() => {
           setToastMessage(null)
@@ -480,7 +472,7 @@ export default function DeepWork() {
           <button
             type="button"
             onClick={handleResume}
-            disabled={resumeMutation.isPending}
+            disabled={sessionActionPending}
             className="w-full h-12 zn-app-btn-primary text-sm font-semibold flex items-center justify-center gap-2 shadow-md"
           >
             <Play size={16} /> Resume Focus
@@ -489,7 +481,7 @@ export default function DeepWork() {
           <button
             type="button"
             onClick={handlePause}
-            disabled={pauseMutation.isPending}
+            disabled={sessionActionPending}
             className={`w-full h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
               immersive
                 ? 'bg-white/10 border-white/15 text-white hover:bg-white/15'
@@ -500,23 +492,27 @@ export default function DeepWork() {
           </button>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={handleLogInterruption}
-            disabled={updateMutation.isPending}
-            className="h-11 rounded-xl bg-[#5265F5]/14 border border-[#5265F5]/30 text-[#5265F5] dark:text-[#00DDF1] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#5265F5]/20 transition-colors"
+            disabled={sessionActionPending}
+            className="min-h-11 flex-1 basis-52 whitespace-nowrap px-2 rounded-xl bg-[#5265F5]/14 border border-[#5265F5]/30 text-[#5265F5] dark:text-[#00DDF1] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#5265F5]/20 transition-colors disabled:opacity-50"
           >
-            <AlertCircle size={15} /> Log Interruption ({interruptions})
+            <AlertCircle size={15} className="shrink-0" /> Log Interruption ({interruptions})
           </button>
           <button
             type="button"
             onClick={handleStopClick}
-            className="h-11 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-md transition-colors"
+            disabled={sessionActionPending}
+            className="min-h-11 flex-1 basis-52 whitespace-nowrap px-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shadow-md transition-colors disabled:opacity-50"
           >
-            <Square size={14} /> Complete Focus Session
+            <Square size={14} className="shrink-0" /> Complete Focus Session
           </button>
         </div>
+        <p className={`text-center text-xs ${immersive ? 'text-[#B9C4DE]' : 'text-[#47516D] dark:text-[#B9C4DE]'}`}>
+          {activeSession?.pauseCount ?? 0} {(activeSession?.pauseCount ?? 0) === 1 ? 'pause' : 'pauses'}
+        </p>
       </div>
     )
 
@@ -717,12 +713,12 @@ export default function DeepWork() {
 
         {/* Prominent Balanced Timer Card */}
         <div
-          className={`zn-app-card-neon p-6 sm:p-7 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-between gap-6 ${
+          className={`zn-app-card-neon p-6 sm:p-7 flex flex-wrap items-center justify-center gap-6 ${
             analytics?.weeklyHistory ? 'lg:col-span-6' : 'lg:col-span-12'
           }`}
         >
           <div className="flex items-center justify-center">{timerRing(false)}</div>
-          <div className="flex-1 w-full max-w-sm">{sessionControls(false)}</div>
+          <div className="w-full max-w-sm flex-1 basis-56 min-w-0">{sessionControls(false)}</div>
         </div>
       </div>
 
@@ -740,17 +736,17 @@ export default function DeepWork() {
           </Link>
         </div>
 
-        {historyQuery.isLoading ? (
+        {historyQuery.isLoading && historySessions.length === 0 ? (
           <div className="p-8 text-center text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold">
             Syncing history logs...
           </div>
-        ) : !Array.isArray(historyQuery.data?.data) || historyQuery.data.data.length === 0 ? (
+        ) : historySessions.length === 0 ? (
           <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] italic text-center py-6">
-            No completed focus sessions found.
+            No focus sessions found.
           </p>
         ) : (
           <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
-            {historyQuery.data.data.map((s) => {
+            {historySessions.map((s) => {
               const parseDateSafely = (val: string) => {
                 try {
                   const d = new Date(val)
@@ -798,15 +794,15 @@ export default function DeepWork() {
                     <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
                       {s.output || 'No output details.'}
                     </p>
-                    {s.interruptions > 0 && (
-                      <p className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                        <AlertCircle size={12} /> {s.interruptions}{' '}
-                        {s.interruptions === 1 ? 'interruption' : 'interruptions'} recorded
-                      </p>
-                    )}
+                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-semibold">
+                      {s.interruptions} {s.interruptions === 1 ? 'interruption' : 'interruptions'}
+                      {' · '}{s.pauseCount ?? 0} {s.pauseCount === 1 ? 'pause' : 'pauses'}
+                    </p>
                   </div>
                   <span className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-3.5 py-1.5 rounded-full self-start sm:self-center shrink-0">
-                    {s.actualDurationMinutes || s.plannedDurationMinutes || 0} min
+                    {s.status === 'ACTIVE' || s.status === 'PAUSED'
+                      ? `${s.plannedDurationMinutes} min planned`
+                      : `${s.actualDurationMinutes ?? s.plannedDurationMinutes ?? 0} min`}
                   </span>
                 </div>
               )
@@ -828,16 +824,10 @@ export default function DeepWork() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-              Interruptions Count
-            </label>
-            <input
-              type="number"
-              value={interruptions}
-              onChange={(e) => setInterruptions(Number(e.target.value))}
-              className="w-full px-3.5 py-2.5 zn-app-input text-sm"
-              min="0"
-            />
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              Interruptions Logged
+            </p>
+            <p className="text-sm font-semibold text-[#111735] dark:text-white">{interruptions}</p>
           </div>
 
           <div className="space-y-1.5">

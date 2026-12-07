@@ -8,6 +8,7 @@ export interface DeepWorkSession {
   plannedDurationMinutes: number;
   actualDurationMinutes: number | null;
   interruptions: number;
+  pauseCount: number;
   output: string | null;
   startedAt: string;
   endedAt: string | null;
@@ -59,10 +60,15 @@ export const deepWorkService = {
     id: string,
     data: {
       output: string;
-      interruptions: number;
+      interruptions?: number;
     }
   ): Promise<DeepWorkSession> {
     const response = await apiClient.post<DeepWorkSession>(`/deep-work/${id}/complete`, data);
+    return response.data;
+  },
+
+  async logInterruption(id: string): Promise<DeepWorkSession> {
+    const response = await apiClient.post<DeepWorkSession>(`/deep-work/${id}/interruptions`);
     return response.data;
   },
 
@@ -80,12 +86,8 @@ export const deepWorkService = {
   },
 
   async getActiveSession(): Promise<DeepWorkSession | null> {
-    try {
-      const response = await apiClient.get<{ active: boolean; session: DeepWorkSession | null }>('/deep-work/active');
-      return response.data?.session || null;
-    } catch (e: any) {
-      return null;
-    }
+    const response = await apiClient.get<{ active: boolean; session: DeepWorkSession | null }>('/deep-work/active');
+    return response.data?.session ?? null;
   },
 
   async getHistory(params?: { page?: number; limit?: number; from?: string; to?: string }): Promise<PaginatedDeepWork> {
