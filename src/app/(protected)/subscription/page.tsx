@@ -20,6 +20,8 @@ import {
   XCircle,
 } from 'lucide-react'
 import Modal from '@/components/Modal'
+import OrganizationPlansSection from '@/components/billing/OrganizationPlansSection'
+import { downloadBillingFile, organizationBilling } from '@/services/organization-billing'
 
 const PRICING_TIERS = [
   {
@@ -127,18 +129,6 @@ export default function SubscriptionPage() {
     typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
 
-  const getApiBaseUrl = () => {
-    let apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1'
-    if (
-      typeof window !== 'undefined' &&
-      window.location.hostname !== 'localhost' &&
-      window.location.hostname !== '127.0.0.1'
-    ) {
-      apiBase = 'https://zero-noise-backend.onrender.com/api/v1'
-    }
-    return apiBase
-  }
-
   const refreshSubscription = async () => {
     await queryClient.invalidateQueries({ queryKey: ['subscription-details'] })
     await subQuery.refetch()
@@ -148,6 +138,14 @@ export default function SubscriptionPage() {
     setToastMsg(msg)
     setToast(true)
     setTimeout(() => setToast(false), 3000)
+  }
+
+  async function downloadInvoice(id: string, number: string) {
+    try {
+      downloadBillingFile(await organizationBilling.invoice(id), number + '.html')
+    } catch {
+      showToast('Unable to download this invoice. Try again.')
+    }
   }
 
   const initiatePurchaseFlow = async (tier: (typeof PRICING_TIERS)[number]) => {
@@ -595,6 +593,8 @@ export default function SubscriptionPage() {
         </div>
       </div>
 
+      <OrganizationPlansSection />
+
       {/* 4. Billing History & Invoices */}
       <div className="zn-app-card p-6 sm:p-7 space-y-5">
         <div className="flex items-center justify-between">
@@ -645,7 +645,7 @@ export default function SubscriptionPage() {
                         <td className="py-3.5 pr-4 font-bold text-[#111735] dark:text-white">
                           {inv.invoiceNumber}
                         </td>
-                        <td className="py-3.5 pr-4">{inv.planName}</td>
+                        <td className="py-3.5 pr-4">{inv.planName}{inv.teamName && <span className="block text-xs">{inv.teamName} · {inv.seatCount} seats</span>}</td>
                         <td className="py-3.5 pr-4 font-bold text-[#111735] dark:text-white">
                           ₹{(inv.amountPaid / 100).toLocaleString()}
                         </td>
@@ -656,17 +656,17 @@ export default function SubscriptionPage() {
                           <span
                             className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusStyle}`}
                           >
-                            {inv.status}
+                            {inv.status === 'needs_review' ? 'Activation pending review' : inv.status}
                           </span>
                         </td>
                         <td className="py-3.5 text-right">
-                          <a
-                            href={`${getApiBaseUrl()}/subscriptions/invoice/${inv.id}`}
-                            download
+                          <button
+                            type="button"
+                            onClick={() => void downloadInvoice(inv.id, inv.invoiceNumber)}
                             className="inline-flex items-center gap-1 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
                           >
                             <Download size={13} /> Download
-                          </a>
+                          </button>
                         </td>
                       </tr>
                     )
@@ -687,11 +687,11 @@ export default function SubscriptionPage() {
                       {inv.invoiceNumber}
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]">
-                      {inv.status}
+                      {inv.status === 'needs_review' ? 'Activation pending review' : inv.status}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-xs text-[#47516D] dark:text-[#B9C4DE]">
-                    <span>{inv.planName}</span>
+                    <span>{inv.planName}{inv.teamName && <span className="block">{inv.teamName} · {inv.seatCount} seats</span>}</span>
                     <span className="font-bold text-[#111735] dark:text-white">
                       ₹{(inv.amountPaid / 100).toLocaleString()}
                     </span>
@@ -700,13 +700,13 @@ export default function SubscriptionPage() {
                     <span className="text-[#47516D] dark:text-[#B9C4DE]">
                       {new Date(inv.createdAt).toLocaleDateString()}
                     </span>
-                    <a
-                      href={`${getApiBaseUrl()}/subscriptions/invoice/${inv.id}`}
-                      download
+                    <button
+                      type="button"
+                      onClick={() => void downloadInvoice(inv.id, inv.invoiceNumber)}
                       className="font-bold text-[#6C3BFF] dark:text-[#00DDF1] inline-flex items-center gap-1"
                     >
                       <Download size={12} /> Download
-                    </a>
+                    </button>
                   </div>
                 </div>
               ))}

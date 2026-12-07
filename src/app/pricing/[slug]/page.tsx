@@ -6,7 +6,9 @@ export async function generateStaticParams() {
     { slug: 'starter' },
     { slug: 'founder-pro' },
     { slug: 'founder-elite' },
-    { slug: 'lifetime-founder' }
+    { slug: 'lifetime-founder' },
+    { slug: 'team' },
+    { slug: 'enterprise' },
   ]
 }
 

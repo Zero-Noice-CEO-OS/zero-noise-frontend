@@ -247,8 +247,25 @@ export function TeamPanel() {
       </>}
       {overview.data && <div className="space-y-3">
         <h3 className="font-bold">Team execution</h3>
+        <div className="flex flex-wrap gap-3 text-sm">
+          {active?.role === 'Owner' && <Link className="underline" href={'/subscription?team=' + teamId + '#organization-plans'}>Team billing</Link>}
+          <Link className="underline" href={'/enterprise-analytics?team=' + teamId}>Coaching analytics</Link>
+        </div>
         <p className={muted}>{overview.data.members.length} members · {overview.data.goals.length} shared goals</p>
-        <p className={muted}>{overview.data.members.map(({ user, role }) => user.name + ' (' + role + ')').join(', ')}</p>
+        <ul className="space-y-1">
+          {overview.data.members.map(({ user, role, userId }) => <li key={userId} className="flex flex-wrap items-center justify-between gap-2">
+            <span className={muted}>{user.name} ({role})</span>
+            {active?.role === 'Owner' && role === 'Member' && <button
+              type="button" className="text-xs font-semibold text-red-700 underline dark:text-red-300" disabled={action.pending}
+              onClick={() => {
+                if (window.confirm('Remove ' + user.name + ' from this team?')) void action.run(async () => {
+                  await v2Service.removeTeamMember(teamId, userId)
+                  void overview.refetch()
+                  return 'Member removed.'
+                })
+              }}>Remove member</button>}
+          </li>)}
+        </ul>
         <ul className="space-y-2">{overview.data.goals.map((item) => (
           <li className={row} key={item.id}><strong>{item.title}</strong><p className={muted}>
             {Math.round(item.progress)}% · {item.status} · {item._count.activities} activities · {item._count.deepWorkSessions} deep work sessions

@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import PageShell from '@/components/PageShell'
 import { Check, ArrowRight, Shield, Zap, Sparkles, Brain, Cpu, Star } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { PublicOrganizationSelection } from '@/components/billing/OrganizationPricing'
 
 const PLANS_DATA: Record<string, any> = {
   'free': {
@@ -119,6 +120,14 @@ export default function PricingDetailPage() {
   const { user } = useAuth()
   const params = useParams()
   const slug = params.slug as string
+  if (slug === 'team' || slug === 'enterprise') {
+    const name = slug === 'team' ? 'Team' : 'Enterprise'
+    return (
+      <PageShell title={name} description="Configure your organization plan" breadcrumbs={[{ label: 'Pricing', href: '/#pricing' }, { label: name }]}>
+        <PublicOrganizationSelection plan={name} />
+      </PageShell>
+    )
+  }
   const plan = PLANS_DATA[slug] || PLANS_DATA['free']
 
   const breadcrumbs = [
@@ -151,7 +160,7 @@ export default function PricingDetailPage() {
             </p>
             <div className="flex gap-4">
               <Link
-                href={user ? '/settings?tab=subscription' : '/login'}
+                href={user ? '/subscription' : '/login'}
                 className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white text-xs font-bold shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center gap-1.5"
               >
                 Get Started <ArrowRight size={13} />

@@ -19,6 +19,8 @@ export interface SubscriptionDetails {
     taxAmount: number;
     status: string;
     createdAt: string;
+    teamName?: string | null;
+    seatCount?: number | null;
   }>;
   usage: {
     aiRequests: number;

@@ -6,7 +6,7 @@ export type WhatsAppStatus = { phone: string | null; mode: 'live' | 'test'; busi
 export type Membership = { role: 'Owner' | 'Member'; team: { id: string; name: string } }
 export type TeamOverview = {
   id: string; name: string
-  members: Array<{ role: string; user: { name: string } }>
+  members: Array<{ userId: string; role: string; user: { name: string } }>
   goals: Array<{ id: string; title: string; metric: string; progress: number; status: string; deadline: string; _count: { activities: number; deepWorkSessions: number } }>
 }
 export type Benchmarks = { enabled: boolean; ceoScore: number | null; deepWork: number | null; capability: number | null }
@@ -45,6 +45,7 @@ export const v2Service = {
   invite: (id: string, email: string) => post<{ token: string; expiresAt: string }>('teams/' + id + '/invites', { email }),
   join: (token: string) => post<{ teamId: string }>('teams/join', { token }),
   shareGoal: (id: string, goalId: string) => post('teams/' + id + '/goals', { goalId }),
+  removeTeamMember: (id: string, memberId: string) => apiClient.delete('/v2/teams/' + id + '/members/' + memberId),
   benchmarks: () => get<Benchmarks>('benchmark'),
   setBenchmark: (enabled: boolean) => put<{ enabled: boolean }>('benchmark', { enabled }),
   wearables: () => get<Wearables>('wearable'),

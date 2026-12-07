@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Check, ArrowRight, Sparkles } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
+import { PublicOrganizationCards } from '@/components/billing/OrganizationPricing'
 
 interface Plan {
   name: string
@@ -174,7 +175,7 @@ export default function HomePricing() {
                       View Details
                     </Link>
                     <Link
-                      href={user ? '/settings?tab=subscription' : '/login'}
+                      href={user ? '/subscription' : '/login'}
                       className={`w-full py-3 rounded-xl text-center text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                         featured
                           ? 'zn-btn-primary text-white shadow-md'
@@ -189,6 +190,7 @@ export default function HomePricing() {
             )
           })}
         </StaggerGrid>
+        <PublicOrganizationCards />
       </div>
     </section>
   )
