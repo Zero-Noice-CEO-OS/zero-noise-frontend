@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { Bell, Sun, Moon, Menu } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useQuery } from '@tanstack/react-query'
@@ -122,13 +122,8 @@ export default function Topbar() {
         className="absolute left-1/2 -translate-x-1/2 flex items-center md:hidden"
         aria-label="ZERØNOISE Dashboard"
       >
-        <Image
-          src="/images/zero-noise-logo.png"
-          alt="ZERØNOISE"
-          width={1024}
-          height={170}
+        <ZeroNoiseLogo
           priority
-          unoptimized
           className="w-[132px] h-auto object-contain select-none"
         />
       </Link>

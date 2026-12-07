@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { Brain, ShieldCheck, Timer, Cpu } from 'lucide-react'
 
 interface AuthVisualPanelProps {
@@ -63,13 +63,8 @@ export default function AuthVisualPanel({
       {/* Top: Exact Original Logo */}
       <div className="relative z-10">
         <Link href="/" aria-label="ZERØNOISE Home" className="inline-block">
-          <Image
-            src="/images/zero-noise-logo.png"
-            alt="ZERØNOISE"
-            width={1024}
-            height={170}
+          <ZeroNoiseLogo
             priority
-            unoptimized
             className="w-[185px] xl:w-[210px] h-auto object-contain select-none"
           />
         </Link>

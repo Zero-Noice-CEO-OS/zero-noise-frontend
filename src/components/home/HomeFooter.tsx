@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useAuth } from '@/context/AuthContext'
 import { Linkedin, Github, ArrowUp, ArrowRight } from 'lucide-react'
 
@@ -51,12 +51,7 @@ export default function HomeFooter() {
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-5">
             <Link href="/" className="inline-block" aria-label="ZERØNOISE Home">
-              <Image
-                src="/images/zero-noise-logo.png"
-                alt="ZERØNOISE"
-                width={1024}
-                height={170}
-                unoptimized
+              <ZeroNoiseLogo
                 className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
               />
             </Link>

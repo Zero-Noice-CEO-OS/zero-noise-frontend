@@ -1,14 +1,18 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  output: 'export',
-  trailingSlash: true,
+const { PHASE_DEVELOPMENT_SERVER } = require('next/constants');
 
-  images: {
-    unoptimized: true,
-  },
+/** @returns {import('next').NextConfig} */
+module.exports = (phase) => {
+  const basePath = phase === PHASE_DEVELOPMENT_SERVER ? '' : '/zero-noise-frontend';
 
-  basePath: '/zero-noise-frontend',
-  assetPrefix: '/zero-noise-frontend/',
+  return {
+    output: 'export',
+    trailingSlash: true,
+
+    images: {
+      unoptimized: true,
+    },
+
+    basePath,
+    assetPrefix: basePath,
+  };
 };
-
-module.exports = nextConfig;

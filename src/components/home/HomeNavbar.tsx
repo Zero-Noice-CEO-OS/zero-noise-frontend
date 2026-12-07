@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
@@ -63,13 +63,8 @@ export default function HomeNavbar() {
           className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] rounded-lg"
           aria-label="ZERØNOISE Home"
         >
-          <Image
-            src="/images/zero-noise-logo.png"
-            alt="ZERØNOISE"
-            width={1024}
-            height={170}
+          <ZeroNoiseLogo
             priority
-            unoptimized
             className="w-[140px] sm:w-[168px] lg:w-[196px] 2xl:w-[240px] h-auto object-contain select-none"
           />
         </Link>

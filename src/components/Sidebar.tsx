@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTheme } from '@/context/ThemeContext'
@@ -100,13 +100,8 @@ export default function Sidebar() {
             className={`flex items-center ${showExpanded ? 'justify-start' : 'justify-center w-full'}`}
             aria-label="ZERØNOISE Dashboard"
           >
-            <Image
-              src="/images/zero-noise-logo.png"
-              alt="ZERØNOISE"
-              width={1024}
-              height={170}
+            <ZeroNoiseLogo
               priority
-              unoptimized
               className={`${
                 showExpanded ? 'w-[148px]' : 'w-[52px]'
               } h-auto object-contain select-none transition-all duration-200`}

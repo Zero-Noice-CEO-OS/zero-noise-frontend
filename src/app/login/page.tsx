@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, Sun, Moon, Eye, EyeOff, ArrowRight } from 'lucide-react'
@@ -82,13 +82,8 @@ export default function Login() {
           {/* Mobile & Tablet Original Logo */}
           <div className="lg:hidden mb-6">
             <Link href="/" aria-label="ZERØNOISE Home" className="inline-block">
-              <Image
-                src="/images/zero-noise-logo.png"
-                alt="ZERØNOISE"
-                width={1024}
-                height={170}
+              <ZeroNoiseLogo
                 priority
-                unoptimized
                 className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
               />
             </Link>
