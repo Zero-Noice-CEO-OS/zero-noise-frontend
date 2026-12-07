@@ -1,0 +1,33 @@
+.zn-workspace-dialog {
+  width: calc(100% - 2rem);
+}
+
+.zn-workspace-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.zn-workspace-dialog:not([data-drawer], [data-fullscreen]) {
+  max-height: min(calc(100dvh - 2rem), 56rem);
+}
+
+.zn-workspace-dialog::backdrop {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  background: #070819a9;
+  backdrop-filter: blur(5px);
+}
+
+.zn-workspace-dialog:is([data-drawer], [data-fullscreen]) > .workspace-dialog-frame {
+  height: 100%;
+}
+
+.zn-workspace-dialog:is([data-drawer], [data-fullscreen]) > .workspace-dialog-frame > .zn-dialog-body {
+  height: auto;
+  min-height: 0;
+}
+
+html:has(.zn-workspace-dialog[open]) {
+  overflow: hidden;
+}

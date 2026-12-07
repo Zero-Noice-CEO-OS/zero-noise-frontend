@@ -1,0 +1,7 @@
+html:has(#workspace-content) {
+  scroll-padding-block-start: 5rem;
+}
+
+#workspace-content.zn-workspace-main {
+  padding-block-start: clamp(1rem, 2vw, 1.75rem);
+}

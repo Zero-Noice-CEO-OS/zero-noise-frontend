@@ -135,7 +135,7 @@ export default function Skills() {
               Total Tracked
             </p>
             <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white mt-0.5">
-              {summary ? `${summary.totalTracked} Core Skills` : '0 Skills'}
+              {summary?.totalTracked ?? skills.length} Core Skills
             </p>
           </div>
         </div>

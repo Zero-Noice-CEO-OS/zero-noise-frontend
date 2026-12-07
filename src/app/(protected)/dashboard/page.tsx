@@ -468,9 +468,9 @@ export default function Dashboard() {
               <Target size={15} className="text-[#5265F5]" />
               Top Priority
             </span>
-            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-white/8 px-2 py-0.5 rounded-full">
+            <strong className="shrink-0 whitespace-nowrap text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-white/8 px-2 py-0.5 rounded-full">
               Active
-            </span>
+            </strong>
           </div>
 
           <div className="space-y-1">
@@ -522,65 +522,6 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        {/* 6. Compound Index (7-Day Rolling Improvement) */}
-        <motion.div
-          variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:col-span-2 lg:col-span-1"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <TrendingUp size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
-              Compound Index
-            </span>
-            {summary?.compoundIndex && (
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
-                  summary.compoundIndex.compoundingStatus === 'Compounding'
-                    ? 'text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12'
-                    : summary.compoundIndex.compoundingStatus === 'Regressing'
-                    ? 'text-red-500 bg-red-500/12'
-                    : 'text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/10'
-                }`}
-              >
-                <TrendingUp
-                  size={11}
-                  className={
-                    summary.compoundIndex.compoundingStatus === 'Regressing' ? 'rotate-180' : ''
-                  }
-                />
-                {summary.compoundIndex.compoundingStatus}
-              </span>
-            )}
-          </div>
-
-          <div>
-            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
-              7-Day Rolling Improvement
-            </p>
-            <h3
-              className={`zn-app-heading text-2xl sm:text-3xl font-bold mt-1 ${
-                summary?.compoundIndex?.compoundingStatus === 'Compounding'
-                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
-                  : summary?.compoundIndex?.compoundingStatus === 'Regressing'
-                  ? 'text-red-500'
-                  : 'text-[#6C3BFF] dark:text-[#00DDF1]'
-              }`}
-            >
-              {compoundPercent(summary?.compoundIndex)}
-            </h3>
-          </div>
-
-          {summary?.compoundIndex && (
-            <div className="mt-1 text-xs text-[#47516D] dark:text-[#B9C4DE]">
-              <CompoundIndexChange index={summary.compoundIndex} />
-            </div>
-          )}
-          {summary?.compoundIndex?.hasCurrentEntries && (
-            <div className="h-10 w-full mt-1">
-              <CompoundIndexTrend data={summary.compoundIndex.dailyBreakdown} />
-            </div>
-          )}
-        </motion.div>
       </motion.div>
 
       {/* Middle Section: Today's Plan, Time Allocation, Capability Radar */}
@@ -882,11 +823,11 @@ export default function Dashboard() {
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)]"
       >
         <motion.div
           variants={cardVariants}
-          className="lg:col-span-2 zn-app-card-neon p-6 sm:p-7 flex flex-col justify-between"
+          className="zn-app-card-neon p-6 sm:p-7 flex flex-col justify-between"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -959,6 +900,65 @@ export default function Dashboard() {
           >
             View All Reviews <ChevronRight size={14} />
           </Link>
+        </motion.div>
+        {/* 6. Compound Index (7-Day Rolling Improvement) */}
+        <motion.div
+          variants={cardVariants}
+          className="zn-app-card p-5 flex flex-col justify-between gap-3 sm:col-span-2 xl:col-span-1"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+              <TrendingUp size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+              Compound Index
+            </span>
+            {summary?.compoundIndex && (
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
+                  summary.compoundIndex.compoundingStatus === 'Compounding'
+                    ? 'text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12'
+                    : summary.compoundIndex.compoundingStatus === 'Regressing'
+                    ? 'text-red-500 bg-red-500/12'
+                    : 'text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/10'
+                }`}
+              >
+                <TrendingUp
+                  size={11}
+                  className={
+                    summary.compoundIndex.compoundingStatus === 'Regressing' ? 'rotate-180' : ''
+                  }
+                />
+                {summary.compoundIndex.compoundingStatus}
+              </span>
+            )}
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              7-Day Rolling Improvement
+            </p>
+            <h3
+              className={`zn-app-heading text-2xl sm:text-3xl font-bold mt-1 ${
+                summary?.compoundIndex?.compoundingStatus === 'Compounding'
+                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
+                  : summary?.compoundIndex?.compoundingStatus === 'Regressing'
+                  ? 'text-red-500'
+                  : 'text-[#6C3BFF] dark:text-[#00DDF1]'
+              }`}
+            >
+              {compoundPercent(summary?.compoundIndex)}
+            </h3>
+          </div>
+
+          {summary?.compoundIndex && (
+            <div className="mt-1 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+              <CompoundIndexChange index={summary.compoundIndex} />
+            </div>
+          )}
+          {summary?.compoundIndex?.hasCurrentEntries && (
+            <div className="h-10 w-full mt-1">
+              <CompoundIndexTrend data={summary.compoundIndex.dailyBreakdown} />
+            </div>
+          )}
         </motion.div>
       </motion.div>
 

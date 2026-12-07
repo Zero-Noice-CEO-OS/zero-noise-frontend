@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Plus, Calendar, Award, Sparkles } from 'lucide-react'
@@ -38,6 +38,7 @@ export default function SkillDetail() {
   const searchParams = useSearchParams()
   const skillId = (params?.skillId as string) || (searchParams?.get('id') as string)
 
+  const logFormId = useId()
   const [logOpen, setLogOpen] = useState(false)
 
   const [draft, setDraft] = useState(FIRST_ENTRY)
@@ -399,8 +400,27 @@ export default function SkillDetail() {
       {/* Log Skill Entry Modal */}
       <Modal open={logOpen} onClose={() => {
         if (!logMutation.isPending) setLogOpen(false)
-      }} title="Log Skill Entry">
-        <form onSubmit={handleLogSubmit} className="space-y-4">
+      }} title="Log Skill Entry" footer={
+        <div className="flex flex-wrap justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => setLogOpen(false)}
+            disabled={logMutation.isPending}
+            className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            form={logFormId}
+            disabled={logMutation.isPending}
+            className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
+          >
+            {logMutation.isPending ? 'Saving...' : 'Save Entry'}
+          </button>
+        </div>
+      }>
+        <form id={logFormId} onSubmit={handleLogSubmit} className="space-y-4">
           {DIMENSIONS.map(({ key, label }) => (
             <div key={key} className="space-y-1.5">
               <div className="flex justify-between items-baseline text-xs font-bold text-[#111735] dark:text-white">
@@ -438,23 +458,6 @@ export default function SkillDetail() {
           {logMutation.isError && (
             <p role="alert" className="text-sm text-red-600 dark:text-red-400">Could not save the skill entry. Try again.</p>
           )}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
-            <button
-              type="button"
-              onClick={() => setLogOpen(false)}
-              disabled={logMutation.isPending}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={logMutation.isPending}
-              className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50"
-            >
-              {logMutation.isPending ? 'Saving...' : 'Save Entry'}
-            </button>
-          </div>
         </form>
       </Modal>
     </div>

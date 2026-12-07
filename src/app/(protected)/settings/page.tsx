@@ -1,6 +1,7 @@
 'use client'
 
 import FormError from '@/components/FormError'
+import TimezoneSelect from '@/components/TimezoneSelect'
 import { formError } from '@/services/form-error'
 
 import { useState, useEffect } from 'react'
@@ -402,11 +403,10 @@ export default function SettingsPage() {
                   >
                     Timezone
                   </label>
-                  <input
+                  <TimezoneSelect
                     id="settings-timezone"
-                    className="w-full px-4 py-3 zn-app-input text-sm"
                     value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
+                    onChange={setTimezone}
                     disabled={updateProfileMutation.isPending}
                   />
                 </div>

@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { Bell, Sun, Moon, Menu } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -19,7 +20,22 @@ import { subscriptionService } from '@/services/subscription-service'
 
 export default function Topbar() {
   const [notifOpen, setNotifOpen] = useState(false)
-  const { theme, toggle, sidebarCollapsed, toggleSidebar, toggleMobileOpen } = useTheme()
+  const pathname = usePathname()
+  const notificationRoot = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setNotifOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!notifOpen) return
+    const dismissOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !notificationRoot.current?.contains(event.target)) setNotifOpen(false)
+    }
+    document.addEventListener('pointerdown', dismissOutside)
+    return () => document.removeEventListener('pointerdown', dismissOutside)
+  }, [notifOpen])
+  const { theme, toggle, toggleSidebar, toggleMobileOpen } = useTheme()
   const { user } = useAuth()
   const [avatar, setAvatar] = useState<string | null>(null)
 
@@ -93,9 +109,7 @@ export default function Topbar() {
 
   return (
     <header
-      className={`fixed top-0 right-0 h-16 bg-white/80 dark:bg-[#090D20]/82 backdrop-blur-xl border-b border-[#6C3BFF]/12 dark:border-white/10 flex items-center justify-between px-4 sm:px-6 z-30 transition-all duration-300 ${
-        sidebarCollapsed ? 'md:left-20 left-0' : 'md:left-64 left-0'
-      }`}
+      className="sticky top-0 h-16 bg-white/80 dark:bg-[#090D20]/82 backdrop-blur-xl border-b border-[#6C3BFF]/12 dark:border-white/10 flex items-center justify-between px-4 sm:px-6 z-30"
     >
       {/* Left: Hamburger / Collapse Toggle */}
       <div className="flex items-center gap-3">
@@ -159,7 +173,7 @@ export default function Topbar() {
         </button>
 
         {/* Notifications */}
-        <div className="relative">
+        <div ref={notificationRoot} className="relative">
           <button
             type="button"
             onClick={() => setNotifOpen(!notifOpen)}
@@ -177,7 +191,6 @@ export default function Topbar() {
           <AnimatePresence>
             {notifOpen && (
               <>
-                <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95, y: 6 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}

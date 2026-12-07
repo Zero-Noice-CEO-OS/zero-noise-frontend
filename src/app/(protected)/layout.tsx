@@ -6,6 +6,7 @@ import Topbar from '@/components/Topbar'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import '@/components/app-shell.css'
+import '@/components/workspace-layout.css'
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useTheme()
@@ -22,7 +23,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
   if (isLoading || !user || requiresOnboarding) return null
 
   return (
-    <div className="zn-app min-h-screen relative overflow-x-hidden transition-colors duration-300">
+    <div className="zn-app min-h-screen relative overflow-x-clip transition-colors duration-300">
       {/* Subtle Ambient Orbs */}
       <div
         aria-hidden="true"
@@ -36,7 +37,7 @@ export default function ProtectedLayout({ children }: { children: React.ReactNod
       <Sidebar />
       <div className={`transition-all duration-300 ${sidebarCollapsed ? 'md:pl-20' : 'md:pl-64'}`}>
         <Topbar />
-        <main className="pt-20 md:pt-24 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto space-y-6 sm:space-y-8">
+        <main id="workspace-content" className="p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto space-y-6 sm:space-y-8">
           {children}
         </main>
       </div>

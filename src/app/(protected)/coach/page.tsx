@@ -1016,7 +1016,7 @@ export default function Coach() {
               isNearBottomRef.current = true
               scrollToBottom(true)
             }}
-            className="absolute bottom-28 right-6 z-20 px-3.5 py-2 rounded-full bg-white dark:bg-[#151B38] border border-[#6C3BFF]/30 dark:border-[#00DDF1]/40 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] shadow-lg inline-flex items-center gap-1.5"
+            className="self-end shrink-0 mx-4 mb-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#151B38] border border-[#6C3BFF]/30 dark:border-[#00DDF1]/40 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] shadow-lg inline-flex items-center gap-1.5"
           >
             <ArrowDown size={13} /> Scroll to Latest
           </button>
@@ -1024,14 +1024,14 @@ export default function Coach() {
 
         {/* Compact Quick Prompts Bar (during active conversation) */}
         {messages.length > 0 && (
-          <div className="px-4 sm:px-6 py-2 border-t border-[#6C3BFF]/10 dark:border-white/10 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0 bg-white/40 dark:bg-[#10162C]/40">
+          <div className="px-4 sm:px-6 py-2 border-t border-[#6C3BFF]/10 dark:border-white/10 flex flex-wrap items-center gap-2 shrink-0 bg-white/40 dark:bg-[#10162C]/40">
             {suggestedPrompts.map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => sendMessage(p)}
                 disabled={usageCount >= usageLimit || chatMutation.isPending}
-                className="text-[11px] font-semibold px-3 py-1 rounded-full border border-[#6C3BFF]/20 dark:border-white/12 bg-white/80 dark:bg-[#090D20]/70 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:border-[#6C3BFF]/45 whitespace-nowrap shrink-0 transition-colors disabled:opacity-45"
+                className="text-[11px] font-semibold px-3 py-1 rounded-full border border-[#6C3BFF]/20 dark:border-white/12 bg-white/80 dark:bg-[#090D20]/70 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:border-[#6C3BFF]/45 max-w-full whitespace-normal break-words text-left transition-colors disabled:opacity-45"
               >
                 {p}
               </button>
@@ -1070,7 +1070,7 @@ export default function Coach() {
                 }}
                 placeholder="Ask your AI Coach anything..."
                 aria-label="Message AI Coach"
-                className="flex-1 px-4 py-3 zn-app-input text-sm resize-none max-h-[140px]"
+                className="min-w-0 flex-1 px-4 py-3 zn-app-input text-sm resize-none max-h-[140px]"
               />
               <button
                 type="button"

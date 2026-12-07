@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { skillService } from '@/services/skill-service';
+import { skillService, type Skill, type SkillSummary } from '@/services/skill-service';
 import { useAuth } from '@/context/AuthContext';
 
 export function useSkills() {
@@ -43,9 +43,21 @@ export function useCreateSkillMutation() {
 
   return useMutation({
     mutationFn: (data: { name: string; baselineScore: number }) => skillService.createSkill(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['skills'] });
-      queryClient.invalidateQueries({ queryKey: ['skillsSummary'] });
+    onSuccess: async (skill) => {
+      const list = { queryKey: ['skills'] };
+      const summary = { queryKey: ['skillsSummary'] };
+      await Promise.all([queryClient.cancelQueries(list), queryClient.cancelQueries(summary)]);
+      const cachedSkills = queryClient.getQueryData<{ data: Skill[] }>(list.queryKey);
+      if (!cachedSkills?.data.some(({ id }) => id === skill.id)) {
+        queryClient.setQueryData<{ data: Skill[] }>(list.queryKey, (cached) =>
+          cached && { ...cached, data: [skill, ...cached.data] },
+        );
+        queryClient.setQueryData<SkillSummary>(summary.queryKey, (cached) =>
+          cached && { ...cached, totalTracked: cached.totalTracked + 1 },
+        );
+      }
+      void queryClient.invalidateQueries(list);
+      void queryClient.invalidateQueries(summary);
       queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardToday'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardWeek'] });
