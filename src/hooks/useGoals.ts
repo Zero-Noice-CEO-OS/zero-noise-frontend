@@ -81,11 +81,11 @@ export function useUpdateGoalProgressMutation() {
   return useMutation({
     mutationFn: ({ id, currentValue }: { id: string; currentValue: number }) =>
       goalService.updateProgress(id, currentValue),
-    onSuccess: (updatedGoal) => {
-      queryClient.invalidateQueries({ queryKey: ['goal', updatedGoal.id] });
-      queryClient.invalidateQueries({ queryKey: ['goals'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
-    },
+    onSuccess: (updatedGoal) => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['goal', updatedGoal.id] }),
+      queryClient.invalidateQueries({ queryKey: ['goals'] }),
+      queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] }),
+    ]),
   });
 }
 

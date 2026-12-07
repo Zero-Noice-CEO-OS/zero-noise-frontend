@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { useGoal, useUpdateGoalMutation } from '@/hooks/useGoals'
+import { goalErrorMessage, goalLevelLabels, goalLevels, type GoalLevel } from '@/services/goal-service'
 
 export default function GoalEdit() {
   const params = useParams()
@@ -21,7 +22,7 @@ export default function GoalEdit() {
   const [target, setTarget] = useState('')
   const [deadline, setDeadline] = useState('')
   const [nextAction, setNextAction] = useState('')
-  const [status, setStatus] = useState('Active')
+  const [level, setLevel] = useState<GoalLevel>('Quarterly')
 
   useEffect(() => {
     if (goalQuery.data) {
@@ -31,7 +32,7 @@ export default function GoalEdit() {
       setBaseline(String(g.baseline))
       setTarget(String(g.target))
       setNextAction(g.nextAction || '')
-      setStatus(g.status)
+      setLevel(g.level)
       try {
         setDeadline(new Date(g.deadline).toISOString().split('T')[0])
       } catch {
@@ -51,13 +52,13 @@ export default function GoalEdit() {
           baseline: Number(baseline),
           target: Number(target),
           deadline: new Date(deadline).toISOString(),
-          nextAction: nextAction || undefined,
-          status,
+          nextAction,
+          level,
         },
       })
       router.push(`/goals/detail/?id=${id}`)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      // Keep the edited values in the form so the user can retry.
     }
   }
 
@@ -68,6 +69,15 @@ export default function GoalEdit() {
         <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
           Loading configurations...
         </p>
+      </div>
+    )
+  }
+
+  if (!goalQuery.data) {
+    return (
+      <div className="zn-app-card space-y-3 p-6">
+        <p role="alert" className="text-sm text-[#47516D] dark:text-[#B9C4DE]">Could not load this goal.</p>
+        <Link href="/goals" className="text-sm font-semibold underline">Back to Goals</Link>
       </div>
     )
   }
@@ -90,7 +100,7 @@ export default function GoalEdit() {
             Edit Goal Parameters
           </h1>
           <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
-            Amend focus parameters, update baseline coordinates, and modify status.
+            Update the goal level, metric, target, and deadline.
           </p>
         </div>
 
@@ -115,6 +125,7 @@ export default function GoalEdit() {
               </label>
               <input
                 type="number"
+                step="any"
                 value={baseline}
                 onChange={(e) => setBaseline(e.target.value)}
                 disabled={updateMutation.isPending}
@@ -128,6 +139,7 @@ export default function GoalEdit() {
               </label>
               <input
                 type="number"
+                step="any"
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
                 disabled={updateMutation.isPending}
@@ -157,6 +169,7 @@ export default function GoalEdit() {
               </label>
               <input
                 type="date"
+                required
                 value={deadline}
                 onChange={(e) => setDeadline(e.target.value)}
                 disabled={updateMutation.isPending}
@@ -164,18 +177,17 @@ export default function GoalEdit() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                Status
+              <label htmlFor="goal-edit-level" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                Level
               </label>
               <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
+                id="goal-edit-level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value as GoalLevel)}
                 disabled={updateMutation.isPending}
                 className="w-full px-3.5 py-2.5 zn-app-input text-sm"
               >
-                <option value="Active">Active</option>
-                <option value="Completed">Completed</option>
-                <option value="Archived">Archived</option>
+                {goalLevels.map((option) => <option key={option} value={option}>{goalLevelLabels[option]}</option>)}
               </select>
             </div>
           </div>
@@ -192,6 +204,11 @@ export default function GoalEdit() {
             />
           </div>
 
+          {updateMutation.isError && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {goalErrorMessage(updateMutation.error, 'Could not save changes. Try again.')}
+            </p>
+          )}
           <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
             <button
               type="button"

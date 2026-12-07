@@ -1,7 +1,32 @@
 import { apiClient } from './api-client';
+import { isAxiosError } from 'axios';
 
 export type GoalLevel = 'Daily' | 'Weekly' | 'Monthly' | 'Quarterly' | 'Annual' | 'Vision12Year';
 export type GoalStatus = 'Active' | 'Completed' | 'Archived';
+
+export const goalLevelLabels: Record<GoalLevel, string> = {
+  Daily: 'Daily',
+  Weekly: 'Weekly',
+  Monthly: 'Monthly',
+  Quarterly: 'Quarterly',
+  Annual: 'Annual',
+  Vision12Year: '12-Year Vision',
+};
+export const goalLevels = Object.keys(goalLevelLabels) as GoalLevel[];
+
+export interface GoalTimelinePoint {
+  id?: string;
+  date: string;
+  value: number;
+  progress: number;
+  source?: string;
+}
+
+export function goalErrorMessage(error: unknown, fallback: string): string {
+  const message = isAxiosError(error) ? error.response?.data?.message : undefined;
+  if (Array.isArray(message)) return message.join(' ');
+  return typeof message === 'string' ? message : fallback;
+}
 
 export interface Goal {
   id: string;
@@ -20,7 +45,7 @@ export interface Goal {
   updatedAt: string;
   activities?: any[];
   deepWorkSessions?: any[];
-  timeline?: any[];
+  timeline?: GoalTimelinePoint[];
   recentUpdates?: any[];
   aiInsight?: string;
   pace?: string;

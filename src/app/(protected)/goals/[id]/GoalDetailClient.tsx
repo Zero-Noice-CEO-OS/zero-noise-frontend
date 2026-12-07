@@ -15,7 +15,9 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import Modal from '@/components/Modal'
-import { useGoal, useArchiveGoalMutation } from '@/hooks/useGoals'
+import { useGoal, useArchiveGoalMutation, useUpdateGoalProgressMutation } from '@/hooks/useGoals'
+import { goalErrorMessage, goalLevelLabels } from '@/services/goal-service'
+import GoalProgressChart from './GoalProgressChart'
 
 type GoalTab = 'overview' | 'activities' | 'deepwork' | 'history' | 'updates' | 'insight'
 
@@ -26,10 +28,13 @@ export default function GoalDetail() {
   const id = (params?.id as string) || (searchParams?.get('id') as string)
 
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [progressOpen, setProgressOpen] = useState(false)
+  const [progressValue, setProgressValue] = useState('')
   const [activeTab, setActiveTab] = useState<GoalTab>('overview')
 
   const goalQuery = useGoal(id)
   const archiveMutation = useArchiveGoalMutation()
+  const progressMutation = useUpdateGoalProgressMutation()
 
   const goal = goalQuery.data
   const activities = goal?.activities || []
@@ -75,7 +80,21 @@ export default function GoalDetail() {
     )
   }
 
-  const progressPercent = goal.progress
+  const progressPercent = Number.isFinite(goal.progress) ? goal.progress : 0
+  const nextValue = Number(progressValue)
+  const canSaveProgress = !!progressValue.trim() && Number.isFinite(nextValue) && nextValue !== goal.currentValue
+
+  async function saveProgress(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!canSaveProgress || progressMutation.isPending) return
+    try {
+      await progressMutation.mutateAsync({ id, currentValue: nextValue })
+      setActiveTab('history')
+      setProgressOpen(false)
+    } catch {
+      // The modal displays the mutation error and keeps the entered value.
+    }
+  }
 
   const formatMetricValue = (val: number) => {
     if (
@@ -110,7 +129,7 @@ export default function GoalDetail() {
         <div className="space-y-2 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#8A65F7] border-[#6C3BFF]/25">
-              {goal.level}
+              {goalLevelLabels[goal.level]}
             </span>
             <span
               className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
@@ -133,6 +152,15 @@ export default function GoalDetail() {
         </div>
 
         <div className="flex flex-wrap gap-2.5 shrink-0">
+          {goal.status !== 'Archived' && (
+            <button type="button" onClick={() => {
+              progressMutation.reset()
+              setProgressValue(String(goal.currentValue))
+              setProgressOpen(true)
+            }} className="px-4 py-2.5 zn-app-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+              <TrendingUp size={14} /> Update Progress
+            </button>
+          )}
           <Link
             href={`/goals/edit/?id=${id}`}
             className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white font-semibold text-xs sm:text-sm hover:border-[#6C3BFF]/50 transition-all inline-flex items-center gap-1.5"
@@ -269,50 +297,7 @@ export default function GoalDetail() {
                   Progress Timeline
                 </h2>
 
-                {timeline.length > 0 ? (
-                  <div className="pt-2 pb-6">
-                    <div className="h-52 w-full relative border-b border-l border-[#6C3BFF]/20 dark:border-white/15">
-                      <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
-                        <polyline
-                          fill="none"
-                          stroke="#6C3BFF"
-                          strokeWidth="2.5"
-                          points={timeline
-                            .map((pt: { progress: number }, idx: number) => {
-                              const x = (idx / Math.max(1, timeline.length - 1)) * 100
-                              const y = 100 - pt.progress
-                              return `${x}%,${y}%`
-                            })
-                            .join(' ')}
-                        />
-                        {timeline.map((pt: { progress: number }, idx: number) => {
-                          const x = (idx / Math.max(1, timeline.length - 1)) * 100
-                          const y = 100 - pt.progress
-                          return (
-                            <circle
-                              key={idx}
-                              cx={`${x}%`}
-                              cy={`${y}%`}
-                              r="4.5"
-                              fill="#00DDF1"
-                              stroke="#6C3BFF"
-                              strokeWidth="2"
-                            />
-                          )
-                        })}
-                      </svg>
-                      <div className="absolute -bottom-6 left-0 right-0 flex justify-between text-[10px] text-[#47516D] dark:text-[#B9C4DE] px-1">
-                        {timeline.map((pt: { date: string }, i: number) => (
-                          <span key={i}>{pt.date}</span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
-                    No progress history recorded yet.
-                  </p>
-                )}
+                <GoalProgressChart timeline={timeline} />
               </div>
 
               {/* Goal Details Parameters */}
@@ -326,7 +311,7 @@ export default function GoalDetail() {
                       Level
                     </p>
                     <p className="font-semibold text-[#111735] dark:text-white mt-0.5">
-                      {goal.level}
+                      {goalLevelLabels[goal.level]}
                     </p>
                   </div>
                   <div>
@@ -477,16 +462,16 @@ export default function GoalDetail() {
               </h2>
               {timeline.length > 0 ? (
                 <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
-                  {timeline.map(
-                    (pt: { date: string; value: number; progress: number }, i: number) => (
-                      <div key={i} className="flex justify-between py-3 text-xs sm:text-sm">
-                        <span className="text-[#47516D] dark:text-[#B9C4DE]">{pt.date}</span>
-                        <span className="font-bold text-[#111735] dark:text-white">
-                          {formatMetricValue(pt.value)} ({pt.progress}%)
-                        </span>
-                      </div>
-                    )
-                  )}
+                  {timeline.slice().reverse().map((point, index) => (
+                    <div key={point.id ?? index} className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-sm">
+                      <span className="text-[#47516D] dark:text-[#B9C4DE]">
+                        {point.date}{point.source ? ' · ' + point.source : ''}
+                      </span>
+                      <span className="font-bold text-[#111735] dark:text-white">
+                        {formatMetricValue(point.value)} ({point.progress}%)
+                      </span>
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] italic py-8 text-center">
@@ -621,6 +606,45 @@ export default function GoalDetail() {
           </div>
         </div>
       </div>
+
+      <Modal
+        open={progressOpen}
+        onClose={() => { if (!progressMutation.isPending) setProgressOpen(false) }}
+        title="Update Progress"
+      >
+        <form className="space-y-4" onSubmit={saveProgress}>
+          <div className="space-y-1.5">
+            <label htmlFor="goal-current-value" className="block text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              Current value ({goal.metric})
+            </label>
+            <input
+              id="goal-current-value"
+              type="number"
+              step="any"
+              required
+              value={progressValue}
+              onChange={(event) => setProgressValue(event.target.value)}
+              disabled={progressMutation.isPending}
+              className="w-full px-3.5 py-2.5 zn-app-input text-sm"
+            />
+          </div>
+          {progressMutation.isError && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {goalErrorMessage(progressMutation.error, 'Could not update progress. Try again.')}
+            </p>
+          )}
+          <div className="flex justify-end gap-3 pt-3">
+            <button type="button" disabled={progressMutation.isPending} onClick={() => setProgressOpen(false)}
+              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold">
+              Cancel
+            </button>
+            <button type="submit" disabled={!canSaveProgress || progressMutation.isPending}
+              className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold disabled:opacity-50">
+              {progressMutation.isPending ? 'Saving…' : 'Save Progress'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Archive Confirmation Modal */}
       <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Archive Goal">

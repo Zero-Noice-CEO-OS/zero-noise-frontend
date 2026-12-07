@@ -8,34 +8,27 @@ import { Plus, Target, Calendar, CheckCircle2, AlertTriangle, Layers, ArrowRight
 import Modal from '@/components/Modal'
 import { useGoals, useCreateGoalMutation } from '@/hooks/useGoals'
 import { subscriptionService } from '@/services/subscription-service'
-
-const displayLevels = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Yearly', '12-Year']
+import { goalErrorMessage, goalLevelLabels, goalLevels, type GoalLevel } from '@/services/goal-service'
 
 export default function Goals() {
   const router = useRouter()
   const prefersReduced = useReducedMotion()
   const [createOpen, setCreateOpen] = useState(false)
-  const [activeLevel, setActiveLevel] = useState('All')
+  const [activeLevel, setActiveLevel] = useState<GoalLevel | 'All'>('All')
 
   // Form Fields States
   const [title, setTitle] = useState('')
-  const [level, setLevel] = useState('Quarterly')
+  const [level, setLevel] = useState<GoalLevel>('Quarterly')
   const [metric, setMetric] = useState('')
   const [baseline, setBaseline] = useState<number>(0)
   const [target, setTarget] = useState<number>(100)
   const [deadline, setDeadline] = useState('')
   const [nextAction, setNextAction] = useState('')
 
-  const getBackendLevel = (lvl: string) => {
-    if (lvl === 'Yearly') return 'Annual'
-    if (lvl === '12-Year') return 'Vision12Year'
-    return lvl
-  }
-
   const queryParams = {
     page: 1,
     limit: 50,
-    level: activeLevel !== 'All' ? getBackendLevel(activeLevel) : undefined,
+    level: activeLevel !== 'All' ? activeLevel : undefined,
   }
 
   const goalsQuery = useGoals(queryParams)
@@ -100,9 +93,11 @@ export default function Goals() {
         router.push('/settings?tab=subscription')
         return
       }
+      createMutation.reset()
       setCreateOpen(true)
     } catch (e) {
       console.error(e)
+      createMutation.reset()
       setCreateOpen(true)
     }
   }
@@ -200,13 +195,14 @@ export default function Goals() {
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
-        {['All', ...displayLevels].map((lvl) => {
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter goals by level">
+        {(['All', ...goalLevels] as const).map((lvl) => {
           const active = activeLevel === lvl
           return (
             <button
               key={lvl}
               type="button"
+              aria-pressed={active}
               onClick={() => setActiveLevel(lvl)}
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active
@@ -214,7 +210,7 @@ export default function Goals() {
                   : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40'
               }`}
             >
-              {lvl}
+              {lvl === 'All' ? lvl : goalLevelLabels[lvl]}
             </button>
           )
         })}
@@ -227,6 +223,13 @@ export default function Goals() {
           <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
             Syncing goals board...
           </p>
+        </div>
+      ) : goalsQuery.isError ? (
+        <div className="zn-app-card space-y-3 p-8 text-center">
+          <p role="alert" className="text-sm text-[#47516D] dark:text-[#B9C4DE]">Could not load goals.</p>
+          <button type="button" className="zn-app-btn-primary px-4 py-2 text-xs font-semibold" onClick={() => void goalsQuery.refetch()}>
+            Try again
+          </button>
         </div>
       ) : goals.length === 0 ? (
         <div className="zn-app-card p-12 text-center space-y-4">
@@ -261,7 +264,7 @@ export default function Goals() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#8A65F7] border-[#6C3BFF]/25">
-                          {goal.level}
+                          {goalLevelLabels[goal.level]}
                         </span>
                         <span
                           className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
@@ -352,15 +355,10 @@ export default function Goals() {
               </label>
               <select
                 value={level}
-                onChange={(e) => setLevel(e.target.value)}
+                onChange={(e) => setLevel(e.target.value as GoalLevel)}
                 className="w-full px-3.5 py-2.5 zn-app-input text-sm"
               >
-                <option value="Daily">Daily</option>
-                <option value="Weekly">Weekly</option>
-                <option value="Monthly">Monthly</option>
-                <option value="Quarterly">Quarterly</option>
-                <option value="Yearly">Yearly</option>
-                <option value="12-Year">12-Year</option>
+                {goalLevels.map((option) => <option key={option} value={option}>{goalLevelLabels[option]}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
@@ -385,6 +383,7 @@ export default function Goals() {
               <input
                 required
                 type="number"
+                step="any"
                 value={baseline}
                 onChange={(e) => setBaseline(Number(e.target.value))}
                 className="w-full px-3.5 py-2.5 zn-app-input text-sm"
@@ -397,6 +396,7 @@ export default function Goals() {
               <input
                 required
                 type="number"
+                step="any"
                 value={target}
                 onChange={(e) => setTarget(Number(e.target.value))}
                 className="w-full px-3.5 py-2.5 zn-app-input text-sm"
@@ -429,6 +429,11 @@ export default function Goals() {
             />
           </div>
 
+          {createMutation.isError && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {goalErrorMessage(createMutation.error, 'Could not create this goal. Try again.')}
+            </p>
+          )}
           <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
             <button
               type="button"
