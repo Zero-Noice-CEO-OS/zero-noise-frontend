@@ -198,6 +198,7 @@ export default function Dashboard() {
 
   const summary = summaryQuery.data
   const todayOverview = todayOverviewQuery.data
+  const morningCheckIn = todayOverview?.morningCheckIn
   const analytics = analyticsQuery.data
 
   const ceoScore = summary?.currentCeoScore ?? 0
@@ -585,25 +586,39 @@ export default function Dashboard() {
               </span>
             </div>
 
-            <div className="space-y-4 overflow-y-auto max-h-[240px] pr-1">
-              {todayOverview?.morningCheckIn ? (
+            <div className="space-y-4">
+              {morningCheckIn ? (
                 <div className="space-y-4">
                   <div className="flex gap-3 items-start">
                     <span className="text-[11px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] w-16 shrink-0 mt-0.5">
                       Morning
                     </span>
-                    <div className="flex-1 pl-3 border-l-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/30">
+                    <div className="min-w-0 flex-1 pl-3 border-l-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/30">
                       <p className="text-sm font-bold text-[#111735] dark:text-white">
                         Morning Check-in
                       </p>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
-                        Energy: {todayOverview.morningCheckIn.energy}/10 • Skill Focus:{' '}
-                        {todayOverview.morningCheckIn.mainSkill || 'None'}
-                      </p>
+                      <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-sm">
+                        <div>
+                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Energy</dt>
+                          <dd className="font-semibold text-[#111735] dark:text-white">{morningCheckIn.energy}/10</dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Main Skill</dt>
+                          <dd className="font-semibold text-[#111735] dark:text-white [overflow-wrap:anywhere]">
+                            {morningCheckIn.mainSkill?.trim() || 'None selected'}
+                          </dd>
+                        </div>
+                        <div className="col-span-2">
+                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Identified Risks / Distractions</dt>
+                          <dd className="whitespace-pre-wrap text-[#111735] dark:text-white [overflow-wrap:anywhere]">
+                            {morningCheckIn.risks?.trim() || 'None recorded'}
+                          </dd>
+                        </div>
+                      </dl>
                     </div>
                   </div>
-                  {Array.isArray(summary?.topPriorities) &&
-                    summary.topPriorities.map((priority: string, idx: number) => (
+                  {Array.isArray(morningCheckIn.topPriorities) &&
+                    morningCheckIn.topPriorities.map((priority: string, idx: number) => (
                       <div key={idx} className="flex gap-3 items-start">
                         <span className="text-[11px] font-bold text-[#47516D] dark:text-[#B9C4DE] w-16 shrink-0 mt-0.5">
                           Priority #{idx + 1}
@@ -1089,10 +1104,11 @@ export default function Dashboard() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                  Target Practice Skill
+                <label htmlFor="morning-main-skill" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Main Skill
                 </label>
                 <select
+                  id="morning-main-skill"
                   value={mainSkill}
                   onChange={(e) => setMainSkill(e.target.value)}
                   className="w-full px-3.5 py-2.5 zn-app-input text-sm"
@@ -1107,10 +1123,11 @@ export default function Dashboard() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                  Identified Risks
+                <label htmlFor="morning-risks" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  Identified Risks / Distractions
                 </label>
                 <input
+                  id="morning-risks"
                   value={risks}
                   onChange={(e) => setRisks(e.target.value)}
                   className="w-full px-3.5 py-2.5 zn-app-input text-sm"
