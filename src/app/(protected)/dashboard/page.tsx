@@ -37,6 +37,8 @@ import { compoundPercent, CompoundIndexChange, CompoundIndexTrend } from '@/comp
 import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
 import NoiseAlert from '@/components/NoiseAlert'
+import AIInsightContent from '@/components/AIInsightContent'
+import { useDashboardInsight } from '@/hooks/useAi'
 
 export default function Dashboard() {
   const prefersReduced = useReducedMotion()
@@ -127,6 +129,7 @@ export default function Dashboard() {
   // Queries
   const summaryQuery = useDashboardSummary()
   const todayOverviewQuery = useDashboardToday()
+  const insightQuery = useDashboardInsight()
   const weekOverviewQuery = useDashboardWeek()
   const analyticsQuery = useDashboardAnalytics()
   const activitySummaryQuery = useActivitySummary()
@@ -892,15 +895,15 @@ export default function Dashboard() {
                   AI Coach Insight
                 </h2>
                 <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
-                  Personalized CEO OS recommendation
+                  Based on today&apos;s check-in, activities, deep work and goals
                 </p>
               </div>
             </div>
-            <p className="text-sm sm:text-base leading-relaxed text-[#111735] dark:text-[#F8FAFF]">
-              {summary?.aiReady
-                ? 'Your dashboard context is updated. Your AI Coach predicts optimal execution periods. Go to the Coach cockpit to review strategic priorities.'
-                : 'Welcome to Zero Noise. Complete your daily reflection and log deep work blocks to generate dynamic AI coaching recommendations.'}
-            </p>
+            <AIInsightContent
+              insight={insightQuery.data}
+              loading={insightQuery.isLoading}
+              error={insightQuery.isError}
+            />
           </div>
           <div className="pt-6">
             <Link

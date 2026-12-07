@@ -47,7 +47,6 @@ export interface Goal {
   deepWorkSessions?: any[];
   timeline?: GoalTimelinePoint[];
   recentUpdates?: any[];
-  aiInsight?: string;
   pace?: string;
   daysBehind?: number;
 }

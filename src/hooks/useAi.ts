@@ -19,6 +19,47 @@ export function useMorningCoachQuery() {
   });
 }
 
+/**
+ * AI answers are cached on the server while the user's data is unchanged, so the client
+ * only needs to avoid refiring them: no refetch on window focus, no automatic retries.
+ * React Query also shares one request between components (and React Strict Mode's double mount).
+ */
+const aiQueryOptions = { refetchOnWindowFocus: false, retry: false } as const;
+
+export function useDashboardInsight() {
+  const { authReady, user } = useAuth();
+  return useQuery({
+    queryKey: ['aiInsight', 'dashboard', user?.id],
+    queryFn: () => aiService.getDashboardInsight(),
+    staleTime: 5 * 60_000,
+    enabled: authReady && !!user,
+    ...aiQueryOptions,
+  });
+}
+
+export function useGoalInsight(goalId?: string) {
+  const { authReady, user } = useAuth();
+  return useQuery({
+    queryKey: ['aiInsight', 'goal', goalId],
+    queryFn: () => aiService.getGoalInsight(goalId as string),
+    staleTime: 10 * 60_000,
+    enabled: authReady && !!user && !!goalId,
+    ...aiQueryOptions,
+  });
+}
+
+/** Morning or Review snapshot on the Coach page: one request per mode, not one per mount. */
+export function useCoachAdvice(mode: 'morning' | 'review', enabled: boolean) {
+  const { authReady, user } = useAuth();
+  return useQuery({
+    queryKey: ['coachAdvice', mode, user?.id],
+    queryFn: () => (mode === 'morning' ? aiService.getMorningCoachAdvice() : aiService.getDailyReviewAdvice()),
+    staleTime: 10 * 60_000,
+    enabled: enabled && authReady && !!user,
+    ...aiQueryOptions,
+  });
+}
+
 const strategicStatusKey = ['strategicCoachStatus'];
 
 export function useStrategicCoachStatus(enabled: boolean) {

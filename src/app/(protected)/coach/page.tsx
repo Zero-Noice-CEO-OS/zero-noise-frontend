@@ -30,7 +30,7 @@ import {
   X,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useChatCoachMutation, useStrategicCoachMutation, useStrategicCoachStatus } from '@/hooks/useAi'
+import { useChatCoachMutation, useCoachAdvice, useStrategicCoachMutation, useStrategicCoachStatus } from '@/hooks/useAi'
 import { aiService } from '@/services/ai-service'
 import { useDashboardSummary, useDashboardToday } from '@/hooks/useDashboard'
 
@@ -132,8 +132,6 @@ export default function Coach() {
 
   // Coach Modes
   const [selectedCoachType, setSelectedCoachType] = useState<CoachMode>('morning')
-  const [coachData, setCoachData] = useState<any>(null)
-  const [coachLoading, setCoachLoading] = useState(false)
 
   // Rate Limiting States
   const [usageCount, setUsageCount] = useState(0)
@@ -169,27 +167,26 @@ export default function Coach() {
     }
   }
 
-  useEffect(() => {
-    if (selectedCoachType === 'strategic') return
+  // One request per mode (shared across re-mounts) instead of a new AI call on every mount or tab switch
+  const coachAdviceQuery = useCoachAdvice(selectedCoachType === 'review' ? 'review' : 'morning', !isStrategicMode)
+  const coachLoading = coachAdviceQuery.isFetching && !coachAdviceQuery.data
+  const coachData: any = isStrategicMode
+    ? null
+    : coachAdviceQuery.data ??
+      (coachAdviceQuery.isError
+        ? {
+            error: true,
+            summary:
+              (coachAdviceQuery.error as any)?.response?.data?.message ||
+              'AI Coach snapshot could not load. Try again shortly.',
+            recommendations: [],
+          }
+        : null)
 
-    let active = true
-    setCoachLoading(true)
-    setCoachData(null)
-    const advice = selectedCoachType === 'morning'
-      ? aiService.getMorningCoachAdvice()
-      : aiService.getDailyReviewAdvice()
-    advice
-      .then((data) => { if (active) setCoachData(data) })
-      .catch(() => {
-        if (active) setCoachData({
-          error: true,
-          summary: 'AI Coach snapshot is temporarily unavailable.',
-          recommendations: [],
-        })
-      })
-      .finally(() => { if (active) setCoachLoading(false) })
-    return () => { active = false }
-  }, [selectedCoachType])
+  useEffect(() => {
+    if (coachAdviceQuery.dataUpdatedAt) loadUsage()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coachAdviceQuery.dataUpdatedAt])
 
   useEffect(() => {
     loadUsage()

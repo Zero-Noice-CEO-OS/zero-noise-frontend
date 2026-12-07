@@ -18,6 +18,8 @@ import Modal from '@/components/Modal'
 import { useGoal, useArchiveGoalMutation, useUpdateGoalProgressMutation } from '@/hooks/useGoals'
 import { goalErrorMessage, goalLevelLabels } from '@/services/goal-service'
 import GoalProgressChart from './GoalProgressChart'
+import AIInsightContent from '@/components/AIInsightContent'
+import { useGoalInsight } from '@/hooks/useAi'
 
 type GoalTab = 'overview' | 'activities' | 'deepwork' | 'history' | 'updates' | 'insight'
 
@@ -41,7 +43,13 @@ export default function GoalDetail() {
   const deepWorkSessions = goal?.deepWorkSessions || []
   const timeline = goal?.timeline || []
   const recentUpdates = goal?.recentUpdates || []
-  const aiInsight = goal?.aiInsight || ''
+  // Real AI analysis of this goal (pace, deadline, linked activities and deep work)
+  const insightQuery = useGoalInsight(goal?.id)
+  const insightProps = {
+    insight: insightQuery.data,
+    loading: insightQuery.isLoading,
+    error: insightQuery.isError,
+  }
 
   const handleArchive = async () => {
     try {
@@ -525,15 +533,7 @@ export default function GoalDetail() {
                   AI Goal Insight
                 </h2>
               </div>
-              {aiInsight ? (
-                <p className="text-sm sm:text-base leading-relaxed text-[#111735] dark:text-[#F8FAFF]">
-                  {aiInsight}
-                </p>
-              ) : (
-                <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] italic">
-                  No AI insight has been generated for this goal yet.
-                </p>
-              )}
+              <AIInsightContent {...insightProps} />
             </div>
           )}
         </div>
@@ -548,9 +548,7 @@ export default function GoalDetail() {
                   AI Goal Insight
                 </h3>
               </div>
-              <p className="text-xs sm:text-sm leading-relaxed text-[#47516D] dark:text-[#B9C4DE]">
-                {aiInsight || 'No AI insight available for this goal yet.'}
-              </p>
+              <AIInsightContent {...insightProps} compact />
             </div>
           )}
 

@@ -8,6 +8,23 @@ export interface CoachAdviceResponse {
   response: string;
 }
 
+/** An AI answer grounded in the user's data; metadata.fallbackUsed means it was built from data without an AI key. */
+export interface AIInsight {
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+  priorityActions: string[];
+  motivationalMessage: string;
+  metadata?: {
+    fallbackUsed: boolean;
+    provider?: string;
+    model?: string;
+    durationMs?: number;
+    generatedAt: string;
+  };
+}
+
 export interface StrategicStatus {
   eligible: boolean;
   loggedDays: number;
@@ -49,6 +66,16 @@ export const aiService = {
 
   async getStrategicAdvice(customQuestion?: string): Promise<StrategicAdvice> {
     const response = await apiClient.post<StrategicAdvice>('/ai/strategic', { customQuestion });
+    return response.data;
+  },
+
+  async getDashboardInsight(): Promise<AIInsight> {
+    const response = await apiClient.get<AIInsight>('/ai/dashboard-insight');
+    return response.data;
+  },
+
+  async getGoalInsight(goalId: string): Promise<AIInsight> {
+    const response = await apiClient.get<AIInsight>(`/ai/goals/${goalId}/insight`);
     return response.data;
   },
 
