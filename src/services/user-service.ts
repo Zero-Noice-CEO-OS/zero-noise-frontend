@@ -12,6 +12,22 @@ export interface UserPreference {
 }
 
 export const userService = {
+  async getOnboardingOptions(): Promise<{ skills: string[] }> {
+    const response = await apiClient.get<{ skills: string[] }>('/users/onboarding');
+    return response.data;
+  },
+
+  async completeOnboarding(data: {
+    skipped: boolean;
+    role: string;
+    timezone: string;
+    skills: string[];
+    goalTitle?: string;
+  }): Promise<User> {
+    const response = await apiClient.patch<User>('/users/onboarding', data);
+    return response.data;
+  },
+
   async getProfile(): Promise<User> {
     const response = await apiClient.get<User>('/users/me');
     return response.data;

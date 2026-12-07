@@ -1,11 +1,25 @@
 'use client'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
 import Topbar from '@/components/Topbar'
+import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import '@/components/app-shell.css'
 
 export default function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useTheme()
+  const { user, isLoading } = useAuth()
+  const router = useRouter()
+  const requiresOnboarding = user?.onboardingCompletedAt === null
+
+  useEffect(() => {
+    if (isLoading) return
+    if (!user) router.replace('/login')
+    else if (requiresOnboarding) router.replace('/onboarding')
+  }, [isLoading, user, requiresOnboarding, router])
+
+  if (isLoading || !user || requiresOnboarding) return null
 
   return (
     <div className="zn-app min-h-screen relative overflow-x-hidden transition-colors duration-300">

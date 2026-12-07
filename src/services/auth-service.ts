@@ -6,6 +6,7 @@ export interface User {
   email: string;
   timezone: string;
   role: string;
+  onboardingCompletedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -6,26 +6,12 @@ import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
-  Sparkles,
   ChevronLeft,
   Sun,
   Moon,
   Eye,
   EyeOff,
   Check,
-  User,
-  Briefcase,
-  Award,
-  GraduationCap,
-  Zap,
-  Users,
-  Code,
-  Brush,
-  BarChart,
-  ShieldCheck,
-  Heart,
-  Landmark,
-  HelpCircle,
   ArrowRight,
 } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
@@ -33,24 +19,7 @@ import { useSignupMutation } from '@/hooks/useAuth'
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
 import '@/components/auth/auth.css'
 import AuthVisualPanel from '@/components/auth/AuthVisualPanel'
-
-const ROLES = [
-  { name: 'Founder', icon: Award },
-  { name: 'CEO', icon: Briefcase },
-  { name: 'Student Founder', icon: GraduationCap },
-  { name: 'Entrepreneur', icon: Zap },
-  { name: 'Freelancer', icon: User },
-  { name: 'Manager', icon: Users },
-  { name: 'Product Manager', icon: ShieldCheck },
-  { name: 'Developer', icon: Code },
-  { name: 'Designer', icon: Brush },
-  { name: 'Marketing Lead', icon: BarChart },
-  { name: 'Sales Leader', icon: Landmark },
-  { name: 'Consultant', icon: Heart },
-  { name: 'Creator', icon: Sparkles },
-  { name: 'Investor', icon: Landmark },
-  { name: 'Other', icon: HelpCircle },
-]
+import { ROLES } from '@/components/auth/roles'
 
 const FALLBACK_TIMEZONES = [
   'America/Los_Angeles',
