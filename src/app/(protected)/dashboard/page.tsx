@@ -32,7 +32,7 @@ import {
 } from '@/hooks/useDashboard'
 import { useCreateActivityMutation, useActivitySummary } from '@/hooks/useActivities'
 import ActivityCategoryFields from '@/components/ActivityCategoryFields'
-import type { ActivityCategory } from '@/services/activity-service'
+import { VALUE_SCORE, type ActivityCategory } from '@/services/activity-service'
 import { compoundPercent, CompoundIndexChange, CompoundIndexTrend } from '@/components/CompoundIndexTrend'
 import { useMorningCheckInMutation } from '@/hooks/useDailyLogs'
 import { useSkills } from '@/hooks/useSkills'
@@ -45,7 +45,7 @@ export default function Dashboard() {
   const [actDescription, setActDescription] = useState('')
   const [actCategory, setActCategory] = useState<ActivityCategory | ''>('')
   const [actDuration, setActDuration] = useState(45)
-  const [actValueScore, setActValueScore] = useState(8)
+  const [actValueScore, setActValueScore] = useState<number>(VALUE_SCORE.default)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const createActivityMutation = useCreateActivityMutation()
   const { user } = useAuth()
@@ -1008,7 +1008,7 @@ export default function Dashboard() {
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                  Value Score (1-10)
+                  Value Score ({VALUE_SCORE.min}-{VALUE_SCORE.max})
                 </label>
                 <input
                   required
@@ -1016,9 +1016,9 @@ export default function Dashboard() {
                   value={actValueScore}
                   onChange={(e) => setActValueScore(Number(e.target.value))}
                   className="w-full px-3.5 py-2.5 zn-app-input text-sm"
-                  placeholder="8"
-                  min="1"
-                  max="10"
+                  placeholder={String(VALUE_SCORE.default)}
+                  min={VALUE_SCORE.min}
+                  max={VALUE_SCORE.max}
                 />
               </div>
             </div>

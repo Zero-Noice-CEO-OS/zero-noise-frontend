@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import Modal from '@/components/Modal'
 import ActivityCategoryFields from '@/components/ActivityCategoryFields'
-import type { Activity, ActivityCategory } from '@/services/activity-service'
+import { VALUE_SCORE, type Activity, type ActivityCategory } from '@/services/activity-service'
 import {
   useActivities,
   useCreateActivityMutation,
@@ -54,7 +54,7 @@ export default function Activities() {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState<ActivityCategory | ''>('')
   const [duration, setDuration] = useState<number>(60)
-  const [valueScore, setValueScore] = useState<number>(8)
+  const [valueScore, setValueScore] = useState<number>(VALUE_SCORE.default)
   const [goalId, setGoalId] = useState<string | null>(null)
 
   const getDateRange = () => {
@@ -114,7 +114,7 @@ export default function Activities() {
     setDescription('')
     setCategory('')
     setDuration(60)
-    setValueScore(8)
+    setValueScore(VALUE_SCORE.default)
     setGoalId(null)
     setAddOpen(true)
   }
@@ -125,7 +125,7 @@ export default function Activities() {
     setDescription(act.description ?? '')
     setCategory(act.category)
     setDuration(act.durationMinutes)
-    setValueScore(act.valueScore * 2)
+    setValueScore(act.valueScore)
     setGoalId(act.goalId || null)
     setEditOpen(true)
   }
@@ -423,8 +423,8 @@ export default function Activities() {
         </div>
       </div>
 
-      {/* Activities Timeline List */}
-      <div className="space-y-4">
+      {/* Activities Timeline List (right gutter on sm+ keeps card actions clear of the floating Add button) */}
+      <div className="space-y-4 sm:pr-16">
         <NoiseAlert data={summary?.noiseAlerts} />
         {activitiesQuery.isLoading ? (
           <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[200px]">
@@ -487,13 +487,14 @@ export default function Activities() {
                         <Clock size={13} /> {a.durationMinutes} min
                       </span>
                       <span className="flex items-center gap-1.5 font-bold text-[#0099AD] dark:text-[#00DDF1]">
-                        <Star size={13} className="fill-current" /> {a.valueScore * 2}/10 Value
+                        <Star size={13} className="fill-current" /> {a.valueScore}/{VALUE_SCORE.max} Value
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end md:self-center">
+                {/* Left on phones, so the floating Add button never covers Edit/Delete */}
+                <div className="flex items-center gap-2 self-start sm:self-end md:self-center">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(a)}
@@ -521,7 +522,7 @@ export default function Activities() {
 
       {/* Pagination */}
       {activitiesQuery.data?.meta && activitiesQuery.data.meta.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-start sm:justify-end gap-3 sm:pr-16">
           <button
             type="button"
             disabled={page === 1}
@@ -618,7 +619,7 @@ export default function Activities() {
             </div>
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
-                Value Score (1-10)
+                Value Score ({VALUE_SCORE.min}-{VALUE_SCORE.max})
               </label>
               <input
                 required
@@ -626,8 +627,8 @@ export default function Activities() {
                 value={valueScore}
                 onChange={(e) => setValueScore(Number(e.target.value))}
                 className="w-full px-3.5 py-2.5 zn-app-input text-sm"
-                min="1"
-                max="10"
+                min={VALUE_SCORE.min}
+                max={VALUE_SCORE.max}
               />
             </div>
           </div>

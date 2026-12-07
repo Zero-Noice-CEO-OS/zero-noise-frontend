@@ -2,6 +2,9 @@ import { apiClient } from './api-client';
 
 export type ActivityCategory = 'Build' | 'Sell' | 'Lead' | 'Learn' | 'Maintain' | 'Waste';
 
+/** Activity Value Score scale, shared by forms, cards and the backend (1-5). */
+export const VALUE_SCORE = { min: 1, max: 5, default: 4 } as const;
+
 export interface Activity {
   id: string;
   userId: string;
@@ -10,7 +13,7 @@ export interface Activity {
   description: string | null;
   category: ActivityCategory;
   durationMinutes: number;
-  valueScore: number; // 1-5 in backend, mapped to 1-10 in frontend
+  valueScore: number; // 1-5, the same scale the backend validates and scores
   startedAt: string;
   endedAt: string;
   createdAt: string;
@@ -75,12 +78,8 @@ export const activityService = {
     const started = data.startedAt || new Date().toISOString();
     const ended = data.endedAt || new Date(new Date(started).getTime() + data.durationMinutes * 60000).toISOString();
     
-    // Map valueScore from 1-10 (frontend) to 1-5 (backend)
-    const backendValueScore = Math.max(1, Math.min(5, Math.round(data.valueScore / 2)));
-
     const response = await apiClient.post<Activity>('/activities', {
       ...data,
-      valueScore: backendValueScore,
       startedAt: started,
       endedAt: ended,
     });
@@ -98,11 +97,7 @@ export const activityService = {
       goalId?: string | null;
     }
   ): Promise<Activity> {
-    const updatePayload: any = { ...data };
-    if (data.valueScore !== undefined) {
-      updatePayload.valueScore = Math.max(1, Math.min(5, Math.round(data.valueScore / 2)));
-    }
-    const response = await apiClient.patch<Activity>(`/activities/${id}`, updatePayload);
+    const response = await apiClient.patch<Activity>(`/activities/${id}`, data);
     return response.data;
   },
 

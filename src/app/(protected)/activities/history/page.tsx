@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import Modal from '@/components/Modal'
 import ActivityCategoryFields from '@/components/ActivityCategoryFields'
-import type { Activity, ActivityCategory } from '@/services/activity-service'
+import { VALUE_SCORE, type Activity, type ActivityCategory } from '@/services/activity-service'
 import { useCreateActivityMutation, useUpdateActivityMutation, useDeleteActivityMutation, useActivitiesWeeklyHistory } from '@/hooks/useActivities'
 import { useGoals } from '@/hooks/useGoals'
 
@@ -48,7 +48,7 @@ export default function ActivitiesHistory() {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState<ActivityCategory | ''>('')
   const [duration, setDuration] = useState<number>(60)
-  const [valueScore, setValueScore] = useState<number>(8)
+  const [valueScore, setValueScore] = useState<number>(VALUE_SCORE.default)
   const [goalId, setGoalId] = useState<string | null>(null)
 
   // Queries & Mutations
@@ -80,7 +80,7 @@ export default function ActivitiesHistory() {
     setDescription('')
     setCategory('')
     setDuration(60)
-    setValueScore(8)
+    setValueScore(VALUE_SCORE.default)
     setGoalId(null)
     setAddOpen(true)
   }
@@ -91,7 +91,7 @@ export default function ActivitiesHistory() {
     setDescription(act.description ?? '')
     setCategory(act.category)
     setDuration(act.durationMinutes)
-    setValueScore(act.valueScore * 2)
+    setValueScore(act.valueScore)
     setGoalId(act.goalId || null)
     setEditOpen(true)
   }
@@ -357,7 +357,7 @@ export default function ActivitiesHistory() {
                               <Clock size={12} /> {a.durationMinutes} min
                             </span>
                             <span className="flex items-center gap-1 font-bold text-success">
-                              <Star size={12} className="fill-current" /> {a.valueScore * 2}/10 Value
+                              <Star size={12} className="fill-current" /> {a.valueScore}/{VALUE_SCORE.max} Value
                             </span>
                           </div>
                         </div>
@@ -431,15 +431,15 @@ export default function ActivitiesHistory() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Value Score (1-10)</label>
+              <label className="block text-[10px] uppercase font-bold tracking-wider text-textSecondary">Value Score ({VALUE_SCORE.min}-{VALUE_SCORE.max})</label>
               <input
                 required
                 type="number"
                 value={valueScore}
                 onChange={(e) => setValueScore(Number(e.target.value))}
                 className="w-full px-3 py-2.5 border border-border rounded-input bg-surface text-textPrimary placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-xs"
-                min="1"
-                max="10"
+                min={VALUE_SCORE.min}
+                max={VALUE_SCORE.max}
               />
             </div>
           </div>
