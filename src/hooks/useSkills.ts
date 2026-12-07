@@ -75,14 +75,16 @@ export function useLogSkillEntryMutation() {
       };
     }) => skillService.logEntry(id, data),
     onSuccess: (newEntry) => {
-      queryClient.invalidateQueries({ queryKey: ['skill', newEntry.skillId] });
-      queryClient.invalidateQueries({ queryKey: ['skillEntries', newEntry.skillId] });
       queryClient.invalidateQueries({ queryKey: ['skills'] });
       queryClient.invalidateQueries({ queryKey: ['skillsSummary'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardToday'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardWeek'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardAnalytics'] });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['skill', newEntry.skillId] }),
+        queryClient.invalidateQueries({ queryKey: ['skillEntries', newEntry.skillId] }),
+      ]);
     },
   });
 }

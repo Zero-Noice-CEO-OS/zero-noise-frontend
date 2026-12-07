@@ -234,7 +234,7 @@ export default function Skills() {
         <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[280px]">
           <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
           <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
-            Loading capability indexes...
+            Loading tracked skills...
           </p>
         </div>
       ) : skills.length === 0 ? (

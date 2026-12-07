@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { ArrowLeft, Plus, Calendar, Award, Sparkles } from 'lucide-react'
@@ -21,6 +21,18 @@ const PREDEFINED_SKILLS = [
   'Leadership',
 ]
 
+const DIMENSIONS = [
+  { key: 'speed', label: 'Speed', desc: 'Execution speed and agility' },
+  { key: 'quality', label: 'Quality', desc: 'Fidelity of generated artifacts' },
+  { key: 'consistency', label: 'Consistency', desc: 'Daily execution stability' },
+  { key: 'depth', label: 'Depth', desc: 'Comprehensive domain knowledge' },
+  { key: 'retention', label: 'Retention', desc: 'Information recall speed and precision' },
+  { key: 'application', label: 'Application', desc: 'Pragmatic capability deployment' },
+  { key: 'confidence', label: 'Confidence', desc: 'Self-assured decision capability' },
+] as const
+
+const FIRST_ENTRY = { speed: 5, quality: 5, consistency: 5, depth: 5, retention: 5, application: 5, confidence: 5 }
+
 export default function SkillDetail() {
   const params = useParams()
   const searchParams = useSearchParams()
@@ -28,14 +40,7 @@ export default function SkillDetail() {
 
   const [logOpen, setLogOpen] = useState(false)
 
-  // 7-Dimensional Capability Model: Speed, Quality, Consistency, Depth, Retention, Application, Confidence
-  const [speed, setSpeed] = useState(0)
-  const [quality, setQuality] = useState(0)
-  const [consistency, setConsistency] = useState(0)
-  const [depth, setDepth] = useState(0)
-  const [retention, setRetention] = useState(0)
-  const [application, setApplication] = useState(0)
-  const [confidence, setConfidence] = useState(0)
+  const [draft, setDraft] = useState(FIRST_ENTRY)
   const [notes, setNotes] = useState('')
 
   const skillQuery = useSkill(skillId)
@@ -45,29 +50,24 @@ export default function SkillDetail() {
   const skill = skillQuery.data
   const entries = entriesQuery.data?.data || []
 
-  useEffect(() => {
-    if (entries.length > 0) {
-      setSpeed(entries[0].speed || 0)
-      setQuality(entries[0].quality || 0)
-      setConsistency(entries[0].consistency || 0)
-      setDepth(entries[0].depth || 0)
-      setRetention(entries[0].retention || 0)
-      setApplication(entries[0].application || 0)
-      setConfidence(entries[0].confidence || 0)
-    }
-  }, [entries])
+  const latestEntry = entries[0]
+  const usesBaseline = entriesQuery.isSuccess && !latestEntry
 
-  useEffect(() => {
-    if (logOpen && entries.length === 0) {
-      setSpeed(5)
-      setQuality(5)
-      setConsistency(5)
-      setDepth(5)
-      setRetention(5)
-      setApplication(5)
-      setConfidence(5)
-    }
-  }, [logOpen, entries])
+  const openEntryForm = () => {
+    logMutation.reset()
+    const defaults = latestEntry ?? FIRST_ENTRY
+    setDraft({
+      speed: defaults.speed,
+      quality: defaults.quality,
+      consistency: defaults.consistency,
+      depth: defaults.depth,
+      retention: defaults.retention,
+      application: defaults.application,
+      confidence: defaults.confidence,
+    })
+    setNotes('')
+    setLogOpen(true)
+  }
 
   const handleLogSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,20 +75,14 @@ export default function SkillDetail() {
       await logMutation.mutateAsync({
         id: skillId,
         data: {
-          speed,
-          quality,
-          consistency,
-          depth,
-          retention,
-          application,
-          confidence,
+          ...draft,
           notes: notes || undefined,
         },
       })
       setNotes('')
       setLogOpen(false)
-    } catch (err) {
-      console.error(err)
+    } catch {
+      // Keep the draft open so the user can retry.
     }
   }
 
@@ -137,17 +131,12 @@ export default function SkillDetail() {
     return Array.from({ length: 7 }, (_, i) => getPt(scale, i)).join(' ')
   }
 
-  const polygonPoints = [
-    getPt(speed, 0),
-    getPt(quality, 1),
-    getPt(consistency, 2),
-    getPt(depth, 3),
-    getPt(retention, 4),
-    getPt(application, 5),
-    getPt(confidence, 6),
-  ].join(' ')
-
-  const formattedScore = entries.length === 0 ? 0 : Math.round(skill.currentScore * 10) / 10
+  const dimensions = DIMENSIONS.map((dimension) => ({
+    ...dimension,
+    value: latestEntry?.[dimension.key] ?? 0,
+  }))
+  const polygonPoints = dimensions.map(({ value }, index) => getPt(value, index)).join(' ')
+  const formattedScore = Math.round((usesBaseline ? skill.baselineScore : skill.currentScore) * 10) / 10
   const isPredefined = PREDEFINED_SKILLS.includes(skill.name)
 
   return (
@@ -186,7 +175,8 @@ export default function SkillDetail() {
 
         <button
           type="button"
-          onClick={() => setLogOpen(true)}
+          onClick={openEntryForm}
+          disabled={entriesQuery.isLoading}
           className="px-5 py-2.5 zn-app-btn-primary text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-md"
         >
           <Plus size={16} /> Log Skill Entry
@@ -201,24 +191,16 @@ export default function SkillDetail() {
             Capability Dimensions
           </h2>
           <div className="space-y-4">
-            {[
-              { label: 'Speed', val: speed, desc: 'Execution speed and agility' },
-              { label: 'Quality', val: quality, desc: 'Fidelity of generated artifacts' },
-              { label: 'Consistency', val: consistency, desc: 'Daily execution stability' },
-              { label: 'Depth', val: depth, desc: 'Comprehensive domain knowledge' },
-              { label: 'Retention', val: retention, desc: 'Information recall speed and precision' },
-              { label: 'Application', val: application, desc: 'Pragmatic capability deployment' },
-              { label: 'Confidence', val: confidence, desc: 'Self-assured decision capability' },
-            ].map((d) => (
+            {dimensions.map((d) => (
               <div key={d.label} className="space-y-1.5">
                 <div className="flex justify-between items-baseline text-xs font-bold text-[#111735] dark:text-white">
                   <span>{d.label}</span>
-                  <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{d.val}/10</span>
+                  <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{latestEntry ? `${d.value}/10` : '—'}</span>
                 </div>
                 <div className="w-full h-2.5 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-300"
-                    style={{ width: `${d.val * 10}%` }}
+                    style={{ width: `${d.value * 10}%` }}
                   />
                 </div>
                 <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">{d.desc}</p>
@@ -275,24 +257,18 @@ export default function SkillDetail() {
                 )
               })}
 
-              <polygon
-                points={polygonPoints}
-                fill="rgba(108, 59, 255, 0.24)"
-                stroke="#00DDF1"
-                strokeWidth="1.6"
-              />
+              {latestEntry && (
+                <polygon
+                  points={polygonPoints}
+                  fill="rgba(108, 59, 255, 0.24)"
+                  stroke="#00DDF1"
+                  strokeWidth="1.6"
+                />
+              )}
 
-              {[
-                { val: speed, idx: 0 },
-                { val: quality, idx: 1 },
-                { val: consistency, idx: 2 },
-                { val: depth, idx: 3 },
-                { val: retention, idx: 4 },
-                { val: application, idx: 5 },
-                { val: confidence, idx: 6 },
-              ].map((d) => {
-                const pt = getPt(d.val, d.idx).split(',')
-                return <circle key={d.idx} cx={pt[0]} cy={pt[1]} r="2.2" fill="#00DDF1" />
+              {latestEntry && dimensions.map(({ key, value }, index) => {
+                const pt = getPt(value, index).split(',')
+                return <circle key={key} cx={pt[0]} cy={pt[1]} r="2.2" fill="#00DDF1" />
               })}
 
               {[
@@ -321,7 +297,7 @@ export default function SkillDetail() {
             </svg>
           </div>
           <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
-            7-dimensional capability radar
+            {usesBaseline ? 'Log a skill entry to see dimension scores.' : '7-dimensional capability radar'}
           </p>
         </div>
 
@@ -330,7 +306,7 @@ export default function SkillDetail() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
-                Current Score
+                Capability Score
               </h2>
               <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-sm">
                 <Award size={18} />
@@ -345,7 +321,7 @@ export default function SkillDetail() {
             </div>
 
             <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
-              Based on the average of your latest dimension parameters. Update regularly to benchmark progress.
+              {usesBaseline ? 'Starting baseline for this skill.' : 'Updated after each saved skill entry.'}
             </p>
           </div>
 
@@ -372,7 +348,7 @@ export default function SkillDetail() {
                   <th className="py-3 pr-4">Speed</th>
                   <th className="py-3 pr-4">Quality</th>
                   <th className="py-3 pr-4">Consistency</th>
-                  <th className="py-3 pr-4">Score</th>
+                  <th className="py-3 pr-4">3-dimension average</th>
                   <th className="py-3 max-w-xs">Notes</th>
                 </tr>
               </thead>
@@ -421,28 +397,26 @@ export default function SkillDetail() {
       </div>
 
       {/* Log Skill Entry Modal */}
-      <Modal open={logOpen} onClose={() => setLogOpen(false)} title="Log Skill Entry">
+      <Modal open={logOpen} onClose={() => {
+        if (!logMutation.isPending) setLogOpen(false)
+      }} title="Log Skill Entry">
         <form onSubmit={handleLogSubmit} className="space-y-4">
-          {[
-            { label: 'Speed', val: speed, setVal: setSpeed },
-            { label: 'Quality', val: quality, setVal: setQuality },
-            { label: 'Consistency', val: consistency, setVal: setConsistency },
-            { label: 'Depth', val: depth, setVal: setDepth },
-            { label: 'Retention', val: retention, setVal: setRetention },
-            { label: 'Application', val: application, setVal: setApplication },
-            { label: 'Confidence', val: confidence, setVal: setConfidence },
-          ].map((slider) => (
-            <div key={slider.label} className="space-y-1.5">
+          {DIMENSIONS.map(({ key, label }) => (
+            <div key={key} className="space-y-1.5">
               <div className="flex justify-between items-baseline text-xs font-bold text-[#111735] dark:text-white">
-                <span>{slider.label} Parameter</span>
-                <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{slider.val}/10</span>
+                <label htmlFor={`skill-entry-${key}`}>{label} Parameter</label>
+                <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{draft[key]}/10</span>
               </div>
               <input
                 type="range"
-                min="1"
+                id={`skill-entry-${key}`}
+                min="0"
                 max="10"
-                value={slider.val}
-                onChange={(e) => slider.setVal(Number(e.target.value))}
+                value={draft[key]}
+                onChange={(e) => {
+                  const value = Number(e.target.value)
+                  setDraft((previous) => ({ ...previous, [key]: value }))
+                }}
                 className="w-full accent-[#6C3BFF] dark:accent-[#00DDF1] cursor-pointer"
               />
             </div>
@@ -461,10 +435,14 @@ export default function SkillDetail() {
             />
           </div>
 
+          {logMutation.isError && (
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">Could not save the skill entry. Try again.</p>
+          )}
           <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
             <button
               type="button"
               onClick={() => setLogOpen(false)}
+              disabled={logMutation.isPending}
               className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
             >
               Cancel

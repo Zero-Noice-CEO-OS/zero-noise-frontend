@@ -59,7 +59,7 @@ export interface DashboardAnalytics {
   goalTrend: Array<{ title: string; progress: number }>;
   deepWorkTrend: Array<{ date: string; minutes: number }>;
   activityDistribution: Record<string, number>;
-  skillDistribution: Array<{ name: string; currentScore: number }>;
+  skillDistribution: Array<{ name: string; currentScore: number; entryCount: number }>;
 }
 
 export const dashboardService = {

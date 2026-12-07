@@ -200,6 +200,20 @@ export default function Dashboard() {
   const todayOverview = todayOverviewQuery.data
   const morningCheckIn = todayOverview?.morningCheckIn
   const analytics = analyticsQuery.data
+  const activeSkills = analytics?.skillDistribution ?? []
+  const radarSkills = activeSkills
+    .filter(({ entryCount }) => entryCount > 0)
+    .sort((a, b) => b.currentScore - a.currentScore || a.name.localeCompare(b.name))
+    .slice(0, 5)
+  const hasRadarScores = radarSkills.some(({ currentScore }) => currentScore > 0)
+  const radarAxisCount = Math.max(3, radarSkills.length)
+  const radarPoint = (score: number, index: number) => {
+    const angle = (index / radarAxisCount) * 2 * Math.PI - Math.PI / 2
+    const radius = 4 * score
+    return { x: 50 + radius * Math.cos(angle), y: 50 + radius * Math.sin(angle) }
+  }
+  const radarGrid = (score: number) =>
+    Array.from({ length: radarAxisCount }, (_, index) => radarPoint(score, index))
 
   const ceoScore = summary?.currentCeoScore ?? 0
   const energy = summary?.energy ?? 0
@@ -563,7 +577,7 @@ export default function Dashboard() {
         </motion.div>
       </motion.div>
 
-      {/* Middle Section: Today's Plan, Time Allocation, Capability Index */}
+      {/* Middle Section: Today's Plan, Time Allocation, Capability Radar */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -761,7 +775,7 @@ export default function Dashboard() {
           </Link>
         </motion.div>
 
-        {/* Capability Index Radar */}
+        {/* Capability Radar */}
         <motion.div
           variants={cardVariants}
           className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
@@ -769,71 +783,80 @@ export default function Dashboard() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
-                Capability Index
+                Capability Radar
               </h2>
               <span className="text-[11px] font-semibold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-1 rounded-full">
-                Core skills
+                Logged skills
               </span>
             </div>
 
-            <div className="relative h-48 w-full flex items-center justify-center">
-              <svg viewBox="0 0 100 100" className="w-44 h-44">
-                <polygon
-                  points="50,5 95,38 78,90 22,90 5,38"
-                  className="stroke-[#6C3BFF]/25 dark:stroke-white/15 fill-none"
-                  strokeWidth="0.7"
-                />
-                <polygon
-                  points="50,20 83,44 71,80 29,80 17,44"
-                  className="stroke-[#6C3BFF]/20 dark:stroke-white/10 fill-none"
-                  strokeWidth="0.7"
-                />
-                <polygon
-                  points="50,35 71,50 63,70 37,70 29,50"
-                  className="stroke-[#6C3BFF]/15 dark:stroke-white/10 fill-none"
-                  strokeWidth="0.7"
-                />
-                <line x1="50" y1="50" x2="50" y2="5" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
-                <line x1="50" y1="50" x2="95" y2="38" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
-                <line x1="50" y1="50" x2="78" y2="90" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
-                <line x1="50" y1="50" x2="22" y2="90" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
-                <line x1="50" y1="50" x2="5" y2="38" className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
-
-                <polygon
-                  points="50,20 86,40 70,82 32,76 15,41"
-                  stroke="#00DDF1"
-                  fill="rgba(108, 59, 255, 0.22)"
-                  strokeWidth="2"
-                />
-              </svg>
-              <span className="absolute top-0 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
-                Strategy
-              </span>
-              <span className="absolute right-1 top-[42%] text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
-                Speed
-              </span>
-              <span className="absolute right-4 bottom-1 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
-                Quality
-              </span>
-              <span className="absolute left-4 bottom-1 text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
-                Focus
-              </span>
-              <span className="absolute left-1 top-[42%] text-[9px] font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase">
-                Scale
-              </span>
-            </div>
+            {hasRadarScores ? (
+              <>
+                <div className="h-48 flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" className="w-44 h-44" aria-hidden="true">
+                    {[10, 7.5, 5, 2.5].map((score) => (
+                      <polygon
+                        key={score}
+                        points={radarGrid(score).map(({ x, y }) => `${x},${y}`).join(' ')}
+                        className="stroke-[#6C3BFF]/20 dark:stroke-white/10 fill-none"
+                        strokeWidth="0.7"
+                      />
+                    ))}
+                    {radarGrid(10).map(({ x, y }, index) => (
+                      <line key={index} x1="50" y1="50" x2={x} y2={y}
+                        className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                    ))}
+                    {radarSkills.length >= 3 && (
+                      <polygon
+                        points={radarSkills.map(({ currentScore }, index) => {
+                          const { x, y } = radarPoint(currentScore, index)
+                          return `${x},${y}`
+                        }).join(' ')}
+                        stroke="#00DDF1"
+                        fill="rgba(108, 59, 255, 0.22)"
+                        strokeWidth="1.5"
+                      />
+                    )}
+                    {radarSkills.map(({ name, currentScore }, index) => {
+                      const point = radarPoint(currentScore, index)
+                      const label = radarPoint(11.4, index)
+                      return (
+                        <g key={name}>
+                          <circle cx={point.x} cy={point.y} r="2" fill="#00DDF1" />
+                          <text x={label.x} y={label.y} textAnchor="middle" dominantBaseline="central"
+                            className="text-[6px] font-bold fill-[#47516D] dark:fill-[#B9C4DE]">
+                            {index + 1}
+                          </text>
+                        </g>
+                      )
+                    })}
+                  </svg>
+                </div>
+                <ol aria-label="Top logged skill scores" className="list-decimal pl-5 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  {radarSkills.map(({ name, currentScore }) => (
+                    <li key={name} className="break-words">{name} · {Math.round(currentScore * 10) / 10}/10</li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <div className="h-48 flex items-center justify-center text-center text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                {analyticsQuery.isPending ? 'Loading skill scores…' :
+                  !analytics ? 'Skill scores are unavailable.' :
+                  radarSkills.length ? 'All logged skills are at 0/10.' : 'Log a skill entry to see scores here.'}
+              </div>
+            )}
 
             <div className="space-y-2 pt-3 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
               <div className="flex justify-between">
-                <span>Overall capability score</span>
+                <span>Capability Score</span>
                 <span className="text-[#111735] dark:text-white font-bold">
-                  {Math.round(currentCapability * 10) / 10}/10
+                  {summary ? `${Math.round(currentCapability * 10) / 10}/10` : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Active skills tracking</span>
                 <span className="text-[#111735] dark:text-white font-bold">
-                  {analytics?.skillDistribution?.length || 0} skills
+                  {analytics ? `${activeSkills.length} skills` : '—'}
                 </span>
               </div>
             </div>
