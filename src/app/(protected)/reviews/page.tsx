@@ -25,6 +25,7 @@ import {
 import { motion } from 'framer-motion'
 import { useReviews, useGenerateReviewMutation } from '@/hooks/useReviews'
 import { useDashboardToday } from '@/hooks/useDashboard'
+import { useDailyLogByDate } from '@/hooks/useDailyLogs'
 
 export default function ReviewsHub() {
   const [activeTab, setActiveTab] = useState<'daily' | 'weekly' | 'monthly'>('daily')
@@ -41,6 +42,7 @@ export default function ReviewsHub() {
   const reviewsQuery = useReviews({ limit: 100 })
   const generateReviewMutation = useGenerateReviewMutation()
   const todayOverviewQuery = useDashboardToday()
+  const dailyLogQuery = useDailyLogByDate(selectedDate)
 
   // Form States for Daily Review Reflection
   const [wins, setWins] = useState('')
@@ -49,7 +51,8 @@ export default function ReviewsHub() {
   const [challenge, setChallenge] = useState('')
   const [lessons, setLessons] = useState('')
   const [tomorrowPriorities, setTomorrowPriorities] = useState('')
-  const [energy, setEnergy] = useState<number>(7)
+  // null until the user picks a mood, so the morning check-in energy is shown and kept
+  const [energy, setEnergy] = useState<number | null>(null)
   const [quickNote, setQuickNote] = useState('')
   const [isEditing, setIsEditing] = useState(false)
 
@@ -76,7 +79,7 @@ export default function ReviewsHub() {
         setChallenge(recs.reflection.challenge || '')
         setLessons(recs.reflection.lessons || '')
         setTomorrowPriorities(recs.reflection.tomorrowPriorities || '')
-        setEnergy(recs.stats?.energy || 7)
+        setEnergy(recs.stats?.energy ?? null)
       }
     } else {
       setWins('')
@@ -85,7 +88,7 @@ export default function ReviewsHub() {
       setChallenge('')
       setLessons('')
       setTomorrowPriorities('')
-      setEnergy(7)
+      setEnergy(null)
     }
   }, [currentDailyReview, selectedDate])
 
@@ -102,7 +105,7 @@ export default function ReviewsHub() {
           challenge,
           lessons,
           tomorrowPriorities,
-          energy,
+          energy: energy ?? undefined,
         },
       })
       setIsEditing(false)
@@ -132,7 +135,7 @@ export default function ReviewsHub() {
 
   const todayStats = {
     ceoScore: todayOverviewQuery.data?.ceoScore ?? 0,
-    energy,
+    energy: energy ?? dailyLogQuery.data?.energy ?? null,
     deepWorkMinutes: todayOverviewQuery.data?.deepWorkSummary?.totalMinutes ?? 0,
     activitiesCount: todayOverviewQuery.data?.activitiesSummary?.count ?? 0,
   }
@@ -505,8 +508,8 @@ export default function ReviewsHub() {
                     </span>
                     <p className="text-sm font-bold text-[#111735] dark:text-white">
                       {currentDailyReview
-                        ? (currentDailyReview.recommendations as any).stats?.energy ?? 7
-                        : todayStats.energy}{' '}
+                        ? (currentDailyReview.recommendations as any).stats?.energy ?? '—'
+                        : todayStats.energy ?? '—'}{' '}
                       / 10
                     </p>
                   </div>
@@ -565,7 +568,7 @@ export default function ReviewsHub() {
                         key={m.val}
                         onClick={() => setEnergy(m.val)}
                         className={`flex-1 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
-                          energy === m.val
+                          todayStats.energy === m.val
                             ? 'bg-[#6C3BFF]/12 border-[#6C3BFF] dark:border-[#00DDF1] text-[#6C3BFF] dark:text-[#00DDF1]'
                             : 'bg-white/60 dark:bg-[#090D20]/60 border-[#6C3BFF]/15 dark:border-white/10 text-[#47516D] dark:text-[#B9C4DE]'
                         }`}
@@ -617,7 +620,7 @@ export default function ReviewsHub() {
                       >
                         <p className="text-xs font-bold text-[#111735] dark:text-white">{logDate}</p>
                         <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
-                          Energy: {(log.recommendations as any).stats?.energy || 7}/10
+                          Energy: {(log.recommendations as any).stats?.energy ?? '—'}/10
                         </p>
                       </button>
                       <div className="flex items-center gap-2 shrink-0">
