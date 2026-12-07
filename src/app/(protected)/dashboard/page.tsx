@@ -22,6 +22,7 @@ import {
   Gauge,
 } from 'lucide-react'
 import Modal from '@/components/Modal'
+import { v2Service } from '@/services/v2-service'
 import { useAuth } from '@/context/AuthContext'
 import {
   useDashboardSummary,
@@ -625,7 +626,15 @@ export default function Dashboard() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setMorningModal(true)}
+                    onClick={async () => {
+                      try {
+                        const { today } = await v2Service.wearables()
+                        if (today) setMorningEnergy(today.energy)
+                      } catch {
+                        // The check-in remains available without wearable data.
+                      }
+                      setMorningModal(true)
+                    }}
                     className="px-5 py-2.5 zn-app-btn-primary text-xs font-semibold shadow-md"
                   >
                     Complete Check-in

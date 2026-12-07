@@ -20,6 +20,7 @@ import {
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
 import { motion, AnimatePresence } from 'framer-motion'
 import Modal from '@/components/Modal'
+import Link from 'next/link'
 import OtpInput from '@/components/OtpInput'
 import {
   useProfile,
@@ -266,6 +267,10 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+
+      <Link href="/workspace-tools" className="zn-app-card block p-4 text-sm font-semibold text-[#6C3BFF] dark:text-[#00DDF1]">
+        Open workspace tools
+      </Link>
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none" role="tablist" aria-label="Settings sections">

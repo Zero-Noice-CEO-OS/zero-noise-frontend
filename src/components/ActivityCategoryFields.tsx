@@ -3,6 +3,7 @@
 import { Sparkles } from 'lucide-react'
 import { useActivityCategorySuggestion } from '@/hooks/useActivities'
 import type { ActivityCategory } from '@/services/activity-service'
+import VoiceInput from '@/components/VoiceInput'
 
 const categories: ActivityCategory[] = ['Build', 'Sell', 'Lead', 'Learn', 'Maintain', 'Waste']
 const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]'
@@ -35,6 +36,11 @@ export default function ActivityCategoryFields({
           placeholder="Add context about the activity"
         />
       </label>
+      {automatic && (
+        <VoiceInput context="activity" onTranscript={(text) => setDescription(
+          [description, text].filter(Boolean).join(' ').slice(0, 2000)
+        )} />
+      )}
       <div className="space-y-1.5">
         <label className="block space-y-1.5">
           <span className={labelClass}>Category</span>

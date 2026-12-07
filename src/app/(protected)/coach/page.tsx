@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Link from 'next/link'
+import VoiceInput from '@/components/VoiceInput'
 import {
   Send,
   Sparkles,
@@ -992,7 +993,9 @@ export default function Coach() {
               </Link>
             </div>
           ) : (
-            <div className="max-w-3xl mx-auto flex items-end gap-2.5">
+            <div className="max-w-3xl mx-auto space-y-2">
+              <VoiceInput context="coach" onTranscript={(text) => setInput((previous) => [previous, text].filter(Boolean).join(' '))} />
+              <div className="flex items-end gap-2.5">
               <textarea
                 ref={textareaRef}
                 rows={1}
@@ -1017,6 +1020,7 @@ export default function Coach() {
               >
                 <Send size={16} />
               </button>
+              </div>
             </div>
           )}
         </div>

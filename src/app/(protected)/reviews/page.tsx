@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import VoiceInput from '@/components/VoiceInput'
 import {
   CheckCircle2,
   Sparkles,
@@ -229,6 +230,7 @@ export default function ReviewsHub() {
                       rows={3}
                       placeholder="Identified wins, shipped modules, resolved issues..."
                     />
+                    <VoiceInput context="reflection" onTranscript={(text) => setWins((previous) => [previous, text].filter(Boolean).join(' '))} />
                   </div>
 
                   <div className="space-y-1.5">
