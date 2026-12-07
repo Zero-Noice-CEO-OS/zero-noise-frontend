@@ -95,6 +95,7 @@ export function useUpdateSkillMutation() {
     onSuccess: (updatedSkill) => {
       queryClient.invalidateQueries({ queryKey: ['skill', updatedSkill.id] });
       queryClient.invalidateQueries({ queryKey: ['skills'] });
+      queryClient.invalidateQueries({ queryKey: ['skillsSummary'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardSummary'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardToday'] });
       queryClient.invalidateQueries({ queryKey: ['dashboardWeek'] });

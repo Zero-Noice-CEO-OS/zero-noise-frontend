@@ -5,6 +5,9 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Plus, TrendingUp, Award, Brain, ArrowRight } from 'lucide-react'
 import Modal from '@/components/Modal'
+import {
+  compoundComparisonLabel, compoundPercent, CompoundIndexChange, CompoundIndexTrend,
+} from '@/components/CompoundIndexTrend'
 import { useSkills, useSkillsSummary, useCreateSkillMutation } from '@/hooks/useSkills'
 
 const PREDEFINED_SKILLS = [
@@ -20,90 +23,6 @@ const PREDEFINED_SKILLS = [
   'Negotiation',
   'Leadership',
 ]
-
-/**
- * Simple 7-day sparkline comparing previous vs current window averages.
- * Renders two bars (prev / current) plus a trend line for daily breakdown.
- */
-function CompoundSparkline({
-  data,
-}: {
-  data: Array<{ date: string; score: number }>;
-}) {
-  if (!data || data.length === 0) return null
-  const scores = data.map((d) => d.score)
-  const max = Math.max(10, ...scores)
-  const min = 0
-  const range = max - min || 1
-  const width = 100
-  const height = 30
-  const stepX = width / (data.length - 1 || 1)
-
-  const pathD = data
-    .map((d, i) => {
-      const x = i * stepX
-      const y = height - ((d.score - min) / range) * height
-      return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join(' ')
-
-  const prevAvg =
-    data.length >= 2 ? data.slice(0, Math.ceil(data.length / 2)).reduce((a, b) => a + b.score, 0) / Math.ceil(data.length / 2) : 0
-  const currAvg =
-    data.length >= 2 ? data.slice(Math.ceil(data.length / 2)).reduce((a, b) => a + b.score, 0) / (data.length - Math.ceil(data.length / 2)) : 0
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height + 8}`} className="w-full h-full">
-      {/* Daily trend line */}
-      <path
-        d={pathD}
-        className="stroke-current text-[#6C3BFF] dark:text-[#00DDF1]"
-        fill="none"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Daily dots */}
-      {data.map((d, i) => {
-        const x = i * stepX
-        const y = height - ((d.score - min) / range) * height
-        return (
-          <circle
-            key={d.date}
-            cx={x}
-            cy={y}
-            r="1.5"
-            className="fill-[#6C3BFF] dark:fill-[#00DDF1]"
-          />
-        )
-      })}
-      {/* Prev/Current avg bars at bottom */}
-      <g className="text-[#47516D] dark:text-[#B9C4DE]">
-        <rect
-          x="0"
-          y={height + 4}
-          width="40"
-          height="2"
-          className="fill-current"
-          opacity="0.4"
-        />
-        <rect
-          x="60"
-          y={height + 4}
-          width="40"
-          height="2"
-          className="fill-current"
-        />
-      </g>
-      <text x="20" y={height + 8} textAnchor="middle" className="text-[3px] fill-[#47516D] dark:fill-[#B9C4DE]">
-        {Math.round(prevAvg * 10) / 10}
-      </text>
-      <text x="80" y={height + 8} textAnchor="middle" className="text-[3px] fill-[#6C3BFF] dark:fill-[#00DDF1] font-bold">
-        {Math.round(currAvg * 10) / 10}
-      </text>
-    </svg>
-  )
-}
 
 export default function Skills() {
   const prefersReduced = useReducedMotion()
@@ -253,11 +172,7 @@ export default function Skills() {
               </p>
               <div className="flex items-baseline gap-2 mt-0.5">
                 <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
-                  {summary?.compoundIndex
-                    ? `${summary.compoundIndex.percentageDelta >= 0 ? '+' : ''}${Math.round(
-                        summary.compoundIndex.percentageDelta * 10
-                      ) / 10}%`
-                    : '—'}
+                  {compoundPercent(summary?.compoundIndex)}
                 </p>
                 {summary?.compoundIndex && (
                   <span
@@ -283,7 +198,7 @@ export default function Skills() {
           </div>
           <div className="flex items-center gap-6 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
             <div className="text-center">
-              <p className="text-[10px] uppercase tracking-wider">Prev 7d</p>
+              <p className="text-[10px] uppercase tracking-wider">{compoundComparisonLabel(summary?.compoundIndex)}</p>
               <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
                 {summary?.compoundIndex?.previous7DayAvg !== null &&
                 summary?.compoundIndex?.previous7DayAvg !== undefined
@@ -294,21 +209,24 @@ export default function Skills() {
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-wider">Current 7d</p>
               <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
-                {summary?.compoundIndex
-                  ? `${Math.round(summary.compoundIndex.current7DayAvg * 10) / 10}`
+                {summary?.compoundIndex?.hasCurrentEntries
+                  ? summary.compoundIndex.current7DayAvg
                   : '—'}
               </p>
             </div>
           </div>
         </div>
 
-        {/* 7-day sparkline */}
-        {summary?.compoundIndex?.dailyBreakdown &&
-        summary.compoundIndex.dailyBreakdown.length > 0 ? (
-          <div className="mt-5 h-14 w-full">
-            <CompoundSparkline data={summary.compoundIndex.dailyBreakdown} />
+        {summary?.compoundIndex && (
+          <div className="mt-3 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <CompoundIndexChange index={summary.compoundIndex} />
           </div>
-        ) : null}
+        )}
+        {summary?.compoundIndex?.hasCurrentEntries && (
+          <div className="mt-3 h-14 w-full">
+            <CompoundIndexTrend data={summary.compoundIndex.dailyBreakdown} />
+          </div>
+        )}
       </div>
 
       {/* Skills Deck */}

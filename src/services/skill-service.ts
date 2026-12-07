@@ -28,11 +28,14 @@ export interface SkillEntry {
 }
 
 export interface CompoundIndexResult {
-  value: number;
-  percentageDelta: number;
+  value: number | null;
+  percentageDelta: number | null;
+  delta: number;
   previous7DayAvg: number | null;
   current7DayAvg: number;
+  hasCurrentEntries: boolean;
   compoundingStatus: 'Compounding' | 'Flat' | 'Regressing';
+  comparisonSource: 'previous' | 'baseline' | 'mixed' | null;
   prioritySkillsBreakdown?: Array<{
     skillId: string;
     skillName: string;
@@ -40,12 +43,12 @@ export interface CompoundIndexResult {
     previous7DayAvg: number | null;
     baselineScore: number;
     delta: number;
-    percentageDelta: number;
+    percentageDelta: number | null;
     entriesInCurrentWindow: number;
     entriesInPreviousWindow: number;
     usedBaselineFallback: boolean;
   }>;
-  dailyBreakdown: Array<{ date: string; score: number }>;
+  dailyBreakdown: Array<{ date: string; score: number | null }>;
 }
 
 export interface SkillSummary {

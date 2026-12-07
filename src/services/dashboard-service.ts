@@ -1,13 +1,5 @@
 import { apiClient } from './api-client';
-
-export interface CompoundIndexResult {
-  value: number;
-  percentageDelta: number;
-  previous7DayAvg: number | null;
-  current7DayAvg: number;
-  compoundingStatus: 'Compounding' | 'Flat' | 'Regressing';
-  dailyBreakdown: Array<{ date: string; score: number }>;
-}
+import type { CompoundIndexResult } from './skill-service';
 
 export interface DashboardSummary {
   currentCeoScore: number;
