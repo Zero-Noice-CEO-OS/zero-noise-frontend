@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
@@ -52,6 +52,20 @@ const ROLES = [
   { name: 'Other', icon: HelpCircle },
 ]
 
+const FALLBACK_TIMEZONES = [
+  'America/Los_Angeles',
+  'America/New_York',
+  'America/Sao_Paulo',
+  'Europe/London',
+  'Europe/Paris',
+  'Africa/Johannesburg',
+  'Asia/Dubai',
+  'Asia/Kolkata',
+  'Asia/Tokyo',
+  'Australia/Sydney',
+  'Pacific/Auckland',
+]
+
 export default function Signup() {
   const router = useRouter()
   const { theme, toggle } = useTheme()
@@ -64,8 +78,17 @@ export default function Signup() {
   const [isPasswordValid, setIsPasswordValid] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
   const [selectedRole, setSelectedRole] = useState('Founder')
+  const [timezone, setTimezone] = useState('UTC')
+  const [timezoneOptions, setTimezoneOptions] = useState(['UTC'])
 
   const signupMutation = useSignupMutation()
+
+  useEffect(() => {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+    const supported = Intl.supportedValuesOf?.('timeZone') ?? FALLBACK_TIMEZONES
+    setTimezoneOptions(Array.from(new Set(['UTC', detected, ...supported])).sort())
+    setTimezone(detected)
+  }, [])
 
   const handleNextStep = (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,7 +98,7 @@ export default function Signup() {
   }
 
   const handleSignup = () => {
-    signupMutation.mutate({ name, email, password, role: selectedRole })
+    signupMutation.mutate({ name, email, password, role: selectedRole, timezone })
   }
 
   return (
@@ -367,6 +390,23 @@ export default function Signup() {
                         </button>
                       )
                     })}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="signup-timezone" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                      Timezone
+                    </label>
+                    <select
+                      id="signup-timezone"
+                      value={timezone}
+                      onChange={(event) => setTimezone(event.target.value)}
+                      disabled={signupMutation.isPending}
+                      className="w-full px-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
+                    >
+                      {timezoneOptions.map((option) => (
+                        <option key={option} value={option}>{option.replace(/_/g, ' ')}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#6C3BFF]/12 dark:border-white/10">

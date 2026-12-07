@@ -21,10 +21,9 @@ export function useSignupMutation() {
   const { login } = useAuth();
 
   return useMutation({
-    mutationFn: async (data: { name: string; email: string; password: string; role: string }) => {
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    mutationFn: async (data: { name: string; email: string; password: string; role: string; timezone: string }) => {
       // Signup creates both the user and their Free subscription on the backend.
-      await authService.signup({ ...data, timezone });
+      await authService.signup(data);
       return authService.login({ email: data.email, password: data.password });
     },
     onSuccess: (loginRes) => {
