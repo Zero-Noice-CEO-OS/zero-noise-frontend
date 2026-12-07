@@ -30,7 +30,7 @@ import {
   X,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useChatCoachMutation } from '@/hooks/useAi'
+import { useChatCoachMutation, useStrategicCoachMutation, useStrategicCoachStatus } from '@/hooks/useAi'
 import { aiService } from '@/services/ai-service'
 import { useDashboardSummary, useDashboardToday } from '@/hooks/useDashboard'
 
@@ -42,6 +42,14 @@ const suggestedPrompts = [
   'Review my deep work',
   'What should I prioritize?',
 ]
+
+const COACH_MODES = [
+  { id: 'morning', label: 'Morning' },
+  { id: 'review', label: 'Review' },
+  { id: 'strategic', label: 'Strategic Mode' },
+] as const
+
+type CoachMode = (typeof COACH_MODES)[number]['id']
 
 interface Message {
   role: 'user' | 'ai'
@@ -123,9 +131,7 @@ export default function Coach() {
   const [auditExpanded, setAuditExpanded] = useState(false)
 
   // Coach Modes
-  const [selectedCoachType, setSelectedCoachType] = useState<'morning' | 'review' | 'strategic'>(
-    'morning'
-  )
+  const [selectedCoachType, setSelectedCoachType] = useState<CoachMode>('morning')
   const [coachData, setCoachData] = useState<any>(null)
   const [coachLoading, setCoachLoading] = useState(false)
 
@@ -140,11 +146,18 @@ export default function Coach() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const chatMutation = useChatCoachMutation()
+  const isStrategicMode = selectedCoachType === 'strategic'
+  const strategicStatusQuery = useStrategicCoachStatus(isStrategicMode)
+  const strategicMutation = useStrategicCoachMutation()
   const dashboardSummaryQuery = useDashboardSummary()
   const todayOverviewQuery = useDashboardToday()
 
   const summary = dashboardSummaryQuery.data
   const todayOverview = todayOverviewQuery.data
+  const strategicStatus = strategicStatusQuery.data
+  const strategicAdvice = strategicMutation.data && !('locked' in strategicMutation.data)
+    ? strategicMutation.data
+    : undefined
 
   const loadUsage = async () => {
     try {
@@ -156,33 +169,26 @@ export default function Coach() {
     }
   }
 
-  const loadCoachAdvice = async (type: 'morning' | 'review' | 'strategic') => {
+  useEffect(() => {
+    if (selectedCoachType === 'strategic') return
+
+    let active = true
     setCoachLoading(true)
     setCoachData(null)
-    try {
-      let res: any
-      if (type === 'morning') {
-        res = await aiService.getMorningCoachAdvice()
-      } else if (type === 'review') {
-        res = await aiService.getDailyReviewAdvice()
-      } else {
-        res = await aiService.getStrategicAdvice()
-      }
-      setCoachData(res)
-    } catch (err) {
-      console.error(err)
-      setCoachData({
-        error: true,
-        summary: 'AI Coach snapshot is temporarily unavailable.',
-        recommendations: [],
+    const advice = selectedCoachType === 'morning'
+      ? aiService.getMorningCoachAdvice()
+      : aiService.getDailyReviewAdvice()
+    advice
+      .then((data) => { if (active) setCoachData(data) })
+      .catch(() => {
+        if (active) setCoachData({
+          error: true,
+          summary: 'AI Coach snapshot is temporarily unavailable.',
+          recommendations: [],
+        })
       })
-    } finally {
-      setCoachLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    loadCoachAdvice(selectedCoachType)
+      .finally(() => { if (active) setCoachLoading(false) })
+    return () => { active = false }
   }, [selectedCoachType])
 
   useEffect(() => {
@@ -239,7 +245,11 @@ export default function Coach() {
   }, [])
 
   useEffect(() => {
-    if (isNearBottomRef.current) {
+    if (messages.length === 0 && !isTyping) {
+      isNearBottomRef.current = true
+      scrollContainerRef.current?.scrollTo({ top: 0 })
+      setShowScrollBottom(false)
+    } else if (isNearBottomRef.current) {
       scrollToBottom(true)
     }
   }, [messages, isTyping, scrollToBottom])
@@ -250,7 +260,7 @@ export default function Coach() {
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight
     const nearBottom = distanceFromBottom < 90
     isNearBottomRef.current = nearBottom
-    setShowScrollBottom(!nearBottom)
+    setShowScrollBottom(messages.length > 0 && !nearBottom)
   }
 
   // Auto-resize textarea
@@ -579,13 +589,12 @@ export default function Coach() {
         </div>
       </div>
 
-      {coachData && !coachData.error && (
+      {!isStrategicMode && coachData && !coachData.error && (
         <div className="p-3.5 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1]">
               Mode Insight
             </span>
-            {coachData.locked && <Lock size={11} className="text-amber-500" />}
           </div>
           <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
             {coachData.summary}
@@ -677,22 +686,20 @@ export default function Coach() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
             {/* Compact Mode Segmented Control */}
-            <div className="inline-flex items-center p-1 rounded-xl bg-[#EDF1FF] dark:bg-[#090D20]/80 border border-[#6C3BFF]/15 dark:border-white/10">
-              {(
-                [
-                  { id: 'morning', label: 'Morning', locked: false },
-                  { id: 'review', label: 'Review', locked: false },
-                  { id: 'strategic', label: 'Strategic', locked: true },
-                ] as const
-              ).map((m) => {
+            <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#EDF1FF] dark:bg-[#090D20]/80 border border-[#6C3BFF]/15 dark:border-white/10">
+              {COACH_MODES.map((m) => {
                 const active = selectedCoachType === m.id
                 return (
                   <button
                     key={m.id}
                     type="button"
-                    onClick={() => setSelectedCoachType(m.id)}
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedCoachType(m.id)
+                      scrollContainerRef.current?.scrollTo({ top: 0 })
+                    }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-all ${
                       active
                         ? 'bg-white dark:bg-[#151B38] text-[#6C3BFF] dark:text-[#00DDF1] shadow-sm'
@@ -700,7 +707,7 @@ export default function Coach() {
                     }`}
                   >
                     {m.label}
-                    {m.locked && <Lock size={10} />}
+                    {m.id === 'strategic' && strategicStatus?.eligible === false && <Lock size={10} aria-hidden="true" />}
                   </button>
                 )
               })}
@@ -742,24 +749,91 @@ export default function Coach() {
           onScroll={handleChatScroll}
           className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 relative"
         >
+          {isStrategicMode && (
+            <section aria-labelledby="strategic-mode-heading" className="max-w-3xl mx-auto rounded-2xl border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 bg-[#F7F8FF]/90 dark:bg-[#090D20]/65 p-4 space-y-3 text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+              <h2 id="strategic-mode-heading" className="flex items-center gap-2 font-semibold text-[#111735] dark:text-white">
+                <Sparkles size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" /> Strategic Mode
+              </h2>
+              {strategicStatusQuery.isPending ? (
+                <p role="status">Checking your unlock progress…</p>
+              ) : !strategicStatus ? (
+                <p role="alert">
+                  Could not load unlock progress.{' '}
+                  <button type="button" onClick={() => void strategicStatusQuery.refetch()} className="font-semibold underline">
+                    Try again
+                  </button>
+                </p>
+              ) : !strategicStatus.eligible ? (
+                <>
+                  <p className="font-semibold text-[#111735] dark:text-white">
+                    {strategicStatus.loggedDays} of {strategicStatus.requiredDays} days logged
+                  </p>
+                  <progress
+                    aria-label="Strategic Mode unlock progress"
+                    value={strategicStatus.loggedDays}
+                    max={strategicStatus.requiredDays}
+                    className="h-2 w-full accent-[#6C3BFF] dark:accent-[#00DDF1]"
+                  />
+                  <p>
+                    {strategicStatus.remainingDays === 1
+                      ? 'Log 1 more day to unlock pattern analysis.'
+                      : `Log ${strategicStatus.remainingDays} more days to unlock pattern analysis.`}{' '}
+                    Save a{' '}
+                    <Link href="/dashboard" className="font-semibold underline">Morning Check-in</Link>
+                    {' '}to count today.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Unlocked with {strategicStatus.loggedDays} logged days. Analyze patterns in your performance,
+                    focus, goals, and capability.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={strategicMutation.isPending || usageCount >= usageLimit}
+                    onClick={() => strategicMutation.mutate(undefined, { onSuccess: () => { void loadUsage() } })}
+                    className="px-3 py-2 zn-app-btn-primary font-semibold disabled:opacity-45"
+                  >
+                    {strategicMutation.isPending ? 'Analyzing…' : 'Run Strategic Analysis'}
+                  </button>
+                  {usageCount >= usageLimit && <p>You’ve reached today’s AI limit. Try again tomorrow.</p>}
+                  {strategicMutation.isError && <p role="alert">Could not run strategic analysis. Try again.</p>}
+                  {strategicAdvice && (
+                    <div role={strategicAdvice.error ? 'alert' : 'status'} className="pt-3 space-y-2 border-t border-[#6C3BFF]/10 dark:border-white/10">
+                      <p className="text-[#111735] dark:text-[#F8FAFF] leading-relaxed">{strategicAdvice.summary}</p>
+                      {[
+                        { title: 'Recommendations', items: strategicAdvice.recommendations },
+                        { title: 'Priority Actions', items: strategicAdvice.priorityActions },
+                      ].map(({ title, items }) => items.length > 0 && (
+                        <div key={title}>
+                          <h3 className="font-semibold">{title}</h3>
+                          <ul className="list-disc pl-4">
+                            {items.map((item, index) => <li key={index}>{item}</li>)}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
           {/* Collapsible Coach Mode Snapshot Banner */}
-          {coachData && (
+          {!isStrategicMode && (coachData || coachLoading) && (
             <div className="max-w-3xl mx-auto rounded-2xl border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 bg-[#F7F8FF]/90 dark:bg-[#090D20]/65 overflow-hidden">
               <button
                 type="button"
+                aria-expanded={auditExpanded}
                 onClick={() => setAuditExpanded((v) => !v)}
                 className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#111735] dark:text-white"
               >
                 <span className="flex items-center gap-2">
                   <Sparkles size={13} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
-                  <span className="uppercase tracking-wider">
-                    {selectedCoachType} Coach Snapshot
+                  <span>
+                    {selectedCoachType === 'morning' ? 'Morning' : 'Review'} Coach Snapshot
                   </span>
-                  {coachData.locked && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">
-                      Locked
-                    </span>
-                  )}
                 </span>
                 {auditExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>

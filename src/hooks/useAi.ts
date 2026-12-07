@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { aiService } from '@/services/ai-service';
 import { useAuth } from '@/context/AuthContext';
 
@@ -19,8 +19,26 @@ export function useMorningCoachQuery() {
   });
 }
 
+const strategicStatusKey = ['strategicCoachStatus'];
+
+export function useStrategicCoachStatus(enabled: boolean) {
+  const { authReady, user } = useAuth();
+  return useQuery({
+    queryKey: [...strategicStatusKey, user?.id],
+    queryFn: () => aiService.getStrategicStatus(),
+    enabled: enabled && authReady && !!user,
+  });
+}
+
 export function useStrategicCoachMutation() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (customQuestion: string) => aiService.getStrategicAdvice(customQuestion),
+    mutationFn: (customQuestion?: string) => aiService.getStrategicAdvice(customQuestion),
+    onSuccess: (advice) => {
+      if ('locked' in advice) {
+        queryClient.setQueryData([...strategicStatusKey, user?.id], advice.status);
+      }
+    },
   });
 }

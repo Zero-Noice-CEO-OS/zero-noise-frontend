@@ -8,6 +8,17 @@ export interface CoachAdviceResponse {
   response: string;
 }
 
+export interface StrategicStatus {
+  eligible: boolean;
+  loggedDays: number;
+  requiredDays: number;
+  remainingDays: number;
+}
+
+type StrategicAdvice =
+  | { locked: true; status: StrategicStatus }
+  | { summary: string; recommendations: string[]; priorityActions: string[]; error?: boolean };
+
 const getLocalDateString = () => {
   const d = new Date()
   const offset = d.getTimezoneOffset()
@@ -31,8 +42,13 @@ export const aiService = {
     return response.data;
   },
 
-  async getStrategicAdvice(customQuestion?: string): Promise<any> {
-    const response = await apiClient.post<any>('/ai/strategic', { customQuestion });
+  async getStrategicStatus(): Promise<StrategicStatus> {
+    const response = await apiClient.get<StrategicStatus>('/ai/strategic/status');
+    return response.data;
+  },
+
+  async getStrategicAdvice(customQuestion?: string): Promise<StrategicAdvice> {
+    const response = await apiClient.post<StrategicAdvice>('/ai/strategic', { customQuestion });
     return response.data;
   },
 
