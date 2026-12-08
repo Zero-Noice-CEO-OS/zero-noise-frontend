@@ -37,6 +37,7 @@
   --shadow-hover: var(--zn-shadow-hover);
   --shadow-modal: 0 25px 85px #06274446;
   min-height: 100svh;
+  overflow-x: clip;
   color: var(--zn-text);
   background:
     radial-gradient(ellipse at 54% 0%,var(--zn-ambient),transparent 49%) 0 0 / 100% 740px no-repeat,
