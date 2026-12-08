@@ -1,31 +1,12 @@
 {
-  "name": "zero-noise-ceo-os",
-  "version": "1.0.0",
+  "name": "zero-noise",
   "private": true,
+  "workspaces": ["apps/*", "packages/*"],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
-  },
-  "dependencies": {
-    "@tanstack/react-query": "^5.101.2",
-    "axios": "^1.18.1",
-    "framer-motion": "^12.42.2",
-    "lucide-react": "^0.378.0",
-    "next": "14.2.3",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "three": "0.180.0"
-  },
-  "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "@types/three": "0.180.0",
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.38",
-    "tailwindcss": "^3.4.3",
-    "typescript": "^5"
+    "dev": "npm run dev --workspace @zero-noise/web",
+    "build": "npm run build:web",
+    "build:web": "npm run build --workspace @zero-noise/web",
+    "start:mobile": "npm run start --workspace @zero-noise/mobile",
+    "typecheck:mobile": "npm run typecheck --workspace @zero-noise/mobile"
   }
 }

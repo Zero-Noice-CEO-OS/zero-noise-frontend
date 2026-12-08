@@ -1,0 +1,14 @@
+{
+  "name": "@zero-noise/api",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "axios": "^1.18.1",
+    "@zero-noise/auth": "*",
+    "@zero-noise/core": "*"
+  }
+}

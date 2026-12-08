@@ -1,0 +1,28 @@
+{
+  "cli": { "appVersionSource": "remote" },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://zero-noise-backend.onrender.com/api/v1",
+        "EXPO_PUBLIC_ENABLE_STORE_BILLING": "false"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://zero-noise-backend.onrender.com/api/v1",
+        "EXPO_PUBLIC_ENABLE_STORE_BILLING": "false"
+      }
+    },
+    "production": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://zero-noise-backend.onrender.com/api/v1",
+        "EXPO_PUBLIC_ENABLE_STORE_BILLING": "false"
+      }
+    }
+  }
+}

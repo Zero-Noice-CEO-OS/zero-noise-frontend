@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "ZERO NOISE",
+    "slug": "zero-noise",
+    "version": "1.0.0",
+    "scheme": "zeronoise",
+    "userInterfaceStyle": "automatic",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.zeronoise.ceoos"
+    },
+    "android": {
+      "package": "com.zeronoise.ceoos",
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive.png",
+        "backgroundColor": "#061220"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-dev-client",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "workspace"
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow ZERO NOISE to use the microphone for dictation.",
+          "speechRecognitionPermission": "Allow ZERO NOISE to turn your spoken words into a transcript."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo.png",
+          "imageWidth": 220,
+          "backgroundColor": "#edf6ff",
+          "dark": {
+            "backgroundColor": "#061220",
+            "image": "./assets/logo.png"
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1735613d-c6f7-4714-b604-ef2c332c3708"
+      }
+    },
+    "owner": "zeronoise"
+  }
+}

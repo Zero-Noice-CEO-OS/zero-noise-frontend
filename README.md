@@ -1,55 +1,33 @@
-# Zero Noise CEO OS — Frontend
+# ZERO NOISE
 
-A personal operating system for focus, growth, and execution. Built with Next.js 14, TypeScript, and Tailwind CSS.
+The client monorepo contains the Next.js website and a native Expo Router app. Both use the existing NestJS API. The API retains its separate repository and deployment.
 
-## Tech Stack
+## Development
 
-- **Framework:** Next.js 14 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Icons:** lucide-react
-- **Theme:** Light/Dark mode support
-
-## Getting Started
+Use Node.js 20.19.4 or newer and install from the repository root.
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run start:mobile
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+`npm run dev` opens the Next.js development server. `npm run start:mobile` starts Expo for Android and iOS. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local` to select a device-reachable HTTPS API. That API must include `POST /api/v1/auth/native/login` and `POST /api/v1/auth/native/refresh` for native sign-in and restart recovery. Use a test account and an API connected to a test database for acceptance checks. Never put credentials in `EXPO_PUBLIC_*` configuration.
 
-## Pages (16 Total)
+## Build and verify
 
-### Public (3)
-| # | Page | Route |
-|---|------|-------|
-| 1 | Landing | `/` |
-| 2 | Login | `/login` |
-| 3 | Signup | `/signup` |
+```bash
+npm run build:web
+npm run typecheck:mobile
+cd apps/mobile
+npx expo export --platform android --platform ios
+```
 
-### Protected (13)
-| # | Page | Route |
-|---|------|-------|
-| 4 | Dashboard | `/dashboard` |
-| 5 | Activities | `/activities` |
-| 6 | Skills | `/skills` |
-| 7 | Skill Detail | `/skills/[skillId]` |
-| 8 | Deep Work | `/deep-work` |
-| 9 | Goals | `/goals` |
-| 10 | Goal Details | `/goals/[id]` |
-| 11 | Edit Goal | `/goals/[id]/edit` |
-| 12 | Daily Review | `/reviews/daily` |
-| 13 | Weekly Review | `/reviews/weekly` |
-| 14 | Monthly Review | `/reviews/monthly` |
-| 15 | AI Coach | `/coach` |
-| 16 | Settings | `/settings` |
+The web export is `apps/web/out`. GitHub Pages still serves the same `/zero-noise-frontend/` routes and PWA. To install the PWA, open its `/mobile/` page in Chrome or Safari and use the browser's Home Screen installation option.
 
-## Design System
+Expo's export produces Android and iOS JavaScript bundles for verification. For signed builds, link `apps/mobile` to the intended EAS project, verify the Android package and iOS bundle identifiers, configure signing credentials, and build with the `preview` or `production` profile in `apps/mobile/eas.json`. The app registers the `zeronoise://` scheme through Expo Router. App and Universal Links for a hosted domain require association files and are separate from the custom scheme.
 
-- **Primary:** `#1F3A5F`
-- **Accent:** `#2E6F6E`
-- **Font:** Inter, system-ui
-- **Spacing:** 8px base unit
-- **Radius:** 8px cards/buttons, 12px modals
-- **Transitions:** 150ms ease
+## Maintenance
+
+See [MIGRATION.md](MIGRATION.md) for package responsibilities, API compatibility and the native acceptance checklist.
+See [PARITY.md](PARITY.md) for the current workflow comparison, push setup and release gates.

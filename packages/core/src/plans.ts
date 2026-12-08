@@ -1,0 +1,67 @@
+export const PRICING_TIERS = [
+  {
+    name: 'Free',
+    price: 0,
+    cycle: 'lifetime',
+    desc: 'Automatically assigned to every newly registered user.',
+    features: [
+      'Dashboard & Daily Logs',
+      'Activity Tracking',
+      'Weekly Reviews',
+      '5 AI prompts / day',
+      '5 Active Goals',
+    ],
+  },
+  {
+    name: 'Starter',
+    price: 499,
+    cycle: 'monthly',
+    desc: 'For early-stage founders beginning to track metrics.',
+    features: [
+      'Everything in Free',
+      'Unlimited Goals & Activities',
+      'Unlimited Deep Work tracking',
+      '20 AI prompts / day',
+      'Email Support',
+    ],
+  },
+  {
+    name: 'Founder Pro',
+    price: 4899,
+    cycle: 'yearly',
+    desc: 'Best Value for Growing Founders',
+    features: [
+      'Everything in Starter',
+      'Unlimited AI prompts',
+      'Capability Engine',
+      'AI Chat History & Reports',
+      'Priority Support',
+    ],
+  },
+  {
+    name: 'Founder Elite',
+    price: 18999,
+    cycle: '6-years',
+    desc: 'For High-Performance Leaders',
+    features: [
+      'Everything in Pro',
+      'Premium Analytics',
+      'Priority AI Queue',
+      'Early-Access Features',
+      'Exclusive Community',
+    ],
+  },
+  {
+    name: 'Lifetime Founder',
+    price: 32999,
+    cycle: 'lifetime',
+    desc: 'Pay Once. Own Forever.',
+    features: [
+      'Everything in Elite',
+      'Lifetime Access',
+      'No Recurring Payments',
+      'All Future Updates',
+      'VIP Support',
+    ],
+  },
+]

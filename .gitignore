@@ -3,6 +3,10 @@ node_modules
 out
 .DS_Store
 *.tsbuildinfo
+.expo
+dist
+apps/mobile/android
+apps/mobile/ios
 next-env.d.ts
 
 # Environment files
