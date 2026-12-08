@@ -209,3 +209,122 @@
   .zn-home[data-zn-decks] .zn-loop-data .zn-loop-score { padding: .26rem .55rem; gap: .28rem; }
   .zn-home[data-zn-decks] .zn-loop-data .zn-loop-quote { font-size: .76rem; padding: .35rem .55rem; }
 }
+
+/* A preloaded scenic plate stays behind the real canvas until its first frame. */
+.zn-home > .zn-environment-poster {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #34495e;
+}
+.zn-environment-poster img { object-fit: cover; object-position: 64% center; }
+.dark .zn-environment-poster img { filter: brightness(.82) saturate(.9); }
+.zn-home[data-zn-webgl] > .zn-environment-poster {
+  visibility: hidden;
+  transition: visibility 0s linear 380ms;
+}
+.zn-home > .zn-environment { transition-duration: 360ms; }
+.zn-home:has(> .zn-environment) > .zn-nav .zn-nav-shell {
+  background: color-mix(in srgb, var(--world-scrim) 92%, transparent);
+  border-bottom: 1px solid var(--world-edge);
+}
+.zn-home:has(> .zn-environment) :is(.zn-nav-links > a, .zn-nav-links > div > button, .zn-action--secondary) {
+  color: var(--world-ink);
+}
+.zn-home:has(> .zn-environment) main > section[id] { scroll-margin-top: 4.75rem; }
+.zn-home:has(> .zn-environment) .zn-hero {
+  --world-section-shade: linear-gradient(90deg, var(--world-scrim), color-mix(in srgb, var(--world-scrim) 66%, transparent) 33%, transparent 66%);
+}
+@media (max-width: 639px) {
+  .zn-home:has(> .zn-environment) .zn-hero {
+    --world-section-shade: linear-gradient(180deg, var(--world-scrim), color-mix(in srgb, var(--world-scrim) 78%, transparent) 31%, transparent 78%);
+  }
+}
+
+.zn-home .zn-cockpit-stage {
+  position: relative; isolation: isolate;
+  padding: clamp(1rem, 2vw, 1.75rem);
+  border: 1px solid var(--world-edge);
+  border-radius: clamp(.9rem, 2vw, 1.4rem);
+  background: linear-gradient(125deg, var(--world-glass), transparent 77%);
+}
+.zn-home .zn-cockpit-console { min-width: 0; margin: 0; }
+.zn-home .zn-cockpit-surface {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: clamp(.45rem, 1.2vw, .9rem);
+  border: 1px solid color-mix(in srgb, var(--world-clock) 65%, var(--world-edge));
+  border-radius: 1.15rem;
+  background: linear-gradient(150deg, var(--world-panel), var(--world-glass));
+  box-shadow: inset 0 1px #ffffff40, 0 .65rem 0 -.26rem var(--world-depth), 0 1.45rem 1.9rem #0a142a5c;
+}
+.zn-home .zn-cockpit-surface::after {
+  content: '';
+  position: absolute;
+  inset: auto 5% -.43rem;
+  height: .43rem;
+  border-radius: 0 0 70% 70%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, var(--world-clock), transparent);
+}
+.zn-home .zn-cockpit-surface .zn-cockpit-scene { display: none; }
+.zn-home .zn-cockpit-surface .zn-dashboard-content { min-block-size: 16rem; }
+.zn-home .zn-cockpit-tabs { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.zn-home .zn-cockpit-tab { min-width: 0; white-space: normal; justify-content: center; text-align: center; }
+.zn-home .zn-cockpit-tab svg { flex: none; }
+
+.zn-home .zn-plan-platform {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(.65rem, 1.45vw, 1.15rem) clamp(.45rem, 1.55vw, 1.25rem) clamp(1.45rem, 3vw, 2.15rem);
+  border: 1px solid var(--world-edge);
+  border-radius: clamp(1rem, 2vw, 1.45rem);
+  background: linear-gradient(180deg, transparent 40%, var(--world-glass) 100%);
+}
+.zn-home .zn-plan-platform::before,
+.zn-home .zn-plan-platform::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: auto 1.3% .13rem;
+  height: 2.55rem;
+  border: 1px solid var(--world-edge);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--world-panel), var(--world-depth));
+  box-shadow: 0 .8rem .65rem -.35rem #0c132268;
+}
+.zn-home .zn-plan-platform::after {
+  inset: auto 2% .76rem;
+  height: 1.8rem;
+  border-color: color-mix(in srgb, var(--world-clock) 55%, var(--world-edge));
+  background: radial-gradient(ellipse, var(--world-glass), var(--world-panel));
+  box-shadow: inset 0 1px #ffffff36, 0 1px .62rem color-mix(in srgb,var(--world-clock) 28%,transparent);
+}
+.zn-home .zn-plan-platform .zn-plan { position: relative; }
+.zn-home .zn-plan-platform .zn-plan::after {
+  content: ''; position: absolute; inset: auto 9% -.28rem; height: .26rem;
+  border-radius: 0 0 50% 50%;
+  background: color-mix(in srgb, var(--world-clock) 44%, var(--world-depth));
+}
+.zn-home [data-zn-surface][data-zn-glass] { background: var(--world-glass); border-color: var(--world-edge); }
+.zn-home[data-zn-decks] .zn-world-card[data-zn-rendered] { overflow: hidden; }
+.zn-home[data-zn-decks] section:not([data-zn-framed]) .zn-world-card:first-child,
+.zn-home[data-zn-decks] .zn-world-card[data-zn-active]:not([data-zn-rendered]) {
+  display: flex; flex-direction: column; justify-content: center; visibility: visible;
+  background: var(--world-panel); border: 1px solid var(--world-edge); border-radius: .9rem;
+}
+.zn-home[data-zn-decks] section:not([data-zn-framed]) .zn-world-card:first-child :is(.zn-world-card-copy, .zn-world-card-heading) { visibility: visible; }
+@media (max-width: 760px) {
+  .zn-environment-poster img { object-position: 75% center; }
+  .zn-home .zn-cockpit-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .zn-home .zn-cockpit-surface .zn-dashboard-content { min-block-size: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zn-home[data-zn-webgl] > .zn-environment-poster { transition: none; }
+}

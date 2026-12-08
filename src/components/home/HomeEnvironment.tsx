@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect, useRef } from 'react'
 import wordmark from '../../../public/images/zero-noise-home-wordmark.png'
+import firstFrame from '../../../public/images/architecture/home-first-frame.svg'
 import type { Chapter } from './scene-structures'
 
 export { wordmark }
@@ -10,9 +11,7 @@ export { wordmark }
 export function SceneSlot({ name, className = '' }: { name: Chapter; className?: string }) {
   return (
     <div className={`zn-scene-slot ${className}`} data-zn-scene={name} aria-hidden="true">
-      <div className="zn-scene-fallback">
-        {(name === 'hero' || name === 'final') && <Image src={wordmark} alt="" />}
-      </div>
+      {name !== 'hero' && name !== 'final' && <div className="zn-scene-fallback" />}
     </div>
   )
 }
@@ -57,6 +56,7 @@ export default function HomeEnvironment() {
         if (!disposed) destroy = startHomeScene(target, root)
       }).catch(() => {
         root.removeAttribute('data-zn-webgl')
+        root.removeAttribute('data-zn-decks')
       })
     })
     return () => {
@@ -70,5 +70,12 @@ export default function HomeEnvironment() {
     }
   }, [])
 
-  return <canvas ref={canvas} className="zn-environment" aria-hidden="true" />
+  return (
+    <>
+      <div className="zn-environment-poster" aria-hidden="true">
+        <Image src={firstFrame} alt="" fill priority sizes="100vw" unoptimized />
+      </div>
+      <canvas ref={canvas} className="zn-environment" aria-hidden="true" />
+    </>
+  )
 }

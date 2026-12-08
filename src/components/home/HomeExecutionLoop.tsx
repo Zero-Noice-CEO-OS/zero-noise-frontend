@@ -69,7 +69,7 @@ export default function HomeExecutionLoop() {
           </div>
         </RevealSection>
 
-        <RevealSection delay={0.12} className="zn-loop-figure">
+        <RevealSection className="zn-loop-figure">
           <SceneSlot name="loop" className="zn-loop-scene" />
           <div className="zn-loop-data">
             <div className="zn-loop-score" data-zn-surface="loop">

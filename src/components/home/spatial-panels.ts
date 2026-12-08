@@ -7,8 +7,7 @@ export type Journey = { section: HTMLElement; reading: HTMLElement; cards: HTMLE
 
 export function sampleJourney(scroll: number, start: number, end: number, count: number) {
   const unit = THREE.MathUtils.clamp((scroll - start) / Math.max(1, end - start), 0, 1) * count
-  const index = Math.min(count - 1, Math.floor(unit))
-  const progress = Math.min(count - 1, index + THREE.MathUtils.smoothstep(unit - index, .57, 1))
+  const progress = THREE.MathUtils.clamp(unit - .5, 0, count - 1)
   return { progress, active: Math.round(progress) }
 }
 
@@ -28,6 +27,7 @@ function cssProjection(quad: Quad, origin: DOMRect, width: number, height: numbe
   const dx1 = b.x - c.x, dx2 = d.x - c.x, dx3 = a.x - b.x + c.x - d.x
   const dy1 = b.y - c.y, dy2 = d.y - c.y, dy3 = a.y - b.y + c.y - d.y
   const determinant = dx1 * dy2 - dx2 * dy1
+  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1) return null
   const g = (dx3 * dy2 - dx2 * dy3) / determinant
   const h = (dx1 * dy3 - dx3 * dy1) / determinant
   return `matrix3d(${[
@@ -82,23 +82,26 @@ function updateControls({ section, cards, active }: Journey) {
 }
 
 export function createSpatialPanels(root: HTMLElement, architecture: Architecture) {
-  const boardCounts = new Map<Chapter, number>()
-  const boards = Array.from(root.querySelectorAll<HTMLElement>('[data-zn-surface]')).flatMap((element) => {
-    const chapter = element.dataset.znSurface as Chapter
+  const candidates = Array.from(root.querySelectorAll<HTMLElement>('[data-zn-surface]'))
+  const boards: { element: HTMLElement; chapter: Chapter; pane: Portal; mount: THREE.Vector3; rotation: THREE.Quaternion }[] = []
+  const registered = new Set<Chapter>()
+
+  function register(chapter: Chapter) {
+    if (registered.has(chapter)) return
     const region = architecture.regions.get(chapter)
-    const index = boardCounts.get(chapter) ?? 0
-    boardCounts.set(chapter, index + 1)
-    const pane = chapter === 'pricing' ? region?.portals[index] : region?.mainPanel
-    if (!pane) return []
-    pane.glass.material.color.set('#28394f')
-    pane.glass.material.opacity = .96
-    pane.glass.material.side = THREE.FrontSide
-    pane.glass.material.emissive.set('#101c32')
-    pane.glass.material.emissiveIntensity = .43
-    pane.edge.material.emissiveIntensity = .61
-    return [{ element, chapter, pane, mount: pane.group.position.clone(), rotation: pane.group.quaternion.clone() }]
-  })
-  for (const chapter of ['modules', 'loop', 'workflow', 'audience'] as const) {
+    if (!region) return
+    registered.add(chapter)
+    const element = candidates.find((candidate) => candidate.dataset.znSurface === chapter)
+    const pane = region.mainPanel
+    if (element && pane) {
+      pane.glass.material.color.set('#28394f')
+      pane.glass.material.opacity = .96
+      pane.glass.material.side = THREE.FrontSide
+      pane.glass.material.emissive.set('#101c32')
+      pane.glass.material.emissiveIntensity = .43
+      pane.edge.material.emissiveIntensity = .61
+      boards.push({ element, chapter, pane, mount: pane.group.position.clone(), rotation: pane.group.quaternion.clone() })
+    }
     architecture.regions.get(chapter)?.portals.forEach((pane) => {
       pane.glass.material.color.set('#2a3952')
       pane.glass.material.emissive.set('#141f36')
@@ -137,7 +140,7 @@ export function createSpatialPanels(root: HTMLElement, architecture: Architectur
       (face.top - face.bottom) * pane.group.scale.y / viewport.height)
     const x = viewport.left + viewport.width / 2 - width / 2
     const centerY = viewport.top + viewport.height / 2
-    const y = (reading ? THREE.MathUtils.clamp(centerY, height * .24, height * .79) : centerY) - height / 2
+    const y = centerY - height / 2
     target.position.copy(center).addScaledVector(normal, depth)
       .addScaledVector(side, -x * depth / projectionScale).addScaledVector(up, y * depth / projectionScale)
   }
@@ -163,7 +166,6 @@ export function createSpatialPanels(root: HTMLElement, architecture: Architectur
     } else {
       const board = boards.find(({ chapter }) => chapter === 'cockpit')
       if (chapter !== 'cockpit' || !board) return
-      if (board.element.style.transform) board.element.style.removeProperty('transform')
       const bounds = board.element.getBoundingClientRect()
       if (bounds.width < 40 || bounds.height < 40) return
       const face = faceBounds(board.pane)
@@ -191,16 +193,20 @@ export function createSpatialPanels(root: HTMLElement, architecture: Architectur
       const pane = panes[index]
       const current = index === journey.active
       const quad = pane && project(pane, camera, width, height, true)
-      const visible = Boolean(quad && reading.width && reading.height)
+      const transform = quad && reading.width && reading.height ? cssProjection(quad, reading, reading.width, reading.height) : null
+      const visible = Boolean(transform)
       card.toggleAttribute('data-zn-active', current)
       card.toggleAttribute('data-zn-rendered', visible)
-      card.setAttribute('aria-hidden', String(!current || !visible))
-      card.inert = !current || !visible
-      if (quad && visible) {
-        card.style.transform = cssProjection(quad, reading, reading.width, reading.height)
+      card.setAttribute('aria-hidden', String(!current))
+      card.inert = !current
+      if (transform) {
+        card.style.transform = transform
         const depth = aim.setFromMatrixPosition(pane.group.matrixWorld).applyMatrix4(camera.matrixWorldInverse).z
         card.style.zIndex = current ? '100' : String(Math.max(0, Math.floor(80 + depth * 2)))
         hitCards.push({ pane, index })
+      } else {
+        card.style.removeProperty('transform')
+        card.style.removeProperty('z-index')
       }
     })
   }
@@ -232,39 +238,39 @@ export function createSpatialPanels(root: HTMLElement, architecture: Architectur
     board.pane.group.visible = false
   }
 
-  function drawBoards(camera: THREE.PerspectiveCamera, width: number, height: number, chapter: Chapter, moving: boolean) {
+  function drawBoards(camera: THREE.PerspectiveCamera, width: number, height: number, chapter: Chapter) {
     boards.forEach((board) => {
       const { element, pane, mount } = board
       if (board.chapter !== chapter) {
         if (pane.group.visible) clearBoard(board)
         return
       }
-      if (element.style.transform) element.style.removeProperty('transform')
       const bounds = element.getBoundingClientRect()
       if (!bounds.width || !bounds.height || bounds.bottom < 0 || bounds.top > height) {
         clearBoard(board)
         return
       }
-      const fixedConsole = chapter === 'cockpit' && moving
-      if (!fixedConsole) fitDisplay(pane, mount, camera, bounds, width, height)
+      fitDisplay(pane, mount, camera, bounds, width, height)
       const quad = project(pane, camera, width, height)
       pane.group.visible = Boolean(quad)
-      element.toggleAttribute('data-zn-glass', Boolean(quad))
-      if (quad && fixedConsole) element.style.transform = cssProjection(quad, bounds, bounds.width, bounds.height)
+      element.toggleAttribute('data-zn-glass', Boolean(quad) && chapter !== 'cockpit')
     })
   }
 
   return {
+    register,
     frame,
-    draw(camera: THREE.PerspectiveCamera, width: number, height: number, chapter: Chapter, journey: Journey | null, moving: boolean) {
+    draw(camera: THREE.PerspectiveCamera, width: number, height: number, chapter: Chapter, journey: Journey | null) {
       hitCards = []
       if (previouslyActive?.section !== journey?.section) {
+        previouslyActive?.section.removeAttribute('data-zn-framed')
         previouslyActive?.cards.forEach(restoreCard)
+        journey?.section.setAttribute('data-zn-framed', '')
         selectedIndex = -1
       }
       previouslyActive = journey
       if (journey) drawJourney(camera, width, height, chapter, journey)
-      drawBoards(camera, width, height, chapter, moving)
+      drawBoards(camera, width, height, chapter)
     },
     pick(pointer: THREE.Vector2, camera: THREE.PerspectiveCamera) {
       if (!hitCards.length) return -1
@@ -273,6 +279,7 @@ export function createSpatialPanels(root: HTMLElement, architecture: Architectur
       return match ? hitCards.find(({ pane }) => pane.glass === match.object)?.index ?? -1 : -1
     },
     reset() {
+      previouslyActive?.section.removeAttribute('data-zn-framed')
       previouslyActive?.cards.forEach(restoreCard)
       previouslyActive = null
       selectedIndex = -1

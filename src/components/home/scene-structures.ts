@@ -332,6 +332,7 @@ export function createArchitecture(scene: THREE.Scene, materials: WorldMaterials
   scene.add(world)
   const waterTimes: { value: number }[] = []
   const regions = new Map<Chapter, Region>()
+  const districts: Region[] = []
   const walkway = ring(world, DISTRICT_RADIUS + 1.12, DISTRICT_RADIUS - 1.27, 0.31, -0.15, materials.limestone)
   walkway.castShadow = false
   lightTube(world, circle(DISTRICT_RADIUS + 1.03, 0.18, 0, 0, 128), materials.warmLight, 0.035, true)
@@ -345,6 +346,7 @@ export function createArchitecture(scene: THREE.Scene, materials: WorldMaterials
     world.add(group)
     const result: Region = { group, anchor, portals: [], update: () => {} }
     regions.set(chapter, result)
+    districts.push(result)
     return result
   }
 
@@ -378,151 +380,161 @@ export function createArchitecture(scene: THREE.Scene, materials: WorldMaterials
     mark.visible = true
   }
 
-  const growth = region('growth')
-  const promenade = growth.group
-  growth.mainPanel = portal(promenade, materials, 8, 1.7, -.6, .47, 4.1, 0, true, .10)
-  plinth(promenade, 5.5, -0.6, 0.18, 2.1, -0.50, materials.basalt)
-  ring(promenade, 5.4, 4.7, 0.26, 0.18, materials.limestone, 2.1, -0.50)
-  lightTube(promenade, circle(5.25, 0.49, 2.1, -0.50), materials.warmLight, 0.030, true)
-  vegetation(promenade, [[7.0,0.3,-1.0,1.7],[-2.5,0.3,-0.55,1.35],[3.4,0.2,-4.6,1.25]], 22, materials)
-  for (let index = 0; index < 5; index++) block(promenade, materials.concrete, 0.75, 0.65 + index * 0.31, 0.63, index * 0.88, (0.65 + index * 0.31) / 2 + 0.3, 0.14 - index * 0.51)
-
-  const campus = region('modules')
-  plinth(campus.group, 3.25, -0.55, 0.30, 2.4, -1.55, materials.concrete)
-  ring(campus.group, 7.82, 6.8, 0.64, 5.7, materials.concrete, 2.4, -1.55)
-  lightTube(campus.group, circle(6.99, 5.67, 2.4, -1.55), materials.warmLight, 0.037, true)
-  const arch = stoneArch(campus.group, 5.0, 5.45, 2.12, 0.61, 1.17, materials)
-  arch.position.set(2.35, 0.32, -4.45)
-  const campusCore = core(campus.group, materials, 2.24, 0.30, -1.27)
-  const campusBays: Point[] = [[-5.1,0,3.6],[-3.82,0,-1.1],[1.15,0,-6.25],[5.75,0,-4.25],[8,0,0.1],[6.13,0,4.05],[-0.15,0,5.45]]
-  const bays = new THREE.Group()
-  bays.position.set(2.35, 0, -1.35)
-  campus.group.add(bays)
-  const bayAngles: number[] = []
-  campusBays.forEach(([x, y, z], index) => {
-    const localX = x - bays.position.x
-    const localZ = z - bays.position.z
-    const originalIndex = [0, 1, 6, 2, 3, 4, 5][index]
-    const pane = pavilion(bays, materials, localX, y, localZ, originalIndex, originalIndex % 2 ? 3.05 : 3.44, 2.75 + (originalIndex % 3) * .36)
-    const angle = Math.atan2(localX, localZ)
-    bayAngles.push(index > 0 && angle > bayAngles[index - 1] ? angle - TAU : angle)
-    pane.group.parent!.rotation.y = angle
-    campus.portals.push(pane)
-    ribbon(bays, [[Math.sin(angle) * 2.8, .13, Math.cos(angle) * 2.8],
-      [localX / 2, .14, localZ / 2 + .2], [localX, .16, localZ - .18]], 1.04, .23, materials, materials.warmLight)
-  })
-  vegetation(campus.group, [[-5.9,0.03,-3.6,1.65],[8.2,0.1,4.4,1.53],[5.3,0.1,-7.5,1.43],[-4.2,0.1,5.7,1.2]], 21, materials)
-  campus.update = (time) => { campusCore.prism.rotation.y = time * 0.30; campusCore.mark.rotation.y = Math.sin(time * 0.41) * 0.23 }
-
-  const arena = region('loop')
-  arena.mainPanel = portal(arena.group, materials, 4.3, 1.23, 2.55, 2.4, -.45, 0, true, .10)
-  const centerX = 2.55
-  const centerZ = -0.45
-  plinth(arena.group, 3.0, -1, 0.98, centerX, centerZ, materials.concrete)
-  ring(arena.group, 7.6, 4.6, 0.59, 1.48, materials.concrete, centerX, centerZ)
-  ring(arena.group, 7.28, 6.91, 0.22, 2.06, materials.limestone, centerX, centerZ)
-  lightTube(arena.group, circle(7.18, 2.27, centerX, centerZ), materials.warmLight, 0.045, true)
-  lightTube(arena.group, circle(5.12, 2.10, centerX, centerZ), materials.violetLight, 0.048, true)
-  const arenaCore = core(arena.group, materials, centerX, 0.98, centerZ)
-  for (let index = 0; index < 18; index++) {
-    const angle = index / 18 * TAU
-    block(arena.group, materials.basalt, 0.46, 2.12, 0.58, centerX + 6.75 * Math.cos(angle), 0.53, centerZ + 6.75 * Math.sin(angle)).rotation.y = -angle
+  let rotateBays: ((progress: number, arrival: number) => void) | undefined
+  const regionsToBuild = {
+    growth() {
+      const growth = region('growth')
+      const promenade = growth.group
+      growth.mainPanel = portal(promenade, materials, 8, 1.7, -.6, .47, 4.1, 0, true, .10)
+      plinth(promenade, 5.5, -0.6, 0.18, 2.1, -0.50, materials.basalt)
+      ring(promenade, 5.4, 4.7, 0.26, 0.18, materials.limestone, 2.1, -0.50)
+      lightTube(promenade, circle(5.25, 0.49, 2.1, -0.50), materials.warmLight, 0.030, true)
+      vegetation(promenade, [[7.0,0.3,-1.0,1.7],[-2.5,0.3,-0.55,1.35],[3.4,0.2,-4.6,1.25]], 22, materials)
+      for (let index = 0; index < 5; index++) block(promenade, materials.concrete, 0.75, 0.65 + index * 0.31, 0.63, index * 0.88, (0.65 + index * 0.31) / 2 + 0.3, 0.14 - index * 0.51)
+    },
+    modules() {
+      const campus = region('modules')
+      plinth(campus.group, 3.25, -0.55, 0.30, 2.4, -1.55, materials.concrete)
+      ring(campus.group, 7.82, 6.8, 0.64, 5.7, materials.concrete, 2.4, -1.55)
+      lightTube(campus.group, circle(6.99, 5.67, 2.4, -1.55), materials.warmLight, 0.037, true)
+      const arch = stoneArch(campus.group, 5.0, 5.45, 2.12, 0.61, 1.17, materials)
+      arch.position.set(2.35, 0.32, -4.45)
+      const campusCore = core(campus.group, materials, 2.24, 0.30, -1.27)
+      const campusBays: Point[] = [[-5.1,0,3.6],[-3.82,0,-1.1],[1.15,0,-6.25],[5.75,0,-4.25],[8,0,0.1],[6.13,0,4.05],[-0.15,0,5.45]]
+      const bays = new THREE.Group()
+      bays.position.set(2.35, 0, -1.35)
+      campus.group.add(bays)
+      const bayAngles: number[] = []
+      campusBays.forEach(([x, y, z], index) => {
+        const localX = x - bays.position.x
+        const localZ = z - bays.position.z
+        const originalIndex = [0, 1, 6, 2, 3, 4, 5][index]
+        const pane = pavilion(bays, materials, localX, y, localZ, originalIndex, originalIndex % 2 ? 3.05 : 3.44, 2.75 + (originalIndex % 3) * .36)
+        const angle = Math.atan2(localX, localZ)
+        bayAngles.push(index > 0 && angle > bayAngles[index - 1] ? angle - TAU : angle)
+        pane.group.parent!.rotation.y = angle
+        campus.portals.push(pane)
+        ribbon(bays, [[Math.sin(angle) * 2.8, .13, Math.cos(angle) * 2.8],
+          [localX / 2, .14, localZ / 2 + .2], [localX, .16, localZ - .18]], 1.04, .23, materials, materials.warmLight)
+      })
+      vegetation(campus.group, [[-5.9,0.03,-3.6,1.65],[8.2,0.1,4.4,1.53],[5.3,0.1,-7.5,1.43],[-4.2,0.1,5.7,1.2]], 21, materials)
+      rotateBays = (progress, arrival) => {
+        const index = Math.floor(progress)
+        const yaw = THREE.MathUtils.lerp(bayAngles[index], bayAngles[index + 1] ?? bayAngles[index], progress - index)
+        bays.rotation.y = (.16 - yaw) * arrival
+      }
+      campus.update = (time) => { campusCore.prism.rotation.y = time * 0.30; campusCore.mark.rotation.y = Math.sin(time * 0.41) * 0.23 }
+    },
+    loop() {
+      const arena = region('loop')
+      arena.mainPanel = portal(arena.group, materials, 4.3, 1.23, 2.55, 2.4, -.45, 0, true, .10)
+      const centerX = 2.55
+      const centerZ = -0.45
+      plinth(arena.group, 3.0, -1, 0.98, centerX, centerZ, materials.concrete)
+      ring(arena.group, 7.6, 4.6, 0.59, 1.48, materials.concrete, centerX, centerZ)
+      ring(arena.group, 7.28, 6.91, 0.22, 2.06, materials.limestone, centerX, centerZ)
+      lightTube(arena.group, circle(7.18, 2.27, centerX, centerZ), materials.warmLight, 0.045, true)
+      lightTube(arena.group, circle(5.12, 2.10, centerX, centerZ), materials.violetLight, 0.048, true)
+      const arenaCore = core(arena.group, materials, centerX, 0.98, centerZ)
+      for (let index = 0; index < 18; index++) {
+        const angle = index / 18 * TAU
+        block(arena.group, materials.basalt, 0.46, 2.12, 0.58, centerX + 6.75 * Math.cos(angle), 0.53, centerZ + 6.75 * Math.sin(angle)).rotation.y = -angle
+      }
+      const arenaStops = [-2.52, -0.89, 0.64, 2.42]
+      arenaStops.forEach((a) => arena.portals.push(portal(arena.group, materials, 2.07, 1.72,
+        centerX + 6.35 * Math.cos(a), 2.16, centerZ + 6.35 * Math.sin(a), -a * 0.16, true)))
+      ribbon(arena.group, [[-5.2, 0.26, 10], [-4.1, 0.62, 8.0], [-1.9, 1.4, 6.2], [1.2, 2.11, 5.25]],
+        2.12, 0.48, materials, materials.warmLight)
+      waterTimes.push(createWaterfall(arena.group, 1.8, 1.51, 7.01, 1.65), createWaterfall(arena.group, 5.9, 1.62, 5.95, 1.0))
+      vegetation(arena.group, [[-2.65,.17,-3.2,1.55],[2,.97,-1.85,.81],[3.2,.96,.22,.7],[9.7,.18,2.1,1.1]], 38, materials)
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 8), materials.violetLight)
+      arena.group.add(beacon)
+      arena.update = (time, motion, stage, progress) => {
+        const angle = arenaStops[Math.max(0, stage)] + (motion ? 0.42 * Math.sin(time * 1.2) + progress * TAU : 0)
+        beacon.position.set(centerX + 5.12 * Math.cos(angle), 2.14, centerZ + 5.12 * Math.sin(angle))
+        arenaCore.prism.rotation.y = time * 0.20
+      }
+    },
+    workflow() {
+      const journey = region('workflow')
+      const terraces: Point[] = [[-5.5,0.5,6.0],[-1.5,1.1,6.0],[2.15,1.95,4.4],[5.8,2.55,2.65],
+        [5.9,3.1,-1.15],[2.7,3.92,-3.65],[-0.8,4.4,-5.1],[-4.55,4.93,-6.35]]
+      terraces.forEach(([x, y, z], index) => {
+        const width = index % 3 === 0 ? 1.67 : 1.50
+        plinth(journey.group, width, -0.7, y, x, z, materials.basalt)
+        plinth(journey.group, width * 1.025, y - 0.19, y + 0.09, x, z, materials.limestone)
+        lightTube(journey.group, circle(width * 0.93, y + 0.106, x, z, 24), materials.warmLight, 0.023, true)
+        journey.portals.push(portal(journey.group, materials, 1.37, 1.05, x, y + 0.11, z + 0.21, 0.05, true))
+        if (index < 7) {
+          const [nx, ny, nz] = terraces[index + 1]
+          ribbon(journey.group, [[x, y + 0.13, z], [(x + nx) / 2 + 0.14, (y + ny) / 2 + 0.12, (z + nz) / 2 + 0.41], [nx, ny + 0.13, nz]],
+            1.12, 0.20, materials, materials.violetLight)
+        }
+        if (index === 2 || index === 5) waterTimes.push(createWaterfall(journey.group, x + 0.36, y - 0.12, z + width * 0.92, 0.78))
+      })
+      const destination = terraces[7]
+      monument(journey.group, materials, destination[0], destination[1] + 0.08, destination[2] - 0.64, 0.40, true)
+      vegetation(journey.group, [[-6.5,.50,6.1,.92],[2.7,1.95,4.0,.89],[6.5,3.1,-1.5,1.15],[-1.4,4.4,-5.1,1.08]], 73, materials)
+    },
+    audience() {
+      const founders = region('audience')
+      plinth(founders.group, 8.55, -0.73, 0.22, 2.25, -0.47, materials.basalt)
+      plinth(founders.group, 5.35, 0.23, 0.60, 2.45, -0.14, materials.limestone)
+      ring(founders.group, 10.0, 7.20, 0.62, 6.94, materials.concrete, 2.28, -0.35)
+      lightTube(founders.group, circle(7.36, 6.87, 2.28, -0.35), materials.warmLight, 0.052, true)
+      for (const side of [-1, 1]) block(founders.group, materials.concrete, 0.94, 6.95, 2.05, 2.4 + side * 7.3, 3.45, -1.17)
+      lightTube(founders.group, circle(5.11, 0.615, 2.45, -0.14), materials.warmLight, 0.037, true)
+      const founderStops: Point[] = [[-0.28,0.62,0.1],[2.82,0.62,-0.48],[5.91,0.62,-0.24]]
+      founderStops.forEach(([x, y, z], index) => {
+        const aperture = portal(founders.group, materials, 2.47 + (index === 1 ? 0.22 : 0), 4.31 + (index === 1 ? 0.24 : 0), x, y, z, (1 - index) * 0.19)
+        founders.portals.push(aperture)
+        // Low platforms and warm interior beams give each glass opening a readable depth.
+        for (let level = 0; level < 3; level++) {
+          const deck = block(founders.group, materials.limestone, 1.68 - level * 0.32, 0.11, 0.92, x - 0.07, y + 0.35 + level * 0.32, z - 0.71)
+          deck.rotation.y = (index - 1) * 0.26
+        }
+        block(founders.group, materials.warmLight, 1.54, 0.038, 0.058, x, y + 1.45, z - 0.19)
+      })
+      vegetation(founders.group, [[-4.8,.12,2.7,2.03],[8.64,.12,-2.3,1.6],[-2.2,.22,-5.95,1.78],[6.3,.22,-5.8,1.4]], 67, materials)
+    },
+    cockpit() {
+      const cockpit = region('cockpit')
+      plinth(cockpit.group, 8.2, -0.43, 0.28, 2.3, -0.45, materials.basalt)
+      ring(cockpit.group, 10.4, 7.63, 0.73, 7.08, materials.concrete, 2.45, -0.65)
+      lightTube(cockpit.group, circle(7.70, 7.03, 2.45, -0.65), materials.warmLight, 0.046, true)
+      plinth(cockpit.group, 6.5, 0.28, 0.61, 3.2, -0.95, materials.limestone)
+      lightTube(cockpit.group, circle(6.24, 0.62, 3.2, -0.95), materials.violetLight, 0.055, true)
+      const console = portal(cockpit.group, materials, 9.3, 5.1, 2.66, 0.91, -0.60, -0.22, true, .30)
+      console.group.rotation.z = 0.045
+      cockpit.mainPanel = console
+      const board = block(cockpit.group, materials.trim, 9.30, 0.27, 1.01, 2.7, 0.67, -0.94)
+      board.rotation.y = -0.22
+      vegetation(cockpit.group, [[-6.22,.05,3.4,1.55],[9.0,.06,-3.95,2.1],[6.5,.4,-6,2.2]], 55, materials)
+      cockpit.update = (time, motion) => {
+        console.group.position.y = 0.91 + (motion ? Math.sin(time * 0.43) * 0.07 : 0)
+      }
+    },
   }
-  const arenaStops = [-2.52, -0.89, 0.64, 2.42]
-  arenaStops.forEach((a) => arena.portals.push(portal(arena.group, materials, 2.07, 1.72,
-    centerX + 6.35 * Math.cos(a), 2.16, centerZ + 6.35 * Math.sin(a), -a * 0.16, true)))
-  ribbon(arena.group, [[-5.2, 0.26, 10], [-4.1, 0.62, 8.0], [-1.9, 1.4, 6.2], [1.2, 2.11, 5.25]],
-    2.12, 0.48, materials, materials.warmLight)
-  waterTimes.push(createWaterfall(arena.group, 1.8, 1.51, 7.01, 1.65), createWaterfall(arena.group, 5.9, 1.62, 5.95, 1.0))
-  vegetation(arena.group, [[-2.65,.17,-3.2,1.55],[2,.97,-1.85,.81],[3.2,.96,.22,.7],[9.7,.18,2.1,1.1]], 38, materials)
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 8), materials.violetLight)
-  arena.group.add(beacon)
-  arena.update = (time, motion, stage, progress) => {
-    const angle = arenaStops[Math.max(0, stage)] + (motion ? 0.42 * Math.sin(time * 1.2) + progress * TAU : 0)
-    beacon.position.set(centerX + 5.12 * Math.cos(angle), 2.14, centerZ + 5.12 * Math.sin(angle))
-    arenaCore.prism.rotation.y = time * 0.20
+  function gallery(chapter: 'pricing' | 'faq') {
+      const gallery = region(chapter)
+      plinth(gallery.group, 8.4, -0.50, 0.32, 1.75, 0.12, materials.limestone)
+      ring(gallery.group, 9.1, 6.72, 0.52, 5.40, materials.concrete, 2.15, -0.95)
+      lightTube(gallery.group, circle(6.93, 5.35, 2.15, -0.95), materials.warmLight, 0.036, true)
+      for (let index = 0; index < 5; index++) {
+        const a = (index - 2) * 0.47
+        const x = 2.15 + Math.sin(a) * 7.1
+        const z = -Math.cos(a) * 6.6
+        block(gallery.group, materials.concrete, 0.48, 5.0, 0.67, x, 2.81, z)
+        }
+      if (chapter === 'faq') gallery.mainPanel = portal(gallery.group, materials, 9.5, 3.2, 1.9, .38, 1.6, 0, true, .15)
+      vegetation(gallery.group, [[-5.2,.12,2.8,1.55],[7.7,.12,2.95,1.4],[5.88,.16,-6.3,1.7]], chapter === 'faq' ? 62 : 53, materials)
   }
-
-  const journey = region('workflow')
-  const terraces: Point[] = [[-5.5,0.5,6.0],[-1.5,1.1,6.0],[2.15,1.95,4.4],[5.8,2.55,2.65],
-    [5.9,3.1,-1.15],[2.7,3.92,-3.65],[-0.8,4.4,-5.1],[-4.55,4.93,-6.35]]
-  terraces.forEach(([x, y, z], index) => {
-    const width = index % 3 === 0 ? 1.67 : 1.50
-    plinth(journey.group, width, -0.7, y, x, z, materials.basalt)
-    plinth(journey.group, width * 1.025, y - 0.19, y + 0.09, x, z, materials.limestone)
-    lightTube(journey.group, circle(width * 0.93, y + 0.106, x, z, 24), materials.warmLight, 0.023, true)
-    journey.portals.push(portal(journey.group, materials, 1.37, 1.05, x, y + 0.11, z + 0.21, 0.05, true))
-    if (index < 7) {
-      const [nx, ny, nz] = terraces[index + 1]
-      ribbon(journey.group, [[x, y + 0.13, z], [(x + nx) / 2 + 0.14, (y + ny) / 2 + 0.12, (z + nz) / 2 + 0.41], [nx, ny + 0.13, nz]],
-        1.12, 0.20, materials, materials.violetLight)
-    }
-    if (index === 2 || index === 5) waterTimes.push(createWaterfall(journey.group, x + 0.36, y - 0.12, z + width * 0.92, 0.78))
-  })
-  const destination = terraces[7]
-  monument(journey.group, materials, destination[0], destination[1] + 0.08, destination[2] - 0.64, 0.40, true)
-  vegetation(journey.group, [[-6.5,.50,6.1,.92],[2.7,1.95,4.0,.89],[6.5,3.1,-1.5,1.15],[-1.4,4.4,-5.1,1.08]], 73, materials)
-
-  const founders = region('audience')
-  plinth(founders.group, 8.55, -0.73, 0.22, 2.25, -0.47, materials.basalt)
-  plinth(founders.group, 5.35, 0.23, 0.60, 2.45, -0.14, materials.limestone)
-  ring(founders.group, 10.0, 7.20, 0.62, 6.94, materials.concrete, 2.28, -0.35)
-  lightTube(founders.group, circle(7.36, 6.87, 2.28, -0.35), materials.warmLight, 0.052, true)
-  for (const side of [-1, 1]) block(founders.group, materials.concrete, 0.94, 6.95, 2.05, 2.4 + side * 7.3, 3.45, -1.17)
-  lightTube(founders.group, circle(5.11, 0.615, 2.45, -0.14), materials.warmLight, 0.037, true)
-  const founderStops: Point[] = [[-0.28,0.62,0.1],[2.82,0.62,-0.48],[5.91,0.62,-0.24]]
-  founderStops.forEach(([x, y, z], index) => {
-    const aperture = portal(founders.group, materials, 2.47 + (index === 1 ? 0.22 : 0), 4.31 + (index === 1 ? 0.24 : 0), x, y, z, (1 - index) * 0.19)
-    founders.portals.push(aperture)
-    // Low platforms and warm interior beams give each glass opening a readable depth.
-    for (let level = 0; level < 3; level++) {
-      const deck = block(founders.group, materials.limestone, 1.68 - level * 0.32, 0.11, 0.92, x - 0.07, y + 0.35 + level * 0.32, z - 0.71)
-      deck.rotation.y = (index - 1) * 0.26
-    }
-    block(founders.group, materials.warmLight, 1.54, 0.038, 0.058, x, y + 1.45, z - 0.19)
-  })
-  vegetation(founders.group, [[-4.8,.12,2.7,2.03],[8.64,.12,-2.3,1.6],[-2.2,.22,-5.95,1.78],[6.3,.22,-5.8,1.4]], 67, materials)
-
-  const cockpit = region('cockpit')
-  plinth(cockpit.group, 8.2, -0.43, 0.28, 2.3, -0.45, materials.basalt)
-  ring(cockpit.group, 10.4, 7.63, 0.73, 7.08, materials.concrete, 2.45, -0.65)
-  lightTube(cockpit.group, circle(7.70, 7.03, 2.45, -0.65), materials.warmLight, 0.046, true)
-  plinth(cockpit.group, 6.5, 0.28, 0.61, 3.2, -0.95, materials.limestone)
-  lightTube(cockpit.group, circle(6.24, 0.62, 3.2, -0.95), materials.violetLight, 0.055, true)
-  const console = portal(cockpit.group, materials, 9.3, 5.1, 2.66, 0.91, -0.60, -0.22, true, .30)
-  console.group.rotation.z = 0.045
-  cockpit.mainPanel = console
-  const board = block(cockpit.group, materials.trim, 9.30, 0.27, 1.01, 2.7, 0.67, -0.94)
-  board.rotation.y = -0.22
-  vegetation(cockpit.group, [[-6.22,.05,3.4,1.55],[9.0,.06,-3.95,2.1],[6.5,.4,-6,2.2]], 55, materials)
-  cockpit.update = (time, motion) => {
-    console.group.position.y = 0.91 + (motion ? Math.sin(time * 0.43) * 0.07 : 0)
-  }
-
-  for (const chapter of ['pricing', 'faq'] as const) {
-    const gallery = region(chapter)
-    plinth(gallery.group, 8.4, -0.50, 0.32, 1.75, 0.12, materials.limestone)
-    ring(gallery.group, 9.1, 6.72, 0.52, 5.40, materials.concrete, 2.15, -0.95)
-    lightTube(gallery.group, circle(6.93, 5.35, 2.15, -0.95), materials.warmLight, 0.036, true)
-    for (let index = 0; index < 5; index++) {
-      const a = (index - 2) * 0.47
-      const x = 2.15 + Math.sin(a) * 7.1
-      const z = -Math.cos(a) * 6.6
-      block(gallery.group, materials.concrete, 0.48, 5.0, 0.67, x, 2.81, z)
-      if (chapter === 'pricing') gallery.portals.push(portal(gallery.group, materials, 1.57, 2.67, x + 0.66, 0.38, z + 0.22, a * .21, true, .12))
-    }
-    if (chapter === 'faq') gallery.mainPanel = portal(gallery.group, materials, 9.5, 3.2, 1.9, .38, 1.6, 0, true, .15)
-    vegetation(gallery.group, [[-5.2,.12,2.8,1.55],[7.7,.12,2.95,1.4],[5.88,.16,-6.3,1.7]], chapter === 'faq' ? 62 : 53, materials)
-  }
+  const builders = { ...regionsToBuild, pricing: () => gallery('pricing'), faq: () => gallery('faq') }
   regions.set('final', entrance)
-  const districts = Array.from(new Set(regions.values()))
 
-  function rotateCampus(progress: number, arrival: number) {
-    const index = Math.floor(progress)
-    const yaw = THREE.MathUtils.lerp(bayAngles[index], bayAngles[index + 1] ?? bayAngles[index], progress - index)
-    bays.rotation.y = (.16 - yaw) * arrival
+  function ensure(chapter: Chapter) {
+    if (chapter !== 'hero' && chapter !== 'final' && !regions.has(chapter)) builders[chapter]()
   }
-
   function update(angle: number, chapter: Chapter, selected: number, hovered: number, time: number, delta: number, motion: boolean, progress: number) {
     const focus = regions.get(chapter)
     const rate = motion ? 1 - Math.exp(-delta * 6.3) : 1
@@ -541,5 +553,5 @@ export function createArchitecture(scene: THREE.Scene, materials: WorldMaterials
     waterTimes.forEach((uniform) => { uniform.value = time })
   }
 
-  return { regions, update, rotateCampus, sharedGeometry: box }
+  return { regions, ensure, update, rotateCampus: (progress: number, arrival: number) => rotateBays?.(progress, arrival), sharedGeometry: box }
 }

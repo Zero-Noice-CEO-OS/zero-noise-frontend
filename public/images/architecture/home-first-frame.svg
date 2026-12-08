@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="18%" y2="100%"><stop stop-color="#263449"/><stop offset=".49" stop-color="#71869b"/><stop offset=".78" stop-color="#c6b3a8"/><stop offset="1" stop-color="#718497"/></linearGradient>
+ <linearGradient id="water" x2="0%" y2="100%"><stop stop-color="#5c7188"/><stop offset=".45" stop-color="#344e64"/><stop offset="1" stop-color="#122738"/></linearGradient>
+ <linearGradient id="stone" x2="90%" y2="100%"><stop stop-color="#2e3c50"/><stop offset=".38" stop-color="#536176"/><stop offset=".73" stop-color="#28384f"/><stop offset="1" stop-color="#18283b"/></linearGradient>
+ <linearGradient id="stoneFace" x2="100%" y2="78%"><stop stop-color="#8790a1"/><stop offset=".42" stop-color="#495873"/><stop offset="1" stop-color="#253750"/></linearGradient>
+ <linearGradient id="deck" x2="80%" y2="100%"><stop stop-color="#b5aaa0"/><stop offset=".6" stop-color="#77777b"/><stop offset="1" stop-color="#4b5360"/></linearGradient>
+ <linearGradient id="forest" x2="80%" y2="100%"><stop stop-color="#7e8f66"/><stop offset="1" stop-color="#293e3f"/></linearGradient>
+ <radialGradient id="mist"><stop stop-color="#ffcfac" stop-opacity=".7"/><stop offset="1" stop-color="#ffcfac" stop-opacity="0"/></radialGradient>
+ <pattern id="swell" width="240" height="38" patternUnits="userSpaceOnUse"><path d="M0 8c43-7 89 7 140 0s73 0 100 0M-55 25c51-6 100 5 142 0s107-6 159 2" fill="none" stroke="#cfddf2" stroke-opacity=".14" stroke-width="1.3"/></pattern>
+ <symbol id="tree" viewBox="0 0 180 160"><path d="M90 160l2-84 20-28m-20 55L61 67m32 34 51-25" fill="none" stroke="#635850" stroke-width="7" stroke-linecap="round"/><path d="M0 71l28-27 22 1-5-17 28-7L84 8l24 11 17-8 20 18 21 3-4 17 17 15-23 12-35-8-26 21-31-15-30 9z" fill="url(#forest)"/><path d="M30 45l23-1 18-20 23 11 23-16 29 16-29 12-20 8-39 6z" fill="#93a477" opacity=".55"/></symbol>
+</defs>
+<path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+<ellipse cx="1300" cy="343" rx="480" ry="274" fill="url(#mist)"/>
+<path d="M0 465l75-57 42 24 99-93 33 18 43-48 97 104 47-34 41 44 58-73 48 9 99-128 38 65 56 27 53 75 63-29 41-63 46 29 58-74 31 53 42-19 61 94 40-8 73-91 53 47 65-15 58 56 61-34 65 68v155H0z" fill="#63788e"/>
+<path d="M0 498l122-18 94 19 93-29 79-60 55 45 65-41 44 55 143-39 67 56 106-32 59 21 67-17 101 28 47-16 78 3 122-25 68 35 90-19v170H0z" fill="#3c5463"/>
+<path d="M0 513c251 34 377-13 565 4s255 26 460 1 400-11 575-2v384H0z" fill="url(#water)"/>
+<path d="M0 543h1600v357H0z" fill="url(#swell)"/>
+<path d="M687 0C761 150 1322 181 1600 38v85C1238 259 747 213 603 0z" fill="#233044"/>
+<path d="M621 0c144 173 650 230 979 92" fill="none" stroke="#e3c6a5" stroke-width="4" opacity=".84"/>
+<path d="M1514 111l48-18 38 8v534l-74 38z" fill="url(#stone)"/>
+<path d="M590 760c40-73 314-130 609-124 221 3 372 54 401 120v140H745z" fill="#172638"/>
+<ellipse cx="1152" cy="737" rx="459" ry="127" fill="url(#deck)"/>
+<path d="M763 788c134 63 511 81 734 5" fill="none" stroke="#ded8ef" stroke-width="3" opacity=".74"/>
+<path d="M924 231l24-46 487 11-57 150-255 275 201 3-34 99-409-1 24-116 246-269-219 2z" fill="#18283c" stroke="#748093" stroke-width="2"/>
+<path d="M925 229l41-65 446 10-60 150-251 273 235 4-42 99-390-2 20-95 251-281-222 7z" fill="url(#stoneFace)"/>
+<path d="M966 164l446 10 23 22-487-11-23 44zM905 697l389 3 30-76-34 99-409-1z" fill="#a2aabc" opacity=".52"/>
+<path d="M953 328l222-7-251 281m369 96-390-1" fill="none" stroke="#bbacec" stroke-width="2.6" opacity=".74"/>
+<path d="M964 631v70m42-72v72m42-75v77m44-77v77" fill="none" stroke="#ffe2ba" stroke-width="3.5"/>
+<use href="#tree" x="1388" y="409" width="161" height="165"/><use href="#tree" x="758" y="465" width="120" height="129"/><use href="#tree" x="535" y="414" width="179" height="190"/>
+<path d="M0 660l180-52 143 22 71-19 160 70 128 43-114 176H0z" fill="#263544"/>
+<path d="M0 734l205-46 158 2 166 77-130 133H0z" fill="#334653"/>
+<path d="M1300 781l174-9m-211 25 159-3m-248 18 192-5" fill="none" stroke="#f6d9b9" stroke-width="2.5" opacity=".7"/>
+</svg>

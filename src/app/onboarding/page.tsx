@@ -6,16 +6,14 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useAuth } from '@/context/AuthContext'
 import { ROLES } from '@/components/auth/roles'
-import WorkspaceThemeSwitch from '@/components/WorkspaceThemeSwitch'
-import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
+import AuthStage from '@/components/auth/AuthStage'
 import { ArrowRight, Check, User as UserIcon } from 'lucide-react'
 import { User } from '@/services/auth-service'
 import { userService } from '@/services/user-service'
-import '@/components/app-shell.css'
 
 const STEPS = ['Your profile', 'Priority skills', 'Your first goal', 'Your daily workflow']
-const CONTROL = 'zn-app-input w-full px-4 text-sm'
-const SECONDARY = 'zn-app-btn-secondary min-h-10 px-3 text-sm font-semibold'
+const CONTROL = 'zn-auth-input w-full px-4 text-sm'
+const SECONDARY = 'zn-auth-secondary min-h-10 px-3 text-sm font-semibold'
 const WORKFLOW = [
   ['Morning check-in', 'Review your goals and decide what matters most today.'],
   ['Deep work', 'Set aside focused time and link your session to a goal.'],
@@ -77,12 +75,9 @@ function OnboardingForm({ user }: { user: User }) {
   const errorMessage = isAxiosError(save.error) ? save.error.response?.data?.message : undefined
 
   return (
-    <main className="zn-app zn-setup">
-      <header className="zn-setup-header">
-        <ZeroNoiseLogo priority className="zn-workspace-logo" />
-        <WorkspaceThemeSwitch />
-      </header>
-      <section className="zn-app-card zn-setup-inner" aria-labelledby="onboarding-heading">
+    <AuthStage landmark="studio" bearing={1.12} layout="entry" step={step}
+      back={step > 0 ? { onClick: () => setStep(step - 1), label: 'Back to the previous step', disabled: save.isPending } : { href: '/', label: 'Back to home' }}>
+      <section className="zn-auth-card zn-auth-card-wide zn-onboarding-card" aria-labelledby="onboarding-heading">
         <div className="mb-6">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-[#425b76] dark:text-[#b5c9e2]">Step {step + 1} of {STEPS.length}</p>
@@ -96,7 +91,7 @@ function OnboardingForm({ user }: { user: User }) {
           </ol>
         </div>
 
-        <h1 id="onboarding-heading" tabIndex={-1} ref={heading} className="zn-app-heading mb-5 text-3xl sm:text-4xl font-bold">
+        <h1 id="onboarding-heading" tabIndex={-1} ref={heading} className="zn-auth-heading zn-auth-card-intro mb-5">
           {STEPS[step]}
         </h1>
 
@@ -157,7 +152,7 @@ function OnboardingForm({ user }: { user: User }) {
             {step === 3 && (
               <ol className="space-y-3">
                 {WORKFLOW.map(([title, description]) => (
-                  <li key={title} className="zn-app-card p-4">
+                  <li key={title} className="zn-setup-option p-4">
                     <h2 className="text-sm font-semibold">{title}</h2>
                     <p className="mt-1 text-sm text-[#425b76] dark:text-[#b5c9e2]">{description}</p>
                   </li>
@@ -172,14 +167,13 @@ function OnboardingForm({ user }: { user: User }) {
             </p>
           )}
           <div className="flex items-center gap-3">
-            {step > 0 && <button type="button" className={SECONDARY} disabled={save.isPending} onClick={() => setStep(step - 1)}>Back</button>}
-            <button type="submit" aria-busy={save.isPending} disabled={save.isPending || (step === 1 && !skills.length)} className="zn-app-btn-primary flex min-h-11 flex-1 items-center justify-center gap-2 px-4 text-sm font-semibold">
+            <button type="submit" aria-busy={save.isPending} disabled={save.isPending || (step === 1 && !skills.length)} className="zn-auth-btn-primary flex min-h-11 flex-1 items-center justify-center gap-2 px-4 text-sm font-semibold">
               {save.isPending ? 'Saving…' : step === STEPS.length - 1 ? 'Go to dashboard' : 'Continue'}
               {!save.isPending && <ArrowRight size={17} aria-hidden="true" />}
             </button>
           </div>
         </form>
       </section>
-    </main>
+    </AuthStage>
   )
 }

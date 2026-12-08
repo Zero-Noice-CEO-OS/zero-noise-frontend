@@ -12,7 +12,7 @@ import rockHeight from '../../../public/images/architecture/rock_01-displacement
 type Maps = { color: THREE.Texture; roughness: THREE.Texture; height: THREE.Texture }
 type Address = { src: string }
 
-function surfaceTexture(source: Address, color: boolean, anisotropy: number) {
+function surfaceTexture(source: Address, color: boolean, anisotropy: number, load: (task: () => void, color: boolean) => void, onTexture?: () => void) {
   const swatch = document.createElement('canvas')
   swatch.width = swatch.height = 1
   const context = swatch.getContext('2d')
@@ -24,18 +24,32 @@ function surfaceTexture(source: Address, color: boolean, anisotropy: number) {
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.anisotropy = anisotropy
   texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
-  new THREE.ImageLoader().load(source.src, (image) => {
-    texture.image = image
-    texture.needsUpdate = true
-  })
+  load(() => {
+    const image = new Image()
+    image.decoding = 'async'
+    image.fetchPriority = color ? 'auto' : 'low'
+    image.src = source.src
+    void image.decode().then(() => {
+      texture.image = image
+      texture.needsUpdate = true
+      onTexture?.()
+    }).catch(() => { /* The swatch remains usable when a texture cannot load. */ })
+  }, color)
   return texture
 }
 
-export function createSurfaceLibrary(anisotropy: number) {
+export function createSurfaceLibrary(anisotropy: number, streaming = false, onTexture?: () => void) {
+  const details: (() => void)[] = []
+  let disposed = false
+  function load(task: () => void, color: boolean) {
+    if (streaming && !color) details.push(task)
+    else task()
+  }
+  const changed = () => { if (!disposed) onTexture?.() }
   const make = (color: Address, roughness: Address, height: Address): Maps => ({
-    color: surfaceTexture(color, true, anisotropy),
-    roughness: surfaceTexture(roughness, false, anisotropy),
-    height: surfaceTexture(height, false, anisotropy),
+    color: surfaceTexture(color, true, anisotropy, load, changed),
+    roughness: surfaceTexture(roughness, false, anisotropy, load, changed),
+    height: surfaceTexture(height, false, anisotropy, load, changed),
   })
   const wall = make(wallColor, wallRoughness, wallHeight)
   const floor = make(floorColor, floorRoughness, floorHeight)
@@ -93,7 +107,10 @@ export function createSurfaceLibrary(anisotropy: number) {
     basalt: surface(rock, { color: '#666e72', roughness: .92 }, .82, .049),
     rock: surface(rock, { color: '#b9b6a7', roughness: .97 }, .71, .087),
     terrain: surface(rock, { color: '#e2e0d9', vertexColors: true, roughness: 1 }, .34, .16, .68),
+    loadDetails() { if (!disposed) details.splice(0).forEach((task) => task()) },
     dispose() {
+      disposed = true
+      details.length = 0
       for (const collection of [wall, floor, rock]) Object.values(collection).forEach((texture) => texture.dispose())
     },
   }

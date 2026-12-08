@@ -2,7 +2,6 @@
 
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { ActionLink } from './HomeAction'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard,
   Bot,
@@ -12,7 +11,6 @@ import {
   Sparkles,
   CheckCircle2,
 } from 'lucide-react'
-import { RevealSection } from './HomeMotion'
 import { SceneSlot } from './HomeEnvironment'
 
 type PreviewTab = 'cockpit' | 'coach' | 'skills' | 'deepwork'
@@ -45,8 +43,8 @@ export default function HomeProductPreview() {
 
   return (
     <section id="preview" className="zn-preview zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
-      <div className="max-w-[1280px] mx-auto space-y-10">
-        <RevealSection className="zn-section-intro zn-preview-intro">
+      <div className="zn-cockpit-stage max-w-[1280px] mx-auto">
+        <div className="zn-section-intro zn-preview-intro">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
             Product Experience Preview
           </span>
@@ -59,9 +57,9 @@ export default function HomeProductPreview() {
           <p className="text-sm sm:text-base text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
             Switch between core workspace modules to see how daily logs, deep work sprints, skill radars, and AI coaching fit together.
           </p>
-        </RevealSection>
+        </div>
 
-        <RevealSection delay={0.1} className="zn-cockpit-console">
+        <div className="zn-cockpit-console">
           <div className="zn-cockpit-surface" data-zn-surface="cockpit">
           <SceneSlot name="cockpit" className="zn-cockpit-scene" />
           <div className="zn-cockpit-rail">
@@ -98,7 +96,7 @@ export default function HomeProductPreview() {
           <div className="zn-dashboard-frame">
             <div className="zn-dashboard-window">
               {/* Mock Window Header */}
-              <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[#6C3BFF]/12 dark:border-white/10 bg-[#F7F8FF]/80 dark:bg-[#090D20]/80">
+              <div className="flex flex-wrap gap-2 items-center justify-between px-5 sm:px-7 py-4 border-b border-[#6C3BFF]/12 dark:border-white/10 bg-[#F7F8FF]/80 dark:bg-[#090D20]/80">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#6C3BFF]" />
                   <span className="w-2.5 h-2.5 rounded-full bg-[#5265F5]" />
@@ -114,14 +112,8 @@ export default function HomeProductPreview() {
 
               {/* Tab Content */}
               <div id="zn-preview-panel" role="tabpanel" aria-labelledby={`zn-preview-tab-${activeTab}`} tabIndex={0} className="zn-dashboard-content">
-                <AnimatePresence mode="wait">
                   {activeTab === 'cockpit' && (
-                    <motion.div
-                      key="cockpit"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
+                    <div
                       className="grid grid-cols-1 md:grid-cols-3 gap-5"
                     >
                       <div className="md:col-span-2 rounded-2xl p-5 bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/12 dark:border-white/10 space-y-4">
@@ -166,16 +158,11 @@ export default function HomeProductPreview() {
                         </div>
                         <ActionLink href="/features/daily-command-center" variant="quiet" icon={<ArrowRight size={15} />}>Learn about Command Center</ActionLink>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {activeTab === 'coach' && (
-                    <motion.div
-                      key="coach"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
+                    <div
                       className="grid grid-cols-1 md:grid-cols-2 gap-5"
                     >
                       <div className="rounded-2xl p-5 bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/12 dark:border-white/10 space-y-3">
@@ -212,16 +199,11 @@ export default function HomeProductPreview() {
                         </div>
                         <ActionLink href="/features/ai-coach" variant="quiet" icon={<ArrowRight size={15} />}>Explore AI Coach</ActionLink>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
 
                   {activeTab === 'skills' && (
-                    <motion.div
-                      key="skills"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
+                    <div
                       className="grid grid-cols-1 md:grid-cols-3 gap-5"
                     >
                       {[
@@ -247,16 +229,11 @@ export default function HomeProductPreview() {
                           </div>
                         </div>
                       ))}
-                    </motion.div>
+                    </div>
                   )}
 
                   {activeTab === 'deepwork' && (
-                    <motion.div
-                      key="deepwork"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
+                    <div
                       className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center"
                     >
                       <div className="flex items-center justify-center py-4">
@@ -281,14 +258,13 @@ export default function HomeProductPreview() {
                         </p>
                         <ActionLink href="/features/deep-work" variant="quiet" icon={<ArrowRight size={15} />}>Explore Deep Work</ActionLink>
                       </div>
-                    </motion.div>
+                    </div>
                   )}
-                </AnimatePresence>
               </div>
             </div>
           </div>
           </div>
-        </RevealSection>
+        </div>
       </div>
     </section>
   )

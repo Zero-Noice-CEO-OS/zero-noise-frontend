@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+'use client'
+
+import { useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
@@ -7,24 +9,56 @@ import ThemeSwitch from '@/components/public-site/ThemeSwitch'
 import type { SceneLocation } from '@/components/public-site/site-scene'
 import './auth.css'
 
+type BackControl =
+  | { href: string; label: string }
+  | { onClick: () => void; label: string; disabled?: boolean }
+
 type Props = SceneLocation & {
   step?: number
-  back?: { href: string; label: string }
+  back: BackControl
   children: ReactNode
 }
 
 export default function AuthStage({ landmark, bearing, layout, step, back, children }: Props) {
+  const stage = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = stage.current
+    const viewport = window.visualViewport
+    if (!element || !viewport) return
+
+    const resize = () => {
+      if (viewport.scale === 1) element.style.setProperty('--zn-auth-viewport', viewport.height + 'px')
+      else element.style.removeProperty('--zn-auth-viewport')
+    }
+
+    resize()
+    viewport.addEventListener('resize', resize)
+    return () => viewport.removeEventListener('resize', resize)
+  }, [])
+
+  const backContent = <><ChevronLeft size={17} aria-hidden="true" />Back</>
+
   return (
-    <main className="zn-auth zn-auth-stage" data-layout={layout}>
+    <div ref={stage} className="zn-auth zn-auth-stage">
       <SiteEnvironment landmark={landmark} bearing={bearing} layout={layout} step={step} />
-      <div className="zn-auth-stage-bar">
-        <div className="flex items-center gap-4">
-          <Link href="/" aria-label="ZERØNOISE Home"><ZeroNoiseLogo priority className="w-36 sm:w-44 h-auto" /></Link>
-          {back && <Link href={back.href} className="zn-auth-secondary inline-flex items-center gap-1 px-3 text-sm"><ChevronLeft size={16} />{back.label}</Link>}
+      <header className="zn-auth-stage-bar">
+        <div className="zn-auth-stage-brand">
+          <Link href="/" aria-label="ZERØNOISE Home">
+            <ZeroNoiseLogo priority className="zn-auth-logo" />
+          </Link>
+          {'href' in back ? (
+            <Link href={back.href} aria-label={back.label} className="zn-auth-back zn-auth-secondary">{backContent}</Link>
+          ) : (
+            <button type="button" onClick={back.onClick} disabled={back.disabled} aria-label={back.label} className="zn-auth-back zn-auth-secondary">
+              {backContent}
+            </button>
+          )}
         </div>
         <ThemeSwitch />
-      </div>
-      <div className="zn-auth-stage-body">{children}</div>
-    </main>
+      </header>
+      <main className="zn-auth-stage-body">{children}</main>
+      <footer className="zn-auth-footer">© 2026 Zero Noise CEO OS. All rights reserved.</footer>
+    </div>
   )
 }

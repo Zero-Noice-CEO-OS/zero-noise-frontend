@@ -4,7 +4,7 @@ import { ActionLink } from './HomeAction'
 import { SceneSlot } from './HomeEnvironment'
 import { Check, ArrowRight, Sparkles } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
-import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
+import { RevealSection } from './HomeMotion'
 import { PublicOrganizationCards } from '@/components/billing/OrganizationPricing'
 
 interface Plan {
@@ -117,10 +117,11 @@ export default function HomePricing() {
           </p>
         </RevealSection>
 
-        <StaggerGrid className="zn-plan-grid">
+        <div className="zn-plan-platform">
+          <div className="zn-plan-grid">
           {PRICING_PLANS.map((plan) => (
-            <StaggerItem key={plan.slug} className="zn-plan-item">
-              <article className="zn-plan" data-zn-surface="pricing" data-featured={Boolean(plan.tag)}>
+            <div key={plan.slug} className="zn-plan-item">
+              <article className="zn-plan" data-featured={Boolean(plan.tag)}>
                 <div className="zn-plan-identity">
                   {plan.tag && <p className="zn-plan-label"><Sparkles size={13} /> {plan.tag}</p>}
                   <h3 className="zn-heading">{plan.name}</h3>
@@ -141,9 +142,10 @@ export default function HomePricing() {
                   </ActionLink>
                 </div>
               </article>
-            </StaggerItem>
+            </div>
           ))}
-        </StaggerGrid>
+          </div>
+        </div>
         <PublicOrganizationCards />
       </div>
     </section>

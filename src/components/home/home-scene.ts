@@ -18,23 +18,22 @@ const views: Record<Chapter, View> = {
 }
 
 export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'default' })
-  if (!context) return
-
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   const coarse = window.matchMedia('(pointer: coarse)')
-  const compact = window.innerWidth <= 750
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: true })
+  const compact = window.innerWidth <= 750 || coarse.matches
+  const context = canvas.getContext('webgl2', { alpha: false, antialias: !compact, powerPreference: 'default' })
+  if (!context) return
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: false, antialias: !compact })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.02
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !compact && !reduced.matches
   renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(44, 1, 0.15, 260)
-  const materials = createMaterials(Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy()))
-  const landscape = createLandscape(renderer, scene, materials, compact, renderer.extensions.has('EXT_color_buffer_float'))
+  const materials = createMaterials(Math.min(compact ? 4 : 8, renderer.capabilities.getMaxAnisotropy()), true, schedule)
+  const landscape = createLandscape(renderer, scene, materials, compact, !compact && !reduced.matches && renderer.extensions.has('EXT_color_buffer_float'), false)
   const architecture = createArchitecture(scene, materials, compact)
   const panels = createSpatialPanels(root, architecture)
   const pointer = new THREE.Vector2()
@@ -48,7 +47,7 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     if (!section || !(name in chapterAngles)) return []
     const reading = section.querySelector<HTMLElement>('[data-zn-reading]')
     const cards = Array.from(section.querySelectorAll<HTMLElement>('[data-zn-card]'))
-    return [{ name, section, entry: 0, exit: 0, reading, cards }]
+    return [{ name, section, entry: 0, exit: 0, top: 0, size: 0, reading, cards }]
   })
   type Stop = typeof stops[number]
   if (!stops.length) return
@@ -65,16 +64,35 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
   let lost = false
   let visible = true
   let initialized = false
+  let idle = 0
+  let warmupTimer = 0
+  let renderUntil = 0
+  const allowDecks = window.scrollY < window.innerHeight
   let layoutDirty = true
   let current: Stop | undefined
-  let angle = 0
   let hovered = -1
   let hasPointer = false
   let pickingAllowed = false
   let decks = false
 
   function schedule() {
-    if (!frame && !lost && visible && !document.hidden) frame = requestAnimationFrame(draw)
+    if (!frame && !lost && visible && !document.hidden) frame = requestAnimationFrame(renderFrame)
+  }
+
+  function animate() {
+    renderUntil = performance.now() + 180
+    schedule()
+  }
+
+  function warmNextChapter() {
+    const next = stops.findIndex((stop) => stop === current) + 1
+    const chapter = stops[next]?.name
+    if (chapter) architecture.ensure(chapter)
+    if (!compact && !reduced.matches) {
+      materials.loadDetails()
+      if (quality > 1) landscape.enableReflections()
+      schedule()
+    }
   }
 
   function resize() {
@@ -85,17 +103,19 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     camera.aspect = Math.max(0.15, width / Math.max(1, height))
     camera.fov = camera.aspect < 1 ? THREE.MathUtils.lerp(68, 45, THREE.MathUtils.clamp((camera.aspect - 0.50) / 0.65, 0, 1)) : 43
     camera.updateProjectionMatrix()
-    decks = !reduced.matches && height >= (width < 640 ? 640 : 545)
-    root.toggleAttribute('data-zn-decks', decks && !lost)
+    const canProject = (initialized || window.scrollY < height) && allowDecks && !reduced.matches && !compact && width >= 900 && height >= 650
+    if (!initialized || decks) decks = canProject
+    if (initialized) root.toggleAttribute('data-zn-decks', decks && !lost)
     layoutDirty = true
     schedule()
   }
 
-  function measure() {
+  function measure(scrollY: number) {
     let previous = -1
-    const scrollY = window.scrollY
     stops.forEach((stop, index) => {
       const rect = stop.section.getBoundingClientRect()
+      stop.top = scrollY + rect.top
+      stop.size = rect.height
       const journey = decks && stop.cards.length > 0
       const sticky = journey ? stop.section.querySelector<HTMLElement>('.zn-journey-sticky') : null
       const start = journey ? scrollY + rect.top : scrollY + rect.top + rect.height * .45 - height * .47
@@ -106,32 +126,31 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     layoutDirty = false
   }
 
-  function stageAtScroll() {
-    const scroll = Math.max(0, window.scrollY)
+  function stageAtScroll(scroll: number) {
     const next = stops.findIndex((stop) => stop.entry > scroll)
     const from = next === -1 ? stops[stops.length - 1] : stops[Math.max(0, next - 1)]
     const to = next === -1 ? from : stops[next]
     const fraction = from === to ? 0 : THREE.MathUtils.clamp((scroll - from.exit) / Math.max(1, to.entry - from.exit), 0, 1)
-    return { from, to, fraction, scroll }
+    return { from, to, fraction }
   }
 
   function goToCard(stop: Stop, index: number) {
     if (!decks || !stop.cards.length || !Number.isFinite(index)) return
     const card = THREE.MathUtils.clamp(index, 0, stop.cards.length - 1)
-    const target = stop.entry + (card + .35) / stop.cards.length * (stop.exit - stop.entry)
+    const target = stop.entry + (card + .5) / stop.cards.length * (stop.exit - stop.entry)
     window.scrollTo({ top: target, behavior: 'smooth' })
     schedule()
   }
 
   function readPointer(event: PointerEvent | MouseEvent) {
-    const bounds = canvas.getBoundingClientRect()
-    pointerTarget.set(2 * (event.clientX - bounds.left) / bounds.width - 1, 1 - 2 * (event.clientY - bounds.top) / bounds.height)
+    if (width && height) pointerTarget.set(2 * event.clientX / width - 1, 1 - 2 * event.clientY / height)
   }
 
   function pointerMove(event: PointerEvent) {
     hasPointer = event.pointerType !== 'touch'
     if (!hasPointer) return
     readPointer(event)
+    renderUntil = performance.now() + 180
     pickingAllowed = event.target instanceof Element && !event.target.closest('button, a, input, [role="tabpanel"], header, footer')
     schedule()
   }
@@ -139,7 +158,7 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
   function pointerLeave() {
     hasPointer = pickingAllowed = false
     pointerTarget.set(0, 0)
-    schedule()
+    animate()
   }
 
   function click(event: MouseEvent) {
@@ -167,17 +186,31 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     stop.section.removeAttribute('data-zn-picking')
   }
 
+  function renderFrame(now: number) {
+    try {
+      draw(now)
+    } catch (error) {
+      frame = 0
+      lost = true
+      root.removeAttribute('data-zn-webgl')
+      root.removeAttribute('data-zn-decks')
+      panels.reset()
+      console.warn('The interactive homepage scene could not render.', error)
+    }
+  }
+
   function draw(now: number) {
     frame = 0
     if (lost || !width || !height || !visible || document.hidden) return
-    if (layoutDirty) measure()
+    const scroll = Math.max(0, window.scrollY)
+    if (layoutDirty) measure(scroll)
 
     const delta = last ? Math.min((now - last) / 1000, 0.07) : 1 / 60
     last = now
     if (!reduced.matches) time += delta
     const easing = reduced.matches ? 1 : 1 - Math.exp(-delta * 7.0)
-    const { from, to, fraction, scroll } = stageAtScroll()
-    const blend = THREE.MathUtils.smoothstep(fraction, 0.19, 0.86)
+    const { from, to, fraction } = stageAtScroll(scroll)
+    const blend = THREE.MathUtils.smoothstep(fraction, 0.06, 0.94)
     const active = blend < 0.5 ? from : to
 
     if (active !== current) {
@@ -186,13 +219,14 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
       hovered = -1
     }
 
-    const targetAngle = THREE.MathUtils.lerp(chapterAngles[from.name], chapterAngles[to.name], blend)
-    angle = initialized ? THREE.MathUtils.lerp(angle, targetAngle, easing) : targetAngle
-    pointer.lerp(pointerTarget, easing)
-    dusk = THREE.MathUtils.lerp(dusk, Number(dark), easing)
+    architecture.ensure(active.name)
+    panels.register(active.name)
+    if (to !== active && fraction > .12) architecture.ensure(to.name)
+    const angle = THREE.MathUtils.lerp(chapterAngles[from.name], chapterAngles[to.name], blend)
+    pointer.lerp(pointerTarget, now < renderUntil ? easing : 1)
+    dusk = Number(dark)
 
-    const rect = active.section.getBoundingClientRect()
-    const sectionProgress = THREE.MathUtils.clamp((height * 0.73 - rect.top) / Math.max(rect.height, 1), 0, 1)
+    const sectionProgress = THREE.MathUtils.clamp((height * .73 + scroll - active.top) / Math.max(active.size, 1), 0, 1)
     const journey: Journey | null = decks && active.reading && active.cards.length
       ? { section: active.section, reading: active.reading, cards: active.cards,
         ...sampleJourney(scroll, active.entry, active.exit, active.cards.length) }
@@ -212,8 +246,7 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     const mobile = width <= 640
     const tablet = width > 640 && width <= 1023
     const distance = mix('distance') + (mobile ? 2.85 : tablet ? 1.25 : 0)
-    const approach = active.name === 'hero' ? (1 - Math.exp(-time * 1.0)) * (mobile ? 0.29 : 0.85) : 0
-    const trackDepth = distance - approach + Math.sin(blend * Math.PI) * 1.35
+    const trackDepth = distance + Math.sin(blend * Math.PI) * 1.35
     const cameraOffset = mix('aim') - (mobile ? 0.1 : 0.78)
     const parallax = moving && !coarse.matches ? 1 : 0
     const residence = journey ? THREE.MathUtils.clamp((scroll - active.entry) / Math.max(1, active.exit - active.entry), 0, 1) : 0
@@ -225,13 +258,12 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
     camera.position.copy(destination)
     camera.lookAt(gaze)
     scene.updateMatrixWorld(true)
-    const frameWeight = active === from ? 1 - THREE.MathUtils.smoothstep(fraction, .08, .42)
+    const framesJourney = journey && scroll >= active.entry && scroll <= active.exit
+    const frameWeight = framesJourney || active.name === 'cockpit' ? 1 : active === from ? 1 - THREE.MathUtils.smoothstep(fraction, .08, .42)
       : THREE.MathUtils.smoothstep(fraction, .60, .98)
     if (journey || (active.name === 'cockpit' && moving)) panels.frame(camera, width, height, active.name, journey, frameWeight)
     camera.updateMatrixWorld()
-    initialized = true
-
-    panels.draw(camera, width, height, active.name, journey, moving)
+    panels.draw(camera, width, height, active.name, journey)
     if (hasPointer && pickingAllowed && journey) {
       const found = panels.pick(pointerTarget, camera)
       if (found !== hovered) {
@@ -245,7 +277,16 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
 
     landscape.update(camera, time, dusk)
     renderer.render(scene, camera)
-    if (moving) {
+    if (!initialized) {
+      initialized = true
+      root.setAttribute('data-zn-webgl', '')
+      root.toggleAttribute('data-zn-decks', decks)
+      layoutDirty = true
+      schedule()
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(warmNextChapter, { timeout: 1800 })
+      else warmupTimer = window.setTimeout(warmNextChapter, 700)
+    }
+    if (moving && now < renderUntil) {
       slowFrames = delta > 0.039 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
       if (slowFrames > 22 && quality > 1) {
         quality = 1
@@ -271,7 +312,7 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
 
   function contextRestored() {
     lost = false
-    root.setAttribute('data-zn-webgl', '')
+    initialized = false
     resize()
   }
 
@@ -286,12 +327,12 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
   visibility.observe(root)
   const theme = new MutationObserver(() => {
     dark = document.documentElement.classList.contains('dark')
-    schedule()
+    animate()
   })
   theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 
   window.addEventListener('resize', resize)
-  window.addEventListener('scroll', schedule, { passive: true })
+  window.addEventListener('scroll', animate, { passive: true })
   document.addEventListener('visibilitychange', schedule)
   root.addEventListener('pointermove', pointerMove, { passive: true })
   root.addEventListener('pointerleave', pointerLeave)
@@ -302,16 +343,17 @@ export function startHomeScene(canvas: HTMLCanvasElement, root: HTMLElement) {
   canvas.addEventListener('webglcontextlost', contextLost)
   canvas.addEventListener('webglcontextrestored', contextRestored)
 
-  root.setAttribute('data-zn-webgl', '')
   resize()
 
   return () => {
     if (frame) cancelAnimationFrame(frame)
+    if (idle) window.cancelIdleCallback(idle)
+    if (warmupTimer) clearTimeout(warmupTimer)
     layout.disconnect()
     visibility.disconnect()
     theme.disconnect()
     window.removeEventListener('resize', resize)
-    window.removeEventListener('scroll', schedule)
+    window.removeEventListener('scroll', animate)
     document.removeEventListener('visibilitychange', schedule)
     root.removeEventListener('pointermove', pointerMove)
     root.removeEventListener('pointerleave', pointerLeave)

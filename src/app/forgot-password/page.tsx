@@ -121,8 +121,7 @@ export default function PasswordRecoveryPage() {
 
   return (
     <AuthStage landmark={landmark} bearing={.68} layout="entry" step={step} back={{ href: '/login', label: 'Back to Sign In' }}>
-      <div className="zn-auth-recovery">
-        <section className="zn-auth-card zn-auth-recovery-card" aria-labelledby="forgot-password-title" aria-busy={loading}>
+      <section className="zn-auth-card zn-auth-recovery-card" aria-labelledby="forgot-password-title" aria-busy={loading}>
           <span className="zn-auth-stage-icon"><StageIcon size={23} aria-hidden="true" /></span>
           <h1 ref={heading} tabIndex={-1} id="forgot-password-title" className="zn-auth-heading">{title}</h1>
           {errorMsg && (
@@ -184,7 +183,9 @@ export default function PasswordRecoveryPage() {
                 <strong className="text-[#12233b] dark:text-white">{resetEmail}</strong> for a 6-digit code.
               </p>
 
-              <OtpInput value={otpCode} onChange={setOtpCode} length={6} disabled={loading} />
+              <div className="zn-auth-otp">
+                <OtpInput value={otpCode} onChange={setOtpCode} length={6} disabled={loading} />
+              </div>
 
               <div className="text-center text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
                 {otpTimer > 0 ? (
@@ -313,8 +314,7 @@ export default function PasswordRecoveryPage() {
               </button>
             </div>
           )}
-        </section>
-      </div>
+      </section>
     </AuthStage>
   )
 }

@@ -46,7 +46,7 @@ export default function HomeFaq() {
           <ActionLink href="/faq" variant="quiet" icon={<ArrowRight size={15} />}>View All FAQs</ActionLink>
         </RevealSection>
 
-        <RevealSection delay={0.1} className="zn-faq-list" data-zn-surface="faq">
+        <RevealSection className="zn-faq-list" data-zn-surface="faq">
           {FAQS.map((faq, idx) => {
             const isOpen = activeIndex === idx
             return (

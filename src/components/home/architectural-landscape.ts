@@ -7,8 +7,8 @@ import { createVegetationMaterials, placeVegetation } from './vegetation'
 export const TAU = Math.PI * 2
 export const DISTRICT_RADIUS = 43
 
-export function createMaterials(anisotropy: number) {
-  const surfaces = createSurfaceLibrary(anisotropy)
+export function createMaterials(anisotropy: number, streaming = false, onTexture?: () => void) {
+  const surfaces = createSurfaceLibrary(anisotropy, streaming, onTexture)
   const foliage = createVegetationMaterials()
   const trim = new THREE.MeshPhysicalMaterial({ color: '#6f777d', roughness: .38, metalness: .83, anisotropy: .43, clearcoat: .21 })
   const joint = new THREE.MeshStandardMaterial({ color: '#454541', roughness: .96 })
@@ -118,7 +118,7 @@ export function createWaterfall(parent: THREE.Group, x: number, top: number, z: 
   return material.uniforms.uTime
 }
 
-function reflectiveWater(mobile: boolean) {
+function reflectiveWater(mobile: boolean, lightPass = false) {
   const vertexShader = `
     uniform mat4 textureMatrix;
     varying vec4 mirrorUv;
@@ -168,13 +168,13 @@ function reflectiveWater(mobile: boolean) {
     }
   `
   return new Reflector(new THREE.PlaneGeometry(370, 370), {
-    textureWidth: mobile ? 256 : 640, textureHeight: mobile ? 192 : 384, clipBias: 0.0013, multisample: 0,
+    textureWidth: mobile ? 256 : lightPass ? 512 : 640, textureHeight: mobile ? 192 : lightPass ? 288 : 384, clipBias: 0.0013, multisample: 0,
     shader: { uniforms: { color: { value: new THREE.Color('#67839b') }, tDiffuse: { value: null }, textureMatrix: { value: new THREE.Matrix4() },
       uTime: { value: 0 }, uDusk: { value: 0 } }, vertexShader, fragmentShader },
   })
 }
 
-export function createLandscape(renderer: THREE.WebGLRenderer, scene: THREE.Scene, materials: WorldMaterials, compact: boolean, reflections: boolean) {
+export function createLandscape(renderer: THREE.WebGLRenderer, scene: THREE.Scene, materials: WorldMaterials, compact: boolean, reflections: boolean, environmentProbes = true) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(205, 32, 18), new THREE.ShaderMaterial({
     vertexShader: skyVertex, fragmentShader: skyFragment, side: THREE.BackSide, depthWrite: false,
     uniforms: { uTime: { value: 0 }, uDusk: { value: 0 } },
@@ -185,31 +185,38 @@ export function createLandscape(renderer: THREE.WebGLRenderer, scene: THREE.Scen
     mountainRange(81, 25, 97, 18.7, compact, materials.terrain),
     mountainRange(118, 32, 52, 26, compact, materials.terrain))
 
-  const probe = new THREE.Scene()
-  const probeSky = sky.clone()
-  probe.add(probeSky)
-  const generator = new THREE.PMREMGenerator(renderer)
-  sky.material.uniforms.uDusk.value = .22
-  const daylight = reflections ? generator.fromScene(probe, .022, .20, 260) : null
-  sky.material.uniforms.uDusk.value = .93
-  const blueHour = reflections ? generator.fromScene(probe, .022, .20, 260) : null
-  generator.dispose()
-  sky.material.uniforms.uDusk.value = 0
+  let daylight: THREE.WebGLRenderTarget | null = null
+  let blueHour: THREE.WebGLRenderTarget | null = null
+  if (reflections && environmentProbes) {
+    const probe = new THREE.Scene()
+    probe.add(sky.clone())
+    const generator = new THREE.PMREMGenerator(renderer)
+    sky.material.uniforms.uDusk.value = .22
+    daylight = generator.fromScene(probe, .022, .20, 260)
+    sky.material.uniforms.uDusk.value = .93
+    blueHour = generator.fromScene(probe, .022, .20, 260)
+    generator.dispose()
+    sky.material.uniforms.uDusk.value = 0
+  }
   scene.environment = daylight?.texture ?? null
 
-  const reflector = reflections ? reflectiveWater(compact) : null
-  const stillWater = reflector ? null : new THREE.Mesh(
+  const reflector = reflections ? reflectiveWater(compact, !environmentProbes) : null
+  const stillWater = reflector && environmentProbes ? null : new THREE.Mesh(
     new THREE.PlaneGeometry(370, 370),
     new THREE.MeshPhysicalMaterial({ color: '#526d87', roughness: 0.29, metalness: 0.38, clearcoat: 0.8 }),
   )
   const water = reflector ?? stillWater!
-  water.rotation.x = -Math.PI / 2
-  water.position.y = -0.31
-  scene.add(water)
+  for (const surface of [reflector, stillWater]) {
+    if (!surface) continue
+    surface.rotation.x = -Math.PI / 2
+    surface.position.y = -0.31
+    scene.add(surface)
+  }
+  if (reflector && stillWater) reflector.visible = false
 
   const key = new THREE.DirectionalLight('#ffc589', 3.8)
   key.castShadow = true
-  key.shadow.mapSize.setScalar(compact ? 768 : 1536)
+  key.shadow.mapSize.setScalar(environmentProbes ? (compact ? 768 : 1536) : (compact ? 512 : 1024))
   key.shadow.radius = 2.9
   key.shadow.camera.left = key.shadow.camera.bottom = -20
   key.shadow.camera.right = key.shadow.camera.top = 20
@@ -272,6 +279,12 @@ export function createLandscape(renderer: THREE.WebGLRenderer, scene: THREE.Scen
       blueHour?.dispose()
       materials.foliage.depth.dispose()
       materials.dispose()
+    },
+    enableReflections() {
+      if (reflector && stillWater) {
+        stillWater.visible = false
+        reflector.visible = true
+      }
     },
     reduceReflectionResolution() {
       reflector?.getRenderTarget().setSize(compact ? 192 : 384, compact ? 144 : 256)

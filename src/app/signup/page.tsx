@@ -2,11 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
-  ChevronLeft,
   Mail,
   LockKeyhole,
   Eye,
@@ -14,12 +12,9 @@ import {
   Check,
   ArrowRight,
 } from 'lucide-react'
-import SiteEnvironment from '@/components/public-site/SiteEnvironment'
-import ThemeSwitch from '@/components/public-site/ThemeSwitch'
 import { useSignupMutation } from '@/hooks/useAuth'
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
-import '@/components/auth/auth.css'
-import AuthVisualPanel from '@/components/auth/AuthVisualPanel'
+import AuthStage from '@/components/auth/AuthStage'
 import { ROLES } from '@/components/auth/roles'
 
 const FALLBACK_TIMEZONES = [
@@ -72,335 +67,284 @@ export default function Signup() {
   }
 
   return (
-    <div className="zn-auth zn-auth-layout">
-      <SiteEnvironment landmark="studio" bearing={1.12} layout="entry" step={step - 1} />
-      {/* Left Split Panel (Desktop & TV) */}
-      <AuthVisualPanel
-        headline="Build your personal"
-        highlightedWord="growth engine."
-        description="Configure your focus slots, score daily energy indicators, monitor skill radars, and align operational tasks with high-level priorities."
-        badgeLabel={`Step ${step} of 2`}
-        cardTitle="Setup Wizard"
-        cardBody={
-          step === 1
-            ? 'Initialize your dashboard by providing your account details. No credit card required during setup.'
-            : 'Select the role that best describes you to personalize your Zero Noise CEO OS workspace.'
-        }
-      />
-
-      {/* Right Panel: Registration & Role Selection */}
-      <main className="zn-auth-main flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 relative min-h-screen lg:min-h-0 overflow-y-auto">
-        {/* Top Bar: Back & Theme Toggle */}
-        <div className="flex items-center justify-between gap-4 z-20">
-          <button
-            type="button"
-            onClick={() => (step === 2 ? setStep(1) : router.push('/'))}
-            className="zn-auth-secondary inline-flex items-center gap-1.5 text-xs sm:text-sm"
+    <AuthStage landmark="studio" bearing={1.12} layout="entry" step={step - 1}
+      back={{ onClick: () => (step === 2 ? setStep(1) : router.push('/')), label: step === 2 ? 'Back to account information' : 'Back to home' }}>
+    <motion.div
+      layout={!prefersReduced}
+      className="zn-auth-card zn-auth-card-wide"
+    >
+      {/* Step Progress Indicator */}
+      <nav aria-label="Registration steps" className="zn-auth-progress flex items-center justify-between gap-3 mb-7 pb-5 border-b border-[#2563d9]/12 dark:border-white/10">
+        <div aria-current={step === 1 ? 'step' : undefined} className="flex items-center gap-2.5">
+          <span
+            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+              step > 1
+                ? 'bg-[#36d7ff] text-[#071120]'
+                : 'bg-gradient-to-br from-[#2563d9] to-[#4f7cff] text-white'
+            }`}
           >
-            <ChevronLeft size={16} /> Back
-          </button>
-
-          <ThemeSwitch />
+            {step > 1 ? <Check size={14} /> : '1'}
+          </span>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
+            Account Info
+          </span>
         </div>
 
-        {/* Center Card */}
-        <div className="my-auto py-6 flex flex-col items-center justify-center w-full">
-          {/* Mobile & Tablet Original Logo */}
-          <div className="lg:hidden mb-5">
-            <Link href="/" aria-label="ZERØNOISE Home" className="inline-block">
-              <ZeroNoiseLogo
-                priority
-                className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
-              />
-            </Link>
-          </div>
+        <div className="flex-1 h-0.5 rounded-full bg-[#2563d9]/15 dark:bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] transition-all duration-300"
+            style={{ width: step === 2 ? '100%' : '50%' }}
+          />
+        </div>
 
-          <motion.div
-            layout={!prefersReduced}
-            className={`w-full ${
-              step === 2 ? 'max-w-[640px]' : 'max-w-[480px]'
-            } zn-auth-card rounded-[26px] p-6 sm:p-9 transition-all duration-300`}
+        <div aria-current={step === 2 ? 'step' : undefined} className="flex items-center gap-2.5">
+          <span
+            className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+              step === 2
+                ? 'bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white'
+                : 'bg-[#2563d9]/12 dark:bg-white/10 text-[#425b76] dark:text-[#b5c9e2]'
+            }`}
           >
-            {/* Step Progress Indicator */}
-            <nav aria-label="Registration steps" className="zn-auth-progress flex items-center justify-between gap-3 mb-7 pb-5 border-b border-[#2563d9]/12 dark:border-white/10">
-              <div aria-current={step === 1 ? 'step' : undefined} className="flex items-center gap-2.5">
-                <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                    step > 1
-                      ? 'bg-[#36d7ff] text-[#071120]'
-                      : 'bg-gradient-to-br from-[#2563d9] to-[#4f7cff] text-white'
-                  }`}
-                >
-                  {step > 1 ? <Check size={14} /> : '1'}
-                </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
-                  Account Info
-                </span>
-              </div>
+            2
+          </span>
+          <span
+            className={`text-xs font-bold uppercase tracking-wider ${
+              step === 2
+                ? 'text-[#12233b] dark:text-white'
+                : 'text-[#425b76] dark:text-[#b5c9e2]'
+            }`}
+          >
+            Your Role
+          </span>
+        </div>
+      </nav>
 
-              <div className="flex-1 h-0.5 rounded-full bg-[#2563d9]/15 dark:bg-white/10 overflow-hidden">
+      <AnimatePresence mode="wait">
+        {step === 1 ? (
+          <motion.div
+            key="step1"
+            initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, x: 12 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="zn-auth-card-intro mb-6">
+              <h1
+                className="zn-auth-heading"
+              >
+                Create Workspace
+              </h1>
+              <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
+                Start building your executive operating system
+              </p>
+            </div>
+
+            <form onSubmit={handleNextStep} className="space-y-4">
+              {signupMutation.isError && (
                 <div
-                  className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] transition-all duration-300"
-                  style={{ width: step === 2 ? '100%' : '50%' }}
+                  role="alert"
+                  className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
+                >
+                  {(signupMutation.error as { response?: { data?: { message?: string } } })
+                    ?.response?.data?.message || 'Registration failed. Please try again.'}
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
+                >
+                  Full Name
+                </label>
+                <input
+                  id="signup-name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 zn-auth-input text-sm sm:text-base"
+                  placeholder="Enter your full name"
                 />
               </div>
 
-              <div aria-current={step === 2 ? 'step' : undefined} className="flex items-center gap-2.5">
-                <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                    step === 2
-                      ? 'bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white'
-                      : 'bg-[#2563d9]/12 dark:bg-white/10 text-[#425b76] dark:text-[#b5c9e2]'
-                  }`}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                 >
-                  2
-                </span>
-                <span
-                  className={`text-xs font-bold uppercase tracking-wider ${
-                    step === 2
-                      ? 'text-[#12233b] dark:text-white'
-                      : 'text-[#425b76] dark:text-[#b5c9e2]'
-                  }`}
-                >
-                  Your Role
-                </span>
+                  Email Address
+                </label>
+                <div className="zn-auth-field">
+                  <Mail size={17} className="zn-auth-field-icon" aria-hidden="true" />
+                  <input
+                    id="signup-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-11 pr-4 zn-auth-input text-sm sm:text-base"
+                    placeholder="you@example.com"
+                  />
+                </div>
               </div>
-            </nav>
 
-            <AnimatePresence mode="wait">
-              {step === 1 ? (
-                <motion.div
-                  key="step1"
-                  initial={prefersReduced ? false : { opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, x: 12 }}
-                  transition={{ duration: 0.2 }}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="signup-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                 >
-                  <div className="mb-6">
-                    <h1
-                      className="zn-auth-heading font-bold text-[#12233b] dark:text-[#f4f9ff]"
-                      style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
-                    >
-                      Create Workspace
-                    </h1>
-                    <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
-                      Start building your executive operating system
-                    </p>
-                  </div>
-
-                  <form onSubmit={handleNextStep} className="space-y-4">
-                    {signupMutation.isError && (
-                      <div
-                        role="alert"
-                        className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
-                      >
-                        {(signupMutation.error as { response?: { data?: { message?: string } } })
-                          ?.response?.data?.message || 'Registration failed. Please try again.'}
-                      </div>
-                    )}
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="signup-name"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
-                      >
-                        Full Name
-                      </label>
-                      <input
-                        id="signup-name"
-                        type="text"
-                        required
-                        autoComplete="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full px-4 zn-auth-input text-sm sm:text-base"
-                        placeholder="Enter your full name"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="signup-email"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
-                      >
-                        Email Address
-                      </label>
-                      <div className="zn-auth-field">
-                        <Mail size={17} className="zn-auth-field-icon" aria-hidden="true" />
-                        <input
-                          id="signup-email"
-                          type="email"
-                          required
-                          autoComplete="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          className="w-full pl-11 pr-4 zn-auth-input text-sm sm:text-base"
-                          placeholder="you@example.com"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor="signup-password"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
-                      >
-                        Password
-                      </label>
-                      <div className="zn-auth-field">
-                        <LockKeyhole size={17} className="zn-auth-field-icon" aria-hidden="true" />
-                        <input
-                          id="signup-password"
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          autoComplete="new-password"
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          className="w-full pl-11 pr-12 zn-auth-input text-sm sm:text-base"
-                          placeholder="••••••••"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((v) => !v)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#12233b] dark:hover:text-white"
-                        >
-                          {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                        </button>
-                      </div>
-
-                      <PasswordRequirementsChecklist
-                        password={password}
-                        onValidationChange={setIsPasswordValid}
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={!isPasswordValid || !name.trim() || !email.trim()}
-                      className="w-full zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-45"
-                    >
-                      Continue <ArrowRight size={17} />
-                    </button>
-                  </form>
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="step2"
-                  initial={prefersReduced ? false : { opacity: 0, x: 12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={prefersReduced ? undefined : { opacity: 0, x: -12 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-6"
-                >
-                  <div>
-                    <h1
-                      ref={focusRoleHeading}
-                      tabIndex={-1}
-                      className="zn-auth-heading font-bold text-[#12233b] dark:text-[#f4f9ff]"
-                      style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
-                    >
-                      What best describes you?
-                    </h1>
-                    <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
-                      This helps us personalize your Zero Noise experience.
-                    </p>
-                  </div>
-
-                  {signupMutation.isError && (
-                    <div
-                      role="alert"
-                      className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
-                    >
-                      {(signupMutation.error as { response?: { data?: { message?: string } } })
-                        ?.response?.data?.message || 'Registration failed. Please try again.'}
-                    </div>
-                  )}
-
-                  <div
-                    role="radiogroup"
-                    aria-label="Select your role"
-                    className="grid grid-cols-2 sm:grid-cols-3 gap-3"
+                  Password
+                </label>
+                <div className="zn-auth-field">
+                  <LockKeyhole size={17} className="zn-auth-field-icon" aria-hidden="true" />
+                  <input
+                    id="signup-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full pl-11 pr-12 zn-auth-input text-sm sm:text-base"
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#12233b] dark:hover:text-white"
                   >
-                    {ROLES.map((r) => {
-                      const active = selectedRole === r.name
-                      const Icon = r.icon
-                      return (
-                        <label key={r.name} className="zn-site-card zn-site-card--interactive zn-auth-role">
-                          <input type="radio" name="signup-role" className="sr-only"
-                            checked={active} onChange={() => setSelectedRole(r.name)} disabled={signupMutation.isPending} />
-                          <Icon size={20} aria-hidden="true" />
-                          <span>{r.name}</span>
-                          {active && <Check size={13} className="zn-auth-role-check" aria-hidden="true" />}
-                        </label>
-                      )
-                    })}
-                  </div>
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="signup-timezone" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
-                      Timezone
-                    </label>
-                    <select
-                      id="signup-timezone"
-                      value={timezone}
-                      onChange={(event) => setTimezone(event.target.value)}
-                      disabled={signupMutation.isPending}
-                      className="w-full px-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
-                    >
-                      {timezoneOptions.map((option) => (
-                        <option key={option} value={option}>{option.replace(/_/g, ' ')}</option>
-                      ))}
-                    </select>
-                  </div>
+                <PasswordRequirementsChecklist
+                  password={password}
+                  onValidationChange={setIsPasswordValid}
+                />
+              </div>
 
-                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#2563d9]/12 dark:border-white/10">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      disabled={signupMutation.isPending}
-                      className="flex-1 h-[52px] rounded-[14px] border border-[#2563d9]/20 dark:border-white/15 bg-white/75 dark:bg-white/5 text-[#12233b] dark:text-white font-semibold text-sm hover:bg-[#2563d9]/5 dark:hover:bg-white/10 transition-colors"
-                    >
-                      Back
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSignup}
-                      disabled={signupMutation.isPending}
-                      className="flex-1 zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-55"
-                    >
-                      {signupMutation.isPending ? (
-                        <>
-                          <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          Initializing...
-                        </>
-                      ) : (
-                        <>
-                          Complete Setup <ArrowRight size={17} />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <p className="text-center text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-6">
-              Already have a workspace?{' '}
-              <Link
-                href="/login"
-                className="font-semibold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
+              <button
+                type="submit"
+                disabled={!isPasswordValid || !name.trim() || !email.trim()}
+                className="w-full zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-45"
               >
-                Sign In
-              </Link>
-            </p>
+                Continue <ArrowRight size={17} />
+              </button>
+            </form>
           </motion.div>
-        </div>
+        ) : (
+          <motion.div
+            key="step2"
+            initial={prefersReduced ? false : { opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, x: -12 }}
+            transition={{ duration: 0.2 }}
+            className="space-y-6"
+          >
+            <div className="zn-auth-card-intro">
+              <h1
+                ref={focusRoleHeading}
+                tabIndex={-1}
+                className="zn-auth-heading"
+              >
+                What best describes you?
+              </h1>
+              <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
+                This helps us personalize your Zero Noise experience.
+              </p>
+            </div>
 
-        <p className="lg:hidden text-center text-xs text-[#425b76] dark:text-[#b5c9e2] pb-2">
-          © 2026 Zero Noise CEO OS. All rights reserved.
-        </p>
-      </main>
-    </div>
+            {signupMutation.isError && (
+              <div
+                role="alert"
+                className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs sm:text-sm font-medium"
+              >
+                {(signupMutation.error as { response?: { data?: { message?: string } } })
+                  ?.response?.data?.message || 'Registration failed. Please try again.'}
+              </div>
+            )}
+
+            <div
+              role="radiogroup"
+              aria-label="Select your role"
+              className="grid grid-cols-2 sm:grid-cols-3 gap-3"
+            >
+              {ROLES.map((r) => {
+                const active = selectedRole === r.name
+                const Icon = r.icon
+                return (
+                  <label key={r.name} className="zn-site-card zn-site-card--interactive zn-auth-role">
+                    <input type="radio" name="signup-role" className="sr-only"
+                      checked={active} onChange={() => setSelectedRole(r.name)} disabled={signupMutation.isPending} />
+                    <Icon size={20} aria-hidden="true" />
+                    <span>{r.name}</span>
+                    {active && <Check size={13} className="zn-auth-role-check" aria-hidden="true" />}
+                  </label>
+                )
+              })}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="signup-timezone" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
+                Timezone
+              </label>
+              <select
+                id="signup-timezone"
+                value={timezone}
+                onChange={(event) => setTimezone(event.target.value)}
+                disabled={signupMutation.isPending}
+                className="w-full px-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
+              >
+                {timezoneOptions.map((option) => (
+                  <option key={option} value={option}>{option.replace(/_/g, ' ')}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#2563d9]/12 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                disabled={signupMutation.isPending}
+                className="flex-1 h-[52px] rounded-[14px] border border-[#2563d9]/20 dark:border-white/15 bg-white/75 dark:bg-white/5 text-[#12233b] dark:text-white font-semibold text-sm hover:bg-[#2563d9]/5 dark:hover:bg-white/10 transition-colors"
+              >
+                Back
+              </button>
+              <button
+                type="button"
+                onClick={handleSignup}
+                disabled={signupMutation.isPending}
+                className="flex-1 zn-auth-btn-primary text-sm sm:text-base font-semibold flex items-center justify-center gap-2 disabled:opacity-55"
+              >
+                {signupMutation.isPending ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Initializing...
+                  </>
+                ) : (
+                  <>
+                    Complete Setup <ArrowRight size={17} />
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <p className="text-center text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-6">
+        Already have a workspace?{' '}
+        <Link
+          href="/login"
+          className="font-semibold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
+        >
+          Sign In
+        </Link>
+      </p>
+    </motion.div>
+    </AuthStage>
   )
 }

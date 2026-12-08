@@ -38,7 +38,13 @@ export default function HomeNavbar({ publicPage = false }: { publicPage?: boolea
   const mobileTrigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16)
+    let previous = false
+    const onScroll = () => {
+      const scrolledNow = window.scrollY > 16
+      if (scrolledNow === previous) return
+      previous = scrolledNow
+      setScrolled(scrolledNow)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
