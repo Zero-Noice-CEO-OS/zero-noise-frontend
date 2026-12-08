@@ -1,20 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   ChevronLeft,
-  Sun,
-  Moon,
+  Mail,
+  LockKeyhole,
   Eye,
   EyeOff,
   Check,
   ArrowRight,
 } from 'lucide-react'
-import { useTheme } from '@/context/ThemeContext'
+import SiteEnvironment from '@/components/public-site/SiteEnvironment'
+import ThemeSwitch from '@/components/public-site/ThemeSwitch'
 import { useSignupMutation } from '@/hooks/useAuth'
 import PasswordRequirementsChecklist from '@/components/PasswordRequirementsChecklist'
 import '@/components/auth/auth.css'
@@ -37,7 +38,6 @@ const FALLBACK_TIMEZONES = [
 
 export default function Signup() {
   const router = useRouter()
-  const { theme, toggle } = useTheme()
   const prefersReduced = useReducedMotion()
 
   const [showPassword, setShowPassword] = useState(false)
@@ -51,6 +51,7 @@ export default function Signup() {
   const [timezoneOptions, setTimezoneOptions] = useState(['UTC'])
 
   const signupMutation = useSignupMutation()
+  const focusRoleHeading = useCallback((heading: HTMLHeadingElement | null) => heading?.focus(), [])
 
   useEffect(() => {
     const detected = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -71,7 +72,8 @@ export default function Signup() {
   }
 
   return (
-    <div className="zn-auth min-h-screen flex flex-col lg:flex-row relative overflow-x-hidden transition-colors duration-300">
+    <div className="zn-auth zn-auth-layout">
+      <SiteEnvironment landmark="studio" bearing={1.12} layout="entry" step={step - 1} />
       {/* Left Split Panel (Desktop & TV) */}
       <AuthVisualPanel
         headline="Build your personal"
@@ -87,30 +89,18 @@ export default function Signup() {
       />
 
       {/* Right Panel: Registration & Role Selection */}
-      <main className="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 relative min-h-screen lg:min-h-0 overflow-y-auto">
+      <main className="zn-auth-main flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-10 relative min-h-screen lg:min-h-0 overflow-y-auto">
         {/* Top Bar: Back & Theme Toggle */}
         <div className="flex items-center justify-between gap-4 z-20">
           <button
             type="button"
             onClick={() => (step === 2 ? setStep(1) : router.push('/'))}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
+            className="zn-auth-secondary inline-flex items-center gap-1.5 text-xs sm:text-sm"
           >
             <ChevronLeft size={16} /> Back
           </button>
 
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="p-2.5 rounded-full border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#F8FAFF] hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all"
-          >
-            {theme === 'dark' ? (
-              <Sun size={16} className="text-[#00DDF1]" />
-            ) : (
-              <Moon size={16} className="text-[#6C3BFF]" />
-            )}
-          </button>
+          <ThemeSwitch />
         </div>
 
         {/* Center Card */}
@@ -132,35 +122,35 @@ export default function Signup() {
             } zn-auth-card rounded-[26px] p-6 sm:p-9 transition-all duration-300`}
           >
             {/* Step Progress Indicator */}
-            <nav aria-label="Registration steps" className="flex items-center justify-between gap-3 mb-7 pb-5 border-b border-[#6C3BFF]/12 dark:border-white/10">
-              <div className="flex items-center gap-2.5">
+            <nav aria-label="Registration steps" className="zn-auth-progress flex items-center justify-between gap-3 mb-7 pb-5 border-b border-[#2563d9]/12 dark:border-white/10">
+              <div aria-current={step === 1 ? 'step' : undefined} className="flex items-center gap-2.5">
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                     step > 1
-                      ? 'bg-[#00DDF1] text-[#090D20]'
-                      : 'bg-gradient-to-br from-[#6C3BFF] to-[#5265F5] text-white'
+                      ? 'bg-[#36d7ff] text-[#071120]'
+                      : 'bg-gradient-to-br from-[#2563d9] to-[#4f7cff] text-white'
                   }`}
                 >
                   {step > 1 ? <Check size={14} /> : '1'}
                 </span>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
                   Account Info
                 </span>
               </div>
 
-              <div className="flex-1 h-0.5 rounded-full bg-[#6C3BFF]/15 dark:bg-white/10 overflow-hidden">
+              <div className="flex-1 h-0.5 rounded-full bg-[#2563d9]/15 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] transition-all duration-300"
+                  className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] transition-all duration-300"
                   style={{ width: step === 2 ? '100%' : '50%' }}
                 />
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div aria-current={step === 2 ? 'step' : undefined} className="flex items-center gap-2.5">
                 <span
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
                     step === 2
-                      ? 'bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white'
-                      : 'bg-[#6C3BFF]/12 dark:bg-white/10 text-[#47516D] dark:text-[#B9C4DE]'
+                      ? 'bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white'
+                      : 'bg-[#2563d9]/12 dark:bg-white/10 text-[#425b76] dark:text-[#b5c9e2]'
                   }`}
                 >
                   2
@@ -168,8 +158,8 @@ export default function Signup() {
                 <span
                   className={`text-xs font-bold uppercase tracking-wider ${
                     step === 2
-                      ? 'text-[#111735] dark:text-white'
-                      : 'text-[#47516D] dark:text-[#B9C4DE]'
+                      ? 'text-[#12233b] dark:text-white'
+                      : 'text-[#425b76] dark:text-[#b5c9e2]'
                   }`}
                 >
                   Your Role
@@ -188,12 +178,12 @@ export default function Signup() {
                 >
                   <div className="mb-6">
                     <h1
-                      className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                      className="zn-auth-heading font-bold text-[#12233b] dark:text-[#f4f9ff]"
                       style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
                     >
                       Create Workspace
                     </h1>
-                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                    <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
                       Start building your executive operating system
                     </p>
                   </div>
@@ -212,7 +202,7 @@ export default function Signup() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="signup-name"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                       >
                         Full Name
                       </label>
@@ -231,30 +221,34 @@ export default function Signup() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="signup-email"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                       >
                         Email Address
                       </label>
-                      <input
-                        id="signup-email"
-                        type="email"
-                        required
-                        autoComplete="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-4 zn-auth-input text-sm sm:text-base"
-                        placeholder="you@example.com"
-                      />
+                      <div className="zn-auth-field">
+                        <Mail size={17} className="zn-auth-field-icon" aria-hidden="true" />
+                        <input
+                          id="signup-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full pl-11 pr-4 zn-auth-input text-sm sm:text-base"
+                          placeholder="you@example.com"
+                        />
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <label
                         htmlFor="signup-password"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                       >
                         Password
                       </label>
-                      <div className="relative">
+                      <div className="zn-auth-field">
+                        <LockKeyhole size={17} className="zn-auth-field-icon" aria-hidden="true" />
                         <input
                           id="signup-password"
                           type={showPassword ? 'text' : 'password'}
@@ -262,14 +256,14 @@ export default function Signup() {
                           autoComplete="new-password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          className="w-full pl-4 pr-12 zn-auth-input text-sm sm:text-base"
+                          className="w-full pl-11 pr-12 zn-auth-input text-sm sm:text-base"
                           placeholder="••••••••"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword((v) => !v)}
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#12233b] dark:hover:text-white"
                         >
                           {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                         </button>
@@ -301,12 +295,14 @@ export default function Signup() {
                 >
                   <div>
                     <h1
-                      className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                      ref={focusRoleHeading}
+                      tabIndex={-1}
+                      className="zn-auth-heading font-bold text-[#12233b] dark:text-[#f4f9ff]"
                       style={{ fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)' }}
                     >
                       What best describes you?
                     </h1>
-                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                    <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
                       This helps us personalize your Zero Noise experience.
                     </p>
                   </div>
@@ -330,34 +326,19 @@ export default function Signup() {
                       const active = selectedRole === r.name
                       const Icon = r.icon
                       return (
-                        <button
-                          key={r.name}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => setSelectedRole(r.name)}
-                          className={`p-3.5 sm:p-4 rounded-2xl border text-center flex flex-col items-center justify-center gap-2 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] dark:focus-visible:ring-[#00DDF1] ${
-                            active
-                              ? 'border-[#6C3BFF] dark:border-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#6C3BFF]/22 text-[#111735] dark:text-white shadow-[0_0_24px_-6px_rgba(108,59,255,0.45)] font-semibold'
-                              : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 text-[#47516D] dark:text-[#B9C4DE] hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40 hover:text-[#111735] dark:hover:text-white'
-                          }`}
-                        >
-                          <Icon
-                            size={20}
-                            className={
-                              active
-                                ? 'text-[#6C3BFF] dark:text-[#00DDF1]'
-                                : 'text-[#47516D] dark:text-[#B9C4DE]'
-                            }
-                          />
-                          <span className="text-xs leading-tight">{r.name}</span>
-                        </button>
+                        <label key={r.name} className="zn-site-card zn-site-card--interactive zn-auth-role">
+                          <input type="radio" name="signup-role" className="sr-only"
+                            checked={active} onChange={() => setSelectedRole(r.name)} disabled={signupMutation.isPending} />
+                          <Icon size={20} aria-hidden="true" />
+                          <span>{r.name}</span>
+                          {active && <Check size={13} className="zn-auth-role-check" aria-hidden="true" />}
+                        </label>
                       )
                     })}
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="signup-timezone" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                    <label htmlFor="signup-timezone" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                       Timezone
                     </label>
                     <select
@@ -373,12 +354,12 @@ export default function Signup() {
                     </select>
                   </div>
 
-                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#6C3BFF]/12 dark:border-white/10">
+                  <div className="flex flex-col-reverse sm:flex-row gap-3 pt-4 border-t border-[#2563d9]/12 dark:border-white/10">
                     <button
                       type="button"
                       onClick={() => setStep(1)}
                       disabled={signupMutation.isPending}
-                      className="flex-1 h-[52px] rounded-[14px] border border-[#6C3BFF]/20 dark:border-white/15 bg-white/75 dark:bg-white/5 text-[#111735] dark:text-white font-semibold text-sm hover:bg-[#6C3BFF]/5 dark:hover:bg-white/10 transition-colors"
+                      className="flex-1 h-[52px] rounded-[14px] border border-[#2563d9]/20 dark:border-white/15 bg-white/75 dark:bg-white/5 text-[#12233b] dark:text-white font-semibold text-sm hover:bg-[#2563d9]/5 dark:hover:bg-white/10 transition-colors"
                     >
                       Back
                     </button>
@@ -404,11 +385,11 @@ export default function Signup() {
               )}
             </AnimatePresence>
 
-            <p className="text-center text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-6">
+            <p className="text-center text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-6">
               Already have a workspace?{' '}
               <Link
                 href="/login"
-                className="font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                className="font-semibold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
               >
                 Sign In
               </Link>
@@ -416,7 +397,7 @@ export default function Signup() {
           </motion.div>
         </div>
 
-        <p className="lg:hidden text-center text-xs text-[#47516D] dark:text-[#B9C4DE] pb-2">
+        <p className="lg:hidden text-center text-xs text-[#425b76] dark:text-[#b5c9e2] pb-2">
           © 2026 Zero Noise CEO OS. All rights reserved.
         </p>
       </main>

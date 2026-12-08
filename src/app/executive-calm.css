@@ -4,42 +4,42 @@
    Apple: spacious editorial hierarchy; Stripe: atmospheric hero;
    Linear: disciplined app chrome; Notion: useful, differentiated cards. */
 :root {
-  --background: #f3f5f1;
+  --background: #f6f8fc;
   --surface: #ffffff;
   --card: #ffffff;
-  --primary: #186a59;
-  --primary-hover: #115342;
-  --secondary: #986129;
-  --accent: #146777;
-  --border: #dce4db;
-  --text-primary: #182c29;
-  --text-secondary: #526760;
+  --primary: #205bc6;
+  --primary-hover: #1749a0;
+  --secondary: #276ac7;
+  --accent: #087b94;
+  --border: #d3e0ef;
+  --text-primary: #12233b;
+  --text-secondary: #425b76;
   --success: #16735a;
   --warning: #a76516;
   --danger: #b83f46;
   --shadow-card: 0 12px 38px rgba(27, 58, 47, .075), 0 2px 8px rgba(27, 58, 47, .035);
   --shadow-hover: 0 20px 50px rgba(27, 58, 47, .12);
   --shadow-modal: 0 32px 80px rgba(16, 40, 37, .22);
-  --glow-color: rgba(24, 106, 89, .12);
+  --glow-color: rgba(37, 99, 217, .12);
 }
 .dark {
-  --background: #101b1c;
-  --surface: #1b2b2b;
-  --card: #1b2b2b;
-  --primary: #74d8b7;
-  --primary-hover: #9ce8ca;
-  --secondary: #e6bf85;
-  --accent: #81ccda;
-  --border: #334849;
-  --text-primary: #eff7ef;
-  --text-secondary: #bbcdc7;
+  --background: #050816;
+  --surface: #0b182d;
+  --card: #0b182d;
+  --primary: #87c3ff;
+  --primary-hover: #b0dcff;
+  --secondary: #a6cbff;
+  --accent: #66e0fb;
+  --border: #294464;
+  --text-primary: #f1f7ff;
+  --text-secondary: #b5c9e2;
   --success: #83dcac;
   --warning: #f4ca83;
   --danger: #ff9fa5;
   --shadow-card: 0 12px 38px rgba(0, 0, 0, .2);
   --shadow-hover: 0 22px 48px rgba(0, 0, 0, .28);
   --shadow-modal: 0 32px 80px rgba(0, 0, 0, .48);
-  --glow-color: rgba(116, 216, 183, .16);
+  --glow-color: rgba(54, 215, 255, .16);
 }
 
 html { scroll-behavior: smooth; }
@@ -47,7 +47,7 @@ body { font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-heig
 h1, h2, h3, h4 { font-family: 'Manrope', 'DM Sans', sans-serif; letter-spacing: -.035em; line-height: 1.18; text-wrap: balance; }
 h1 { font-weight: 800; } h2, h3 { font-weight: 700; }
 p { text-wrap: pretty; }
-::selection { color: #fff; background: #186a59; }
+::selection { color: #fff; background: #205bc6; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 input, textarea, select { min-height: 44px; accent-color: var(--primary); }
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -74,15 +74,15 @@ button:disabled { cursor: not-allowed; }
 .bg-gradient-to-r.from-primary.to-secondary,
 .bg-gradient-to-br.from-primary.to-secondary,
 .bg-gradient-to-b.from-primary.to-secondary,
-.bg-gradient-to-r.from-primary.via-secondary.to-accent { background-image: linear-gradient(125deg, #145a4c, #247d66) !important; }
+.bg-gradient-to-r.from-primary.via-secondary.to-accent { background-image: linear-gradient(125deg, #2052c6, #087b94) !important; }
 .dark .bg-gradient-to-r.from-primary.to-secondary,
 .dark .bg-gradient-to-br.from-primary.to-secondary,
 .dark .bg-gradient-to-b.from-primary.to-secondary,
-.dark .bg-gradient-to-r.from-primary.via-secondary.to-accent { background-image: linear-gradient(125deg, #276c59, #3f9277) !important; }
-.bg-gradient-to-r.from-primary.via-secondary.to-accent.bg-clip-text { background-image: linear-gradient(100deg, #145a4c, #99622f) !important; }
-.dark .bg-gradient-to-r.from-primary.via-secondary.to-accent.bg-clip-text { background-image: linear-gradient(100deg, #83e0ba, #e6bf85) !important; }
-.bg-primary.text-white, .bg-secondary.text-white { background-color: #145a4c !important; }
-.dark .bg-primary.text-white, .dark .bg-secondary.text-white { background-color: #276c59 !important; }
+.dark .bg-gradient-to-r.from-primary.via-secondary.to-accent { background-image: linear-gradient(125deg, #2063ce, #087a9c) !important; }
+.bg-gradient-to-r.from-primary.via-secondary.to-accent.bg-clip-text { background-image: linear-gradient(100deg, #2052c6, #176b9c) !important; }
+.dark .bg-gradient-to-r.from-primary.via-secondary.to-accent.bg-clip-text { background-image: linear-gradient(100deg, #87c3ff, #a6cbff) !important; }
+.bg-primary.text-white, .bg-secondary.text-white { background-color: #2052c6 !important; }
+.dark .bg-primary.text-white, .dark .bg-secondary.text-white { background-color: #2063ce !important; }
 
 /* Calm motion; never force animation for users who request reduced motion. */
 @keyframes zn-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }

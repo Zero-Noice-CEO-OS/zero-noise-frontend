@@ -49,7 +49,7 @@ export default function ReleaseNotesPage() {
     >
       <div className="space-y-12 pb-16 max-w-3xl mx-auto">
         
-        <div className="relative border-l border-white/10 pl-6 ml-4 space-y-12">
+        <div className="zn-release-rail relative space-y-12">
           {releaseNotes.map((rel, idx) => (
             <div key={idx} className="relative">
               {/* Badge timeline indicator */}

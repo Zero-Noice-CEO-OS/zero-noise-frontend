@@ -5,23 +5,21 @@ import Link from 'next/link'
 import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, Sun, Moon, Eye, EyeOff, ArrowRight } from 'lucide-react'
-import { useTheme } from '@/context/ThemeContext'
+import { ChevronLeft, Eye, EyeOff, ArrowRight, Mail, LockKeyhole } from 'lucide-react'
+import SiteEnvironment from '@/components/public-site/SiteEnvironment'
+import ThemeSwitch from '@/components/public-site/ThemeSwitch'
 import { useLoginMutation } from '@/hooks/useAuth'
 import '@/components/auth/auth.css'
 import AuthVisualPanel from '@/components/auth/AuthVisualPanel'
-import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal'
 
 export default function Login() {
   const searchParams = useSearchParams()
-  const { theme, toggle } = useTheme()
   const prefersReduced = useReducedMotion()
 
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [toastMessage, setToastMessage] = useState('')
-  const [resetOpen, setResetOpen] = useState(false)
 
   const loginMutation = useLoginMutation()
 
@@ -40,7 +38,8 @@ export default function Login() {
   }
 
   return (
-    <div className="zn-auth min-h-screen flex flex-col lg:flex-row relative overflow-x-hidden transition-colors duration-300">
+    <div className="zn-auth zn-auth-layout">
+      <SiteEnvironment landmark="entrance" bearing={.09} layout="entry" />
       {/* Left Split Panel (Desktop & TV) */}
       <AuthVisualPanel
         headline="The professional workspace for"
@@ -52,29 +51,17 @@ export default function Login() {
       />
 
       {/* Right Panel: Sign-In Form */}
-      <main className="flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-12 relative min-h-screen lg:min-h-0">
+      <main className="zn-auth-main flex-1 flex flex-col justify-between p-5 sm:p-8 lg:p-12 relative min-h-screen lg:min-h-0">
         {/* Top Bar: Back & Theme Toggle */}
         <div className="flex items-center justify-between gap-4 z-20">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
+            className="zn-auth-secondary inline-flex items-center gap-1.5 text-xs sm:text-sm"
           >
             <ChevronLeft size={16} /> Back
           </Link>
 
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="p-2.5 rounded-full border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#F8FAFF] hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all"
-          >
-            {theme === 'dark' ? (
-              <Sun size={16} className="text-[#00DDF1]" />
-            ) : (
-              <Moon size={16} className="text-[#6C3BFF]" />
-            )}
-          </button>
+          <ThemeSwitch />
         </div>
 
         {/* Center Form Container */}
@@ -97,12 +84,12 @@ export default function Login() {
           >
             <div className="mb-7">
               <h1
-                className="zn-auth-heading font-bold text-[#111735] dark:text-[#F8FAFF]"
+                className="zn-auth-heading font-bold text-[#12233b] dark:text-[#f4f9ff]"
                 style={{ fontSize: 'clamp(1.75rem, 2.5vw, 2.25rem)' }}
               >
                 Welcome Back
               </h1>
-              <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1.5">
+              <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1.5">
                 Sign in to your private cockpit
               </p>
             </div>
@@ -134,42 +121,39 @@ export default function Login() {
               <div className="space-y-2">
                 <label
                   htmlFor="login-email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                 >
                   Email Address
                 </label>
-                <input
-                  id="login-email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  disabled={loginMutation.isPending}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
-                  placeholder="you@example.com"
-                />
+                <div className="zn-auth-field">
+                  <Mail size={17} className="zn-auth-field-icon" aria-hidden="true" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    disabled={loginMutation.isPending}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full pl-11 pr-4 zn-auth-input text-sm sm:text-base disabled:opacity-55"
+                    placeholder="you@example.com"
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="login-password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                   >
                     Password
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setResetOpen(true)}
-                    disabled={loginMutation.isPending}
-                    className="text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline disabled:opacity-50"
-                  >
-                    Forgot password?
-                  </button>
+                  <Link href="/forgot-password" className="zn-auth-link text-xs font-semibold">Forgot password?</Link>
                 </div>
 
-                <div className="relative">
+                <div className="zn-auth-field">
+                  <LockKeyhole size={17} className="zn-auth-field-icon" aria-hidden="true" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -178,7 +162,7 @@ export default function Login() {
                     disabled={loginMutation.isPending}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-4 pr-12 zn-auth-input text-sm sm:text-base disabled:opacity-55"
+                    className="w-full pl-11 pr-12 zn-auth-input text-sm sm:text-base disabled:opacity-55"
                     placeholder="••••••••"
                   />
                   <button
@@ -186,7 +170,7 @@ export default function Login() {
                     onClick={() => setShowPassword((v) => !v)}
                     disabled={loginMutation.isPending}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white disabled:opacity-50"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#12233b] dark:hover:text-white disabled:opacity-50"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -211,11 +195,11 @@ export default function Login() {
               </button>
             </form>
 
-            <p className="text-center text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-7">
+            <p className="text-center text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-7">
               Don&apos;t have a workspace?{' '}
               <Link
                 href="/signup"
-                className="font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                className="font-semibold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
               >
                 Register Account
               </Link>
@@ -224,12 +208,10 @@ export default function Login() {
         </div>
 
         {/* Mobile Footer Note */}
-        <p className="lg:hidden text-center text-xs text-[#47516D] dark:text-[#B9C4DE] pb-2">
+        <p className="lg:hidden text-center text-xs text-[#425b76] dark:text-[#b5c9e2] pb-2">
           © 2026 Zero Noise CEO OS. All rights reserved.
         </p>
       </main>
-
-      <ForgotPasswordModal open={resetOpen} onClose={() => setResetOpen(false)} />
     </div>
   )
 }

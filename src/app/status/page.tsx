@@ -1,7 +1,9 @@
 'use client'
 
 import PageShell from '@/components/PageShell'
-import { Sparkles, CheckCircle, AlertTriangle, Activity, Clock } from 'lucide-react'
+import { Activity, AlertCircle, CheckCircle } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { publicApiClient } from '@/services/api-client'
 
 const services = [
   { name: 'API Server Gateways', status: 'Operational', uptime: '99.98%' },
@@ -15,7 +17,26 @@ const incidents = [
   { date: 'July 1, 2026', title: 'Session Token Refreshes latency', desc: 'DevOps detected token verification timeouts between 14:00 and 14:32 UTC. Successfully resolved.' }
 ]
 
+type Health = { status: string; timestamp: string; uptime: number }
+
+async function getHealth(signal: AbortSignal) {
+  const { data } = await publicApiClient.get<Health | { data: Health }>('/health', { signal, timeout: 8000 })
+  const health = 'data' in data ? data.data : data
+  if (health.status !== 'ok' || !Number.isFinite(health.uptime) || !Number.isFinite(Date.parse(health.timestamp))) {
+    throw new Error('Health status is unavailable')
+  }
+  return health
+}
+
 export default function StatusPage() {
+  const health = useQuery({
+    queryKey: ['public-api-health'],
+    queryFn: ({ signal }) => getHealth(signal),
+    refetchInterval: 60_000,
+    retry: false,
+  })
+  const current = health.isError ? undefined : health.data
+  const Icon = current ? CheckCircle : health.isPending ? Activity : AlertCircle
   const breadcrumbs = [
     { label: 'Resources', href: '#' },
     { label: 'Status' }
@@ -24,25 +45,29 @@ export default function StatusPage() {
   return (
     <PageShell
       title="System Status"
-      description="Real-time performance metrics and historical uptime graphs for Zero Noise CEO OS."
+      description="Live API availability and the published service and incident reference for Zero Noise CEO OS."
       breadcrumbs={breadcrumbs}
     >
       <div className="space-y-10 pb-16 max-w-3xl mx-auto">
         
         {/* Overall Status Banner */}
-        <div className="p-6 bg-[#22C55E]/10 border border-[#22C55E]/20 rounded-2xl flex items-center gap-4">
-          <span className="p-2 bg-[#22C55E]/15 text-[#3EE98A] rounded-full">
-            <CheckCircle size={24} />
+        <div className="zn-site-card p-6 flex flex-wrap items-center gap-4">
+          <span className="zn-knowledge-icon">
+            <Icon size={22} aria-hidden="true" />
           </span>
-          <div>
-            <h3 className="text-sm font-bold text-white">All Systems Operational</h3>
-            <p className="text-[10px] text-[#3EE98A] font-extrabold uppercase tracking-wider">Overall uptime: 99.97%</p>
+          <div className="flex-1" role="status">
+            <h2 className="text-sm font-bold">{current ? 'API reachable' : health.isPending ? 'Checking API availability' : 'Live API status unavailable'}</h2>
+            {current && <p>Process uptime: {Math.floor(current.uptime / 60).toLocaleString()} min · Checked <time dateTime={current.timestamp}>{new Date(current.timestamp).toLocaleTimeString()}</time></p>}
+            {health.isError && <p>The health check did not return a verified result.</p>}
           </div>
+          <button type="button" className="zn-site-card zn-site-card--interactive px-4 py-2 text-sm"
+            onClick={() => health.refetch()} disabled={health.isFetching}>Refresh status</button>
         </div>
 
         {/* Services List */}
         <div className="space-y-3">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#A6B0CF]/55 px-1">Active Modules</span>
+          <h2 className="px-1">Active Modules</h2>
+          <p className="zn-site-status-note px-1">Reference snapshot · Overall uptime: 99.97%. The live health endpoint reports API availability only.</p>
           <div className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden divide-y divide-white/5">
             {services.map((ser, idx) => (
               <div key={idx} className="p-5 flex items-center justify-between gap-4">
@@ -51,8 +76,7 @@ export default function StatusPage() {
                   <p className="text-[10px] text-[#A6B0CF]/50">Uptime: {ser.uptime}</p>
                 </div>
                 
-                <span className="text-[10px] uppercase tracking-widest bg-[#22C55E]/15 text-[#3EE98A] border border-[#22C55E]/30 px-2 py-0.5 rounded font-extrabold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3EE98A] animate-pulse" />
+                <span className="zn-knowledge-label">
                   {ser.status}
                 </span>
               </div>

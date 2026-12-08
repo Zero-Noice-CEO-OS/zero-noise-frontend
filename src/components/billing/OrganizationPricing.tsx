@@ -21,7 +21,11 @@ export function PublicOrganizationCards() {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       {organizationPlans.map((plan) => (
-        <article key={plan} className="zn-glass-card space-y-4 rounded-[24px] p-6 text-[#111735] dark:text-white">
+        <article
+          key={plan}
+          data-zn-surface="pricing"
+          className="zn-plan zn-glass-card space-y-4 rounded-[24px] border border-[#6C3BFF]/15 dark:border-white/15 bg-white/80 dark:bg-[#111735]/80 backdrop-blur-xl p-6 text-[#12233b] dark:text-white shadow-sm"
+        >
           <h3 className="zn-heading text-lg font-bold">{plan}</h3>
           <p className="text-2xl font-bold">
             {catalog.data ? formatPaise(catalog.data[plan].monthly) : 'Per-seat pricing'}
@@ -45,9 +49,9 @@ export function PublicOrganizationSelection({ plan }: { plan: OrganizationPlan }
   const ready = !!tier && Number.isInteger(seats) && seats >= tier.minSeats && seats <= tier.maxSeats
   const selection = { plan, seats, billingCycle }
   const href = user ? '/subscription?orgPlan=' + plan + '&seats=' + seats + '&cycle=' + billingCycle + '#organization-plans' : '/login'
-  const inputClass = 'w-full rounded-xl border border-white/20 bg-[#111735] px-3 py-2 text-white'
+  const inputClass = 'w-full rounded-xl border border-white/20 bg-[#12233b] px-3 py-2 text-white'
   return (
-    <div className="space-y-5 rounded-2xl border border-white/15 bg-[#10162C] p-6 text-white sm:p-8">
+    <div className="space-y-5 rounded-2xl border border-white/15 bg-[#0b182d] p-6 text-white sm:p-8">
       <ul className="space-y-2 text-sm">{benefits[plan].map((item) => <li key={item} className="flex items-center gap-2"><Check size={14} />{item}</li>)}</ul>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-2 text-sm"><span>Team seats</span><input className={inputClass} type="number" min={tier?.minSeats ?? 2} max={tier?.maxSeats} value={seats || ''} onChange={(event) => setSeats(Number(event.target.value))} /></label>

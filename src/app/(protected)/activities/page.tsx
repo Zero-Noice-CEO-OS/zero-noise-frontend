@@ -1,5 +1,7 @@
 'use client'
 
+import WorkspaceCategoryBreakdown from '@/components/WorkspaceCategoryBreakdown'
+
 import FormError from '@/components/FormError'
 import { formError } from '@/services/form-error'
 
@@ -8,6 +10,7 @@ import { Plus, Pencil, Trash2, Calendar, Clock, Star, Search, BarChart3, Layers,
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Link from 'next/link'
 import Modal from '@/components/Modal'
+import WorkspaceBars from '@/components/WorkspaceBars'
 import ActivityCategoryFields from '@/components/ActivityCategoryFields'
 import { VALUE_SCORE, type Activity, type ActivityCategory } from '@/services/activity-service'
 import {
@@ -21,21 +24,12 @@ import { useGoals } from '@/hooks/useGoals'
 import NoiseAlert from '@/components/NoiseAlert'
 
 const categoryColors: Record<string, string> = {
-  Build: 'bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7] border-[#6C3BFF]/25',
-  Sell: 'bg-[#5265F5]/12 text-[#5265F5] dark:text-[#7B8CFF] border-[#5265F5]/25',
-  Lead: 'bg-[#00DDF1]/14 text-[#0099AD] dark:text-[#00DDF1] border-[#00DDF1]/30',
+  Build: 'bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff] border-[#2563d9]/25',
+  Sell: 'bg-[#4f7cff]/12 text-[#4f7cff] dark:text-[#7B8CFF] border-[#4f7cff]/25',
+  Lead: 'bg-[#36d7ff]/14 text-[#087b94] dark:text-[#36d7ff] border-[#36d7ff]/30',
   Learn: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
   Maintain: 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25',
   Waste: 'bg-red-500/12 text-red-600 dark:text-red-400 border-red-500/25',
-}
-
-const categoryRatiosColors: Record<string, string> = {
-  Build: 'bg-gradient-to-r from-[#6C3BFF] to-[#8A65F7]',
-  Sell: 'bg-gradient-to-r from-[#5265F5] to-[#00DDF1]',
-  Lead: 'bg-[#00DDF1]',
-  Learn: 'bg-emerald-500',
-  Maintain: 'bg-amber-500',
-  Waste: 'bg-red-500',
 }
 
 export default function Activities() {
@@ -192,23 +186,23 @@ export default function Activities() {
   return (
     <div className="space-y-6 sm:space-y-8 pb-20 relative">
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#2563d9]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <BarChart3 size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Activities Log
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Audit, log, and analyze your day-to-day focus slots.
             </p>
           </div>
@@ -222,132 +216,64 @@ export default function Activities() {
         </button>
       </div>
 
+      {summary && (
+        <dl className="zn-activity-metrics">
+          <div className="zn-app-card"><dt>Total Hours</dt><dd>{Math.round(summary.totalDurationMinutes / 6) / 10}h</dd></div>
+          <div className="zn-app-card"><dt>Average Value Score</dt><dd>{summary.averageValueScore}</dd></div>
+          <div className="zn-app-card"><dt>Noise Alerts</dt><dd>{summary.noiseAlertsCount}</dd></div>
+        </dl>
+      )}
+
       {/* Analytics Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="zn-activity-overview">
         {/* Weekly Output Chart */}
-        <div className="zn-app-card p-6 sm:p-7 lg:col-span-2 space-y-5">
+        <div className="zn-app-card p-6 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
-              <Calendar size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+            <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#12233b] dark:text-white flex items-center gap-2">
+              <Calendar size={16} className="text-[#2563d9] dark:text-[#36d7ff]" />
               Weekly Output
             </h2>
             <div className="flex items-center gap-4">
-              <span className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              <span className="text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
                 {summary
                   ? `Total Hours: ${Math.round(((summary.totalDurationMinutes || 0) / 60) * 10) / 10}h`
                   : 'Total Hours: 0h'}
               </span>
               <Link
                 href="/activities/history"
-                className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
               >
                 View History &rarr;
               </Link>
             </div>
           </div>
 
-          <div className="h-52 w-full flex items-end justify-between gap-2 pt-6 px-1 sm:px-3">
-            {summary?.weeklyHistory && summary.weeklyHistory.length > 0 ? (
-              (() => {
-                const maxMins = Math.max(
-                  ...summary.weeklyHistory.map((d: { minutes?: number }) => d.minutes || 0),
-                  60
-                )
-                return summary.weeklyHistory.map(
-                  (
-                    d: { minutes: number; isFuture?: boolean; day: string; dateStr: string },
-                    i: number
-                  ) => {
-                    const hrsVal = Math.round((d.minutes / 60) * 10) / 10
-                    return (
-                      <div key={i} className="flex flex-col items-center gap-2 flex-1 group">
-                        <span className="text-[11px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] opacity-0 group-hover:opacity-100 transition-opacity">
-                          {hrsVal}h
-                        </span>
-                        <div className="w-full max-w-[44px] bg-[#EDF1FF] dark:bg-white/8 rounded-t-2xl relative overflow-hidden h-32">
-                          {!d.isFuture ? (
-                            <motion.div
-                              initial={prefersReduced ? false : { height: 0 }}
-                              animate={{ height: `${(d.minutes / maxMins) * 100}%` }}
-                              transition={{ duration: 0.6, delay: i * 0.05 }}
-                              className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#6C3BFF] via-[#5265F5] to-[#00DDF1] rounded-t-2xl"
-                            />
-                          ) : (
-                            <div
-                              className="absolute inset-0 border border-dashed border-[#6C3BFF]/25 dark:border-white/15 rounded-t-2xl flex items-center justify-center"
-                              title="Future day"
-                            >
-                              <span className="text-[8px] text-[#47516D]/50 dark:text-[#B9C4DE]/40 -rotate-90 whitespace-nowrap font-bold uppercase">
-                                Future
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-center leading-tight">
-                          <span className="text-xs font-bold text-[#111735] dark:text-white block">
-                            {d.day}
-                          </span>
-                          <span className="text-[10px] text-[#47516D] dark:text-[#B9C4DE]">
-                            {d.dateStr}
-                          </span>
-                        </div>
-                      </div>
-                    )
-                  }
-                )
-              })()
-            ) : (
-              <div className="w-full text-center text-xs text-[#47516D] dark:text-[#B9C4DE] italic py-12">
-                Loading weekly metrics...
-              </div>
-            )}
-          </div>
+          {summary?.weeklyHistory?.length ? (
+            <div className="zn-activity-output">
+              <WorkspaceBars label="Weekly output" bars={summary.weeklyHistory.map((day) => ({
+                key: day.dateStr, label: day.day, detail: day.dateStr, value: day.minutes, future: day.isFuture,
+                description: day.isFuture ? 'Future day' : `${Math.round(day.minutes / 6) / 10}h`,
+              }))} />
+            </div>
+          ) : <p className="py-12 text-center text-sm" role="status">{summaryQuery.isLoading ? 'Loading weekly metrics...' : 'No weekly activity to display.'}</p>}
         </div>
 
         {/* Category Ratio */}
         <div className="zn-app-card p-6 sm:p-7 space-y-5">
-          <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
-            <Layers size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+          <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#12233b] dark:text-white flex items-center gap-2">
+            <Layers size={16} className="text-[#2563d9] dark:text-[#36d7ff]" />
             Category Ratio
           </h2>
-          <div className="space-y-4 max-h-[210px] overflow-y-auto pr-1">
-            {summary?.timeAllocation && Object.keys(summary.timeAllocation).length > 0 ? (
-              Object.entries(summary.timeAllocation).map(([cat, val]) => {
-                const percentStr = `${Math.round(Number(val))}%`
-                return (
-                  <div key={cat} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span className="text-[#47516D] dark:text-[#B9C4DE]">{cat}</span>
-                      <span className="text-[#111735] dark:text-white font-bold">
-                        {percentStr}
-                      </span>
-                    </div>
-                    <div className="h-2.5 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          categoryRatiosColors[cat] || 'bg-[#6C3BFF]'
-                        }`}
-                        style={{ width: percentStr }}
-                      />
-                    </div>
-                  </div>
-                )
-              })
-            ) : (
-              <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] italic py-10 text-center">
-                No categories recorded yet.
-              </p>
-            )}
-          </div>
+          <WorkspaceCategoryBreakdown allocation={summary?.timeAllocation ?? {}} />
         </div>
       </div>
 
       {/* Filters and Search Bar */}
-      <div className="zn-app-card p-4 sm:p-5 flex flex-wrap items-center gap-3 sm:gap-4">
+      <div className="zn-app-card zn-activity-filters p-4 sm:p-5 flex flex-wrap items-center gap-3 sm:gap-4">
         <div className="flex-1 min-w-[220px] relative">
           <Search
             size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#47516D] dark:text-[#B9C4DE]"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#425b76] dark:text-[#b5c9e2]"
           />
           <input
             type="text"
@@ -364,7 +290,7 @@ export default function Activities() {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <label htmlFor="act-cat-filter" className="text-[11px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+            <label htmlFor="act-cat-filter" className="text-[11px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
               Category
             </label>
             <select
@@ -387,7 +313,7 @@ export default function Activities() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="act-period-filter" className="text-[11px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+            <label htmlFor="act-period-filter" className="text-[11px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
               Period
             </label>
             <select
@@ -408,7 +334,7 @@ export default function Activities() {
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="act-sort" className="text-[11px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+            <label htmlFor="act-sort" className="text-[11px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
               Sort By
             </label>
             <select
@@ -430,21 +356,25 @@ export default function Activities() {
         </div>
       </div>
 
-      {/* Activities Timeline List (right gutter on sm+ keeps card actions clear of the floating Add button) */}
-      <div className="space-y-4 sm:pr-16">
+      <section className="zn-app-card zn-activity-ledger" aria-labelledby="activity-history-title">
+        <h2 id="activity-history-title" className="zn-app-heading text-lg font-bold">Activity History</h2>
         <NoiseAlert data={summary?.noiseAlerts} />
         {activitiesQuery.isLoading ? (
           <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[200px]">
-            <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
+            <div className="w-8 h-8 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold mt-4 uppercase tracking-wider">
               Syncing activities list...
             </p>
           </div>
         ) : activities.length === 0 ? (
-          <div className="zn-app-card p-12 text-center text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+          <div className="zn-app-card p-12 text-center text-sm text-[#425b76] dark:text-[#b5c9e2] font-medium">
             No logged activities found in this filter category.
           </div>
         ) : (
+          <>
+          <div className="zn-activity-ledger-labels" aria-hidden="true">
+            <span>Activity</span><span>Category and goal</span><span>Duration</span><span>Value</span><span>Date &amp; time</span><span>Actions</span>
+          </div>
           <AnimatePresence mode="popLayout">
             {activities.map((a, idx) => (
               <motion.div
@@ -453,70 +383,59 @@ export default function Activities() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReduced ? undefined : { opacity: 0, scale: 0.96 }}
                 key={a.id}
-                className="zn-app-card zn-app-card-interactive p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 group"
+                className="zn-activity-ledger-row group"
               >
-                <div className="flex items-start gap-4">
-                  <span className="w-10 h-10 rounded-xl bg-[#EDF1FF] dark:bg-[#090D20]/80 border border-[#6C3BFF]/15 dark:border-white/10 flex items-center justify-center font-bold text-xs text-[#6C3BFF] dark:text-[#00DDF1] shrink-0 mt-0.5">
-                    {(page - 1) * 10 + idx + 1}
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1] transition-colors">
-                        {a.title}
-                      </h3>
-                      <span
-                        className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${
-                          categoryColors[a.category] || 'bg-[#6C3BFF]/10 text-[#6C3BFF]'
-                        }`}
-                      >
-                        {a.category}
-                      </span>
-                      {a.goalId &&
-                        (() => {
-                          const linkedGoal = Array.isArray(goalsData?.data)
-                            ? goalsData.data.find((g: { id: string; title: string }) => g.id === a.goalId)
-                            : null
-                          return (
-                            <Link
-                              href={`/goals/detail/?id=${a.goalId}`}
-                              className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border border-[#6C3BFF]/25 bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#00DDF1] hover:bg-[#6C3BFF]/20 transition-colors"
-                            >
-                              <Target size={10} /> {linkedGoal ? linkedGoal.title : 'Goal'}
-                            </Link>
-                          )
-                        })()}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#47516D] dark:text-[#B9C4DE] mt-2">
-                      <span className="flex items-center gap-1.5 font-medium">
-                        <Calendar size={13} /> {formatTime(a.startedAt)}
-                      </span>
-                      <span className="flex items-center gap-1.5 font-medium">
-                        <Clock size={13} /> {a.durationMinutes} min
-                      </span>
-                      <span className="flex items-center gap-1.5 font-bold text-[#0099AD] dark:text-[#00DDF1]">
-                        <Star size={13} className="fill-current" /> {a.valueScore}/{VALUE_SCORE.max} Value
-                      </span>
-                    </div>
+                <div className="zn-activity-ledger-name">
+                  <span className="zn-activity-record-number">{(page - 1) * 10 + idx + 1}</span>
+                  <div className="min-w-0">
+              <h3 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white group-hover:text-[#2563d9] dark:group-hover:text-[#36d7ff] transition-colors">
+                {a.title}
+              </h3>
+                    {a.description && <p className="text-xs text-textSecondary mt-1">{a.description}</p>}
                   </div>
                 </div>
-
-                {/* Left on phones, so the floating Add button never covers Edit/Delete */}
-                <div className="flex items-center gap-2 self-start sm:self-end md:self-center">
+                <div className="zn-activity-ledger-category">
+                  <span
+                    className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${
+                      categoryColors[a.category] || 'bg-[#2563d9]/10 text-[#2563d9]'
+                    }`}
+                  >
+                    {a.category}
+                  </span>
+                  {a.goalId &&
+                    (() => {
+                      const linkedGoal = Array.isArray(goalsData?.data)
+                        ? goalsData.data.find((g: { id: string; title: string }) => g.id === a.goalId)
+                        : null
+                      return (
+                        <Link
+                          href={`/goals/detail/?id=${a.goalId}`}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border border-[#2563d9]/25 bg-[#2563d9]/10 text-[#2563d9] dark:text-[#36d7ff] hover:bg-[#2563d9]/20 transition-colors"
+                        >
+                          <Target size={10} /> {linkedGoal ? linkedGoal.title : 'Goal'}
+                        </Link>
+                      )
+                    })()}
+                </div>
+                <span className="zn-activity-ledger-stat"><Clock size={14} aria-hidden="true" /> {a.durationMinutes} min</span>
+                <span className="zn-activity-ledger-stat"><Star size={14} aria-hidden="true" /> <span>{a.valueScore}/{VALUE_SCORE.max}<span className="sr-only"> Value</span></span></span>
+                <span className="zn-activity-ledger-stat zn-activity-ledger-date"><Calendar size={14} aria-hidden="true" /> <span>{new Date(a.startedAt).toLocaleDateString()}<br />{formatTime(a.startedAt)}</span></span>
+                <div className="zn-activity-ledger-actions">
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(a)}
-                    className="p-2.5 rounded-xl border border-transparent hover:border-[#6C3BFF]/25 hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+                    className="p-2.5 rounded-xl border border-transparent hover:border-[#2563d9]/25 hover:bg-[#2563d9]/8 dark:hover:bg-white/5 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
                     title="Edit Activity"
-                    aria-label="Edit Activity"
+                    aria-label={'Edit ' + a.title}
                   >
                     <Pencil size={15} />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleOpenDelete(a.id)}
-                    className="p-2.5 rounded-xl border border-transparent hover:border-red-500/25 hover:bg-red-500/10 text-[#47516D] dark:text-[#B9C4DE] hover:text-red-500 transition-colors"
+                    className="p-2.5 rounded-xl border border-transparent hover:border-red-500/25 hover:bg-red-500/10 text-[#425b76] dark:text-[#b5c9e2] hover:text-red-500 transition-colors"
                     title="Delete Activity"
-                    aria-label="Delete Activity"
+                    aria-label={'Delete ' + a.title}
                   >
                     <Trash2 size={15} />
                   </button>
@@ -524,8 +443,9 @@ export default function Activities() {
               </motion.div>
             ))}
           </AnimatePresence>
+          </>
         )}
-      </div>
+      </section>
 
       {/* Pagination */}
       {activitiesQuery.data?.meta && activitiesQuery.data.meta.totalPages > 1 && (
@@ -534,18 +454,18 @@ export default function Activities() {
             type="button"
             disabled={page === 1}
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            className="px-4 py-2 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38] text-xs font-semibold text-[#111735] dark:text-white disabled:opacity-40"
+            className="px-4 py-2 rounded-xl border border-[#2563d9]/20 dark:border-white/15 bg-white/80 dark:bg-[#102643] text-xs font-semibold text-[#12233b] dark:text-white disabled:opacity-40"
           >
             Prev
           </button>
-          <span className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE]">
+          <span className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2]">
             Page {page} of {activitiesQuery.data.meta.totalPages}
           </span>
           <button
             type="button"
             disabled={page >= activitiesQuery.data.meta.totalPages}
             onClick={() => setPage((prev) => prev + 1)}
-            className="px-4 py-2 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#151B38] text-xs font-semibold text-[#111735] dark:text-white disabled:opacity-40"
+            className="px-4 py-2 rounded-xl border border-[#2563d9]/20 dark:border-white/15 bg-white/80 dark:bg-[#102643] text-xs font-semibold text-[#12233b] dark:text-white disabled:opacity-40"
           >
             Next
           </button>
@@ -575,7 +495,7 @@ export default function Activities() {
         <form className="space-y-4" onSubmit={handleSave}>
           <FormError message={saveError} />
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Title
             </label>
             <input
@@ -595,7 +515,7 @@ export default function Activities() {
             automatic={addOpen}
           />
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Linked Goal (Optional)
             </label>
             <select
@@ -614,7 +534,7 @@ export default function Activities() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Duration (min)
               </label>
               <input
@@ -626,7 +546,7 @@ export default function Activities() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Value Score ({VALUE_SCORE.min}-{VALUE_SCORE.max})
               </label>
               <input
@@ -640,14 +560,14 @@ export default function Activities() {
               />
             </div>
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={() => {
                 setAddOpen(false)
                 setEditOpen(false)
               }}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>
@@ -663,16 +583,16 @@ export default function Activities() {
       </Modal>
 
       {/* Delete Modal */}
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Activity">
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Activity" size="compact" tone="danger">
         <div className="space-y-5">
-          <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+          <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] leading-relaxed">
             Are you sure you want to delete this activity? This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => setDeleteOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>

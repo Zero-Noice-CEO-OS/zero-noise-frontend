@@ -27,7 +27,7 @@ export default function VoiceInput({
   const [manual, setManual] = useState(false)
   const [draft, setDraft] = useState('')
   const [status, setStatus] = useState('')
-  const button = 'inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#6C3BFF]/20 px-2.5 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1]'
+  const button = 'inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-[#2563d9]/20 px-2.5 text-xs font-semibold text-[#2563d9] dark:text-[#36d7ff]'
 
   useEffect(() => () => {
     const current = recognition.current
@@ -126,7 +126,7 @@ export default function VoiceInput({
           </div>
         </div>
       )}
-      {status && <p role="status" className="text-xs text-[#47516D] dark:text-[#B9C4DE]">{status}</p>}
+      {status && <p role="status" className="text-xs text-[#425b76] dark:text-[#b5c9e2]">{status}</p>}
     </div>
   )
 }

@@ -47,7 +47,8 @@ export function ReportExportButtons({ path, filename }: { path: string; filename
             type="button"
             onClick={() => void download(format)}
             disabled={pending !== null}
-            className="flex items-center gap-1.5 bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:border-[#6C3BFF]/40 transition-all disabled:opacity-50"
+            className="zn-app-btn-secondary flex min-h-10 min-w-28 items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
+            aria-busy={pending === format}
           >
             <Download size={13} aria-hidden="true" />
             {pending === format ? `Downloading ${format.toUpperCase()}…` : `Export ${format.toUpperCase()}`}
@@ -63,13 +64,13 @@ export default function ReportExport() {
   const [type, setType] = useState<(typeof REPORT_TYPES)[number]['id']>('daily')
 
   return (
-    <section className="zn-app-card p-5 sm:p-7 space-y-4">
-      <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">Data &amp; Reports Export</h2>
-      <p className="text-sm text-[#47516D] dark:text-[#B9C4DE]">
+    <section className="zn-app-card zn-export-panel p-5 sm:p-7 space-y-4">
+      <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white">Data &amp; Reports Export</h2>
+      <p className="text-sm text-[#425b76] dark:text-[#b5c9e2]">
         Export today’s performance, the last 7 or 30 days, or an Executive summary.
       </p>
       <div className="flex flex-wrap items-end gap-3">
-        <label className="grid gap-1.5 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+        <label className="grid gap-1.5 text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
           Report
           <select
             value={type}

@@ -107,7 +107,8 @@ apiClient.interceptors.response.use(
         if (
           typeof window !== 'undefined' &&
           !window.location.pathname.startsWith(`${basePath}/login`) &&
-          !window.location.pathname.startsWith(`${basePath}/signup`)
+          !window.location.pathname.startsWith(`${basePath}/signup`) &&
+          !window.location.pathname.startsWith(`${basePath}/forgot-password`)
         ) {
           window.location.href = `${basePath}/login`;
         }
@@ -126,7 +127,8 @@ apiClient.interceptors.response.use(
         if (
           typeof window !== 'undefined' &&
           !window.location.pathname.startsWith(`${basePath}/login`) &&
-          !window.location.pathname.startsWith(`${basePath}/signup`)
+          !window.location.pathname.startsWith(`${basePath}/signup`) &&
+          !window.location.pathname.startsWith(`${basePath}/forgot-password`)
         ) {
           window.location.href = `${basePath}/login`;
         }

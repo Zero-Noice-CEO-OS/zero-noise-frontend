@@ -107,11 +107,11 @@ export default function BrowserPushSettings() {
   return (
     <div className="flex items-center justify-between gap-4 py-5">
       <div className="space-y-1">
-        <p className="text-sm font-bold text-[#111735] dark:text-white">Browser Push Reminders</p>
-        <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+        <p className="text-sm font-bold text-[#12233b] dark:text-white">Browser Push Reminders</p>
+        <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
           Receive morning, deep-work, and evening reminders on this browser.
         </p>
-        {message && <p role="status" className="text-xs text-[#47516D] dark:text-[#B9C4DE]">{message}</p>}
+        {message && <p role="status" className="text-xs text-[#425b76] dark:text-[#b5c9e2]">{message}</p>}
         {loadFailed && (
           <button type="button" className="text-xs font-semibold underline" onClick={() => {
             setBusy(true)
@@ -130,8 +130,8 @@ export default function BrowserPushSettings() {
         aria-checked={enabled}
         disabled={busy || !publicKey}
         onClick={() => void toggle()}
-        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-[#6C3BFF] disabled:opacity-50 ${
-          enabled ? 'bg-[#6C3BFF] dark:bg-[#00DDF1]' : 'bg-[#CBD5E1] dark:bg-white/20'
+        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:ring-2 focus-visible:ring-[#2563d9] disabled:opacity-50 ${
+          enabled ? 'bg-[#2563d9] dark:bg-[#36d7ff]' : 'bg-[#CBD5E1] dark:bg-white/20'
         }`}
       >
         <span className={`h-5 w-5 transform rounded-full bg-white shadow transition ${

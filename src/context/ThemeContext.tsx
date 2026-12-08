@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react'
 
 type Theme = 'light' | 'dark'
 const ThemeContext = createContext<{
@@ -54,7 +54,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }
 
   const toggleMobileOpen = () => setIsMobileOpen(prev => !prev)
-  const setMobileOpen = (open: boolean) => setIsMobileOpen(open)
+  const setMobileOpen = useCallback((open: boolean) => setIsMobileOpen(open), [])
 
   return (
     <ThemeContext.Provider

@@ -38,7 +38,7 @@ export function CompoundIndexTrend({ data }: { data: CompoundIndexResult['dailyB
   ).join(' ')
 
   return (
-    <svg viewBox="0 0 100 30" className="h-full w-full text-[#6C3BFF] dark:text-[#00DDF1]" role="img" aria-label="Daily priority skill scores over the last seven days">
+    <svg viewBox="0 0 100 30" className="h-full w-full text-[#2563d9] dark:text-[#36d7ff]" role="img" aria-label="Daily priority skill scores over the last seven days">
       <path d={path} className="stroke-current" fill="none" strokeWidth="1.5" strokeLinecap="round" />
       {points.map((point, index) => point && (
         <circle key={data[index].date} cx={point.x} cy={point.y} r="1.5" className="fill-current">

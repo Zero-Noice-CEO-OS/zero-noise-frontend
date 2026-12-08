@@ -1,5 +1,6 @@
 'use client'
 
+import { SpatialDeck, journeyStyle } from './SpatialDeck'
 import {
   UserPlus,
   Target,
@@ -10,7 +11,8 @@ import {
   TrendingUp,
   Layers,
 } from 'lucide-react'
-import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
+import { RevealSection } from './HomeMotion'
+import { SceneSlot } from './HomeEnvironment'
 
 const WORKFLOW_STEPS = [
   {
@@ -65,9 +67,9 @@ const WORKFLOW_STEPS = [
 
 export default function HomeHowItWorks() {
   return (
-    <section id="how-it-works" className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
-      <div className="max-w-[1280px] mx-auto space-y-12">
-        <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
+    <section id="how-it-works" data-zn-journey={WORKFLOW_STEPS.length} style={journeyStyle(WORKFLOW_STEPS.length)} className="zn-workflow zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+      <div className="max-w-[1280px] mx-auto zn-journey-sticky">
+        <RevealSection className="zn-section-intro zn-journey-intro">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
             8-Step Founder Workflow
           </span>
@@ -82,34 +84,15 @@ export default function HomeHowItWorks() {
           </p>
         </RevealSection>
 
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {WORKFLOW_STEPS.map((item) => {
-            const Icon = item.icon
-            return (
-              <StaggerItem key={item.step} className="h-full">
-                <div className="zn-glass-card rounded-[22px] p-6 h-full flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#5265F5] text-white flex items-center justify-center shadow-md">
-                        <Icon size={18} />
-                      </span>
-                      <span className="zn-heading text-xs font-bold px-2.5 py-1 rounded-full bg-[#6C3BFF]/10 dark:bg-white/8 text-[#6C3BFF] dark:text-[#00DDF1]">
-                        Step {item.step}
-                      </span>
-                    </div>
-
-                    <h3 className="zn-heading text-base font-bold text-[#111735] dark:text-white group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-2 leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGrid>
+        <SceneSlot name="workflow" className="zn-workflow-scene" />
+        <SpatialDeck name="Founder workflow" cards={WORKFLOW_STEPS.map((step) => ({
+          label: step.title,
+          icon: <step.icon size={22} />,
+          content: <>
+            <p className="zn-world-card-kicker">Step {step.step}</p>
+            <p>{step.desc}</p>
+          </>,
+        }))} />
       </div>
     </section>
   )

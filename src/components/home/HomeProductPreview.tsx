@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
+import { useRef, useState, type KeyboardEvent } from 'react'
+import { ActionLink } from './HomeAction'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard,
@@ -13,6 +13,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { RevealSection } from './HomeMotion'
+import { SceneSlot } from './HomeEnvironment'
 
 type PreviewTab = 'cockpit' | 'coach' | 'skills' | 'deepwork'
 
@@ -25,11 +26,27 @@ const TABS: { id: PreviewTab; label: string; icon: typeof LayoutDashboard }[] = 
 
 export default function HomeProductPreview() {
   const [activeTab, setActiveTab] = useState<PreviewTab>('cockpit')
+  const tabs = useRef<Array<HTMLButtonElement | null>>([])
+
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = TABS.length - 1
+    const destinations: Record<string, number | undefined> = {
+      ArrowLeft: (index + last) % TABS.length,
+      ArrowRight: (index + 1) % TABS.length,
+      Home: 0,
+      End: last,
+    }
+    const next = destinations[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    setActiveTab(TABS[next].id)
+    tabs.current[next]?.focus()
+  }
 
   return (
-    <section id="preview" className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12 bg-[#EDF1FF]/60 dark:bg-[#10162C]/65 border-y border-[#6C3BFF]/10 dark:border-white/10">
+    <section id="preview" className="zn-preview zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
       <div className="max-w-[1280px] mx-auto space-y-10">
-        <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
+        <RevealSection className="zn-section-intro zn-preview-intro">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
             Product Experience Preview
           </span>
@@ -44,39 +61,42 @@ export default function HomeProductPreview() {
           </p>
         </RevealSection>
 
-        <RevealSection delay={0.1}>
-          {/* Interactive Tab Switcher */}
-          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8" role="tablist" aria-label="Workspace modules preview">
-            {TABS.map((tab) => {
-              const Icon = tab.icon
-              const active = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all ${
-                    active
-                      ? 'zn-btn-primary text-white shadow-md'
-                      : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40'
-                  }`}
-                >
-                  <Icon size={15} />
-                  {tab.label}
-                </button>
-              )
-            })}
+        <RevealSection delay={0.1} className="zn-cockpit-console">
+          <div className="zn-cockpit-surface" data-zn-surface="cockpit">
+          <SceneSlot name="cockpit" className="zn-cockpit-scene" />
+          <div className="zn-cockpit-rail">
+            {/* Interactive Tab Switcher */}
+            <div className="zn-cockpit-tabs" role="tablist" aria-label="Workspace modules preview">
+              {TABS.map((tab, index) => {
+                const Icon = tab.icon
+                const active = activeTab === tab.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    data-zn-select={index}
+                    ref={(element) => { tabs.current[index] = element }}
+                    id={`zn-preview-tab-${tab.id}`}
+                    aria-controls="zn-preview-panel"
+                    aria-selected={active}
+                    tabIndex={active ? 0 : -1}
+                    onKeyDown={(event) => moveTab(event, index)}
+                    onClick={() => setActiveTab(tab.id)}
+                    className="zn-cockpit-tab"
+                  >
+                    <Icon size={15} />
+                    {tab.label}
+                  </button>
+                )
+              })}
+            </div>
+
           </div>
 
           {/* Dashboard Frame */}
-          <div className="relative max-w-5xl mx-auto">
-            <div
-              aria-hidden="true"
-              className="absolute -inset-3 rounded-[34px] bg-gradient-to-r from-[#6C3BFF]/20 via-[#5265F5]/15 to-[#00DDF1]/20 blur-2xl pointer-events-none"
-            />
-            <div className="relative zn-neon-card rounded-[28px] overflow-hidden">
+          <div className="zn-dashboard-frame">
+            <div className="zn-dashboard-window">
               {/* Mock Window Header */}
               <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-[#6C3BFF]/12 dark:border-white/10 bg-[#F7F8FF]/80 dark:bg-[#090D20]/80">
                 <div className="flex items-center gap-2">
@@ -93,7 +113,7 @@ export default function HomeProductPreview() {
               </div>
 
               {/* Tab Content */}
-              <div className="p-5 sm:p-8 min-h-[320px]">
+              <div id="zn-preview-panel" role="tabpanel" aria-labelledby={`zn-preview-tab-${activeTab}`} tabIndex={0} className="zn-dashboard-content">
                 <AnimatePresence mode="wait">
                   {activeTab === 'cockpit' && (
                     <motion.div
@@ -144,12 +164,7 @@ export default function HomeProductPreview() {
                             Complete 90-min deep work sprint &amp; log impact audit.
                           </p>
                         </div>
-                        <Link
-                          href="/features/daily-command-center"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1]"
-                        >
-                          Learn about Command Center <ArrowRight size={13} />
-                        </Link>
+                        <ActionLink href="/features/daily-command-center" variant="quiet" icon={<ArrowRight size={15} />}>Learn about Command Center</ActionLink>
                       </div>
                     </motion.div>
                   )}
@@ -195,12 +210,7 @@ export default function HomeProductPreview() {
                             </li>
                           </ul>
                         </div>
-                        <Link
-                          href="/features/ai-coach"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1]"
-                        >
-                          Explore AI Coach <ArrowRight size={13} />
-                        </Link>
+                        <ActionLink href="/features/ai-coach" variant="quiet" icon={<ArrowRight size={15} />}>Explore AI Coach</ActionLink>
                       </div>
                     </motion.div>
                   )}
@@ -269,18 +279,14 @@ export default function HomeProductPreview() {
                         <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
                           Run timed deep work blocks tied directly to your active goals, then log your focus quality so your weekly review reflects real output.
                         </p>
-                        <Link
-                          href="/features/deep-work"
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1]"
-                        >
-                          Explore Deep Work <ArrowRight size={13} />
-                        </Link>
+                        <ActionLink href="/features/deep-work" variant="quiet" icon={<ArrowRight size={15} />}>Explore Deep Work</ActionLink>
                       </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             </div>
+          </div>
           </div>
         </RevealSection>
       </div>

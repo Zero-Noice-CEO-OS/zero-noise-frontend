@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
+import Image from 'next/image'
+import { ActionButton, ActionLink } from './HomeAction'
+import { wordmark } from './HomeEnvironment'
 import { useAuth } from '@/context/AuthContext'
 import { Linkedin, Github, ArrowUp, ArrowRight } from 'lucide-react'
 
@@ -41,36 +43,23 @@ export default function HomeFooter() {
   const ctaTarget = user ? '/dashboard' : '/signup'
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   return (
-    <footer className="relative bg-[#EDF1FF]/90 dark:bg-[#060919] border-t border-[#6C3BFF]/15 dark:border-white/10 text-[#47516D] dark:text-[#B9C4DE]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-[#6C3BFF]/12 dark:border-white/10">
+    <footer className="zn-footer relative text-[#47516D] dark:text-[#B9C4DE]">
+      <div className="zn-footer-shell">
+        <div className="zn-footer-grid">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
-            <Link href="/" className="inline-block" aria-label="ZERØNOISE Home">
-              <ZeroNoiseLogo
-                className="w-[155px] sm:w-[180px] h-auto object-contain select-none"
-              />
-            </Link>
+          <div className="zn-footer-brand space-y-5">
             <p className="text-sm leading-relaxed max-w-sm">
               AI-powered Founder Performance System helping leaders eliminate operational noise and improve 1% every day.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={ctaTarget}
-                className="px-4 py-2 rounded-xl zn-btn-primary text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm"
-              >
-                {user ? 'Enter Cockpit' : 'Start Free'} <ArrowRight size={13} />
-              </Link>
-              <Link
-                href="/contact"
-                className="px-4 py-2 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/70 dark:bg-white/5 text-[#111735] dark:text-white text-xs font-semibold hover:border-[#6C3BFF]/45 transition-colors"
-              >
-                Contact Us
-              </Link>
+              <ActionLink href={ctaTarget} size="compact" icon={<ArrowRight size={15} />}>
+                {user ? 'Enter Cockpit' : 'Start Free'}
+              </ActionLink>
+              <ActionLink href="/contact" size="compact" variant="secondary">Contact Us</ActionLink>
             </div>
             <div className="flex items-center gap-2.5 pt-1">
               <a
@@ -163,6 +152,10 @@ export default function HomeFooter() {
           </div>
         </div>
 
+        <Link href="/" className="zn-footer-wordmark" aria-label="ZERØNOISE Home">
+          <Image src={wordmark} alt="ZERØNOISE" sizes="(max-width: 768px) 90vw, 1200px" />
+        </Link>
+
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
@@ -171,15 +164,7 @@ export default function HomeFooter() {
             <span>Made for founders who compound performance every day.</span>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToTop}
-            aria-label="Back to top"
-            className="p-2.5 rounded-xl bg-white/80 dark:bg-white/5 border border-[#6C3BFF]/15 dark:border-white/10 text-[#111735] dark:text-white hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors inline-flex items-center gap-1.5"
-          >
-            <ArrowUp size={14} />
-            <span>Top</span>
-          </button>
+          <ActionButton onClick={scrollToTop} aria-label="Back to top" variant="secondary" size="compact" icon={<ArrowUp size={15} />}>Top</ActionButton>
         </div>
       </div>
     </footer>

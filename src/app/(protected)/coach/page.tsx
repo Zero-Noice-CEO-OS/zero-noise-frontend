@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/context/AuthContext'
 import VoiceInput from '@/components/VoiceInput'
+import Modal from '@/components/Modal'
 import {
   Send,
   Sparkles,
@@ -76,7 +77,7 @@ function FormattedMessage({ content }: { content: string }) {
     return parts.map((part, idx) => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return (
-          <strong key={idx} className="font-semibold text-[#111735] dark:text-white">
+          <strong key={idx} className="font-semibold text-[#12233b] dark:text-white">
             {part.slice(2, -2)}
           </strong>
         )
@@ -93,7 +94,7 @@ function FormattedMessage({ content }: { content: string }) {
         if (/^[-*•]\s+/.test(trimmed)) {
           return (
             <div key={i} className="flex items-start gap-2 pl-1">
-              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6C3BFF] dark:bg-[#00DDF1] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#2563d9] dark:bg-[#36d7ff] shrink-0" />
               <span className="flex-1">{renderInlineBold(trimmed.replace(/^[-*•]\s+/, ''))}</span>
             </div>
           )
@@ -102,7 +103,7 @@ function FormattedMessage({ content }: { content: string }) {
         if (numMatch) {
           return (
             <div key={i} className="flex items-start gap-2 pl-1">
-              <span className="font-bold text-[#6C3BFF] dark:text-[#00DDF1] shrink-0">
+              <span className="font-bold text-[#2563d9] dark:text-[#36d7ff] shrink-0">
                 {numMatch[1]}
               </span>
               <span className="flex-1">{renderInlineBold(numMatch[2])}</span>
@@ -155,6 +156,14 @@ export default function Coach() {
   const [historyOpen, setHistoryOpen] = useState(true)
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false)
   const [contextOpen, setContextOpen] = useState(false)
+  const [viewportWidth, setViewportWidth] = useState(0)
+
+  useEffect(() => {
+    const syncWidth = () => setViewportWidth(window.innerWidth)
+    syncWidth()
+    window.addEventListener('resize', syncWidth)
+    return () => window.removeEventListener('resize', syncWidth)
+  }, [])
   const [auditExpanded, setAuditExpanded] = useState(false)
 
   // Coach Modes
@@ -408,7 +417,7 @@ export default function Coach() {
 
   const historyListContent = (
     <div className="flex flex-col h-full min-h-0">
-      <div className="p-3.5 space-y-3 border-b border-[#6C3BFF]/10 dark:border-white/10 shrink-0">
+      <div className="p-3.5 space-y-3 border-b border-[#2563d9]/10 dark:border-white/10 shrink-0">
         <button
           type="button"
           onClick={createNewChat}
@@ -420,7 +429,7 @@ export default function Coach() {
         <div className="relative">
           <Search
             size={13}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#47516D] dark:text-[#B9C4DE]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#425b76] dark:text-[#b5c9e2]"
           />
           <input
             value={searchQuery}
@@ -434,7 +443,7 @@ export default function Coach() {
 
       <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1">
         {filteredChats.length === 0 ? (
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] text-center py-8 px-3">
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] text-center py-8 px-3">
             No conversations yet. Start a new chat above.
           </p>
         ) : (
@@ -449,15 +458,15 @@ export default function Coach() {
                 }}
                 className={`p-2.5 rounded-xl text-xs flex items-center justify-between gap-2 cursor-pointer border group transition-colors ${
                   active
-                    ? 'bg-[#6C3BFF]/12 dark:bg-[#6C3BFF]/24 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 text-[#111735] dark:text-white font-semibold'
-                    : 'bg-transparent border-transparent text-[#47516D] dark:text-[#B9C4DE] hover:bg-[#6C3BFF]/6 dark:hover:bg-white/5 hover:text-[#111735] dark:hover:text-white'
+                    ? 'bg-[#2563d9]/12 dark:bg-[#2563d9]/24 border-[#2563d9]/30 dark:border-[#36d7ff]/35 text-[#12233b] dark:text-white font-semibold'
+                    : 'bg-transparent border-transparent text-[#425b76] dark:text-[#b5c9e2] hover:bg-[#2563d9]/6 dark:hover:bg-white/5 hover:text-[#12233b] dark:hover:text-white'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   <MessageSquare
                     size={13}
                     className={`shrink-0 ${
-                      active ? 'text-[#6C3BFF] dark:text-[#00DDF1]' : ''
+                      active ? 'text-[#2563d9] dark:text-[#36d7ff]' : ''
                     }`}
                   />
                   {editingChatId === chat.id ? (
@@ -471,7 +480,7 @@ export default function Coach() {
                         value={editTitle}
                         onChange={(e) => setEditTitle(e.target.value)}
                         onBlur={(e) => renameChat(chat.id, e as unknown as React.FormEvent)}
-                        className="w-full px-1.5 py-0.5 rounded bg-white dark:bg-[#090D20] border border-[#6C3BFF] text-xs text-[#111735] dark:text-white focus:outline-none"
+                        className="w-full px-1.5 py-0.5 rounded bg-white dark:bg-[#071120] border border-[#2563d9] text-xs text-[#12233b] dark:text-white focus:outline-none"
                       />
                     </form>
                   ) : (
@@ -512,55 +521,55 @@ export default function Coach() {
   const contextContent = (
     <div className="flex flex-col h-full min-h-0 overflow-y-auto p-4 space-y-5">
       <div className="space-y-3">
-        <div className="flex items-center justify-between border-b border-[#6C3BFF]/12 dark:border-white/10 pb-2">
-          <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white flex items-center gap-1.5">
-            <Database size={13} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+        <div className="flex items-center justify-between border-b border-[#2563d9]/12 dark:border-white/10 pb-2">
+          <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#12233b] dark:text-white flex items-center gap-1.5">
+            <Database size={13} className="text-[#2563d9] dark:text-[#36d7ff]" />
             Context Used
           </h3>
-          <span className="text-[10px] font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00DDF1]" /> Live
+          <span className="text-[10px] font-bold text-[#087b94] dark:text-[#36d7ff] flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#36d7ff]" /> Live
           </span>
         </div>
 
         <div className="space-y-2.5 text-xs">
           <div className="flex justify-between items-center">
-            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+            <span className="text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
               <Activity size={13} /> Activities
             </span>
-            <span className="font-bold text-[#111735] dark:text-white">
+            <span className="font-bold text-[#12233b] dark:text-white">
               {summary?.todayActivitiesCount ?? 0} today
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+            <span className="text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
               <Clock size={13} /> Deep Work Sessions
             </span>
-            <span className="font-bold text-[#111735] dark:text-white">
+            <span className="font-bold text-[#12233b] dark:text-white">
               {summary?.todayDeepWorkSessionsCount ?? 0} today
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+            <span className="text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
               <Target size={13} /> Goals
             </span>
-            <span className="font-bold text-[#111735] dark:text-white">
+            <span className="font-bold text-[#12233b] dark:text-white">
               {summary?.currentGoalsCount ?? 0} active
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
+            <span className="text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
               <Brain size={13} /> Deep Work Today
             </span>
-            <span className="font-bold text-[#111735] dark:text-white">
+            <span className="font-bold text-[#12233b] dark:text-white">
               {formatMinutes(todayOverview?.deepWorkSummary?.totalMinutes ?? 0)}
             </span>
           </div>
-          <div className="flex justify-between items-center border-t border-[#6C3BFF]/10 dark:border-white/10 pt-2.5">
-            <span className="text-[#47516D] dark:text-[#B9C4DE]">Morning Check-in</span>
+          <div className="flex justify-between items-center border-t border-[#2563d9]/10 dark:border-white/10 pt-2.5">
+            <span className="text-[#425b76] dark:text-[#b5c9e2]">Morning Check-in</span>
             <span
               className={`font-bold text-[11px] uppercase ${
                 todayOverview?.morningCheckIn
-                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
+                  ? 'text-[#087b94] dark:text-[#36d7ff]'
                   : 'text-amber-500'
               }`}
             >
@@ -568,8 +577,8 @@ export default function Coach() {
             </span>
           </div>
           <div className="flex justify-between items-center">
-            <span className="text-[#47516D] dark:text-[#B9C4DE]">CEO Score</span>
-            <span className="font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+            <span className="text-[#425b76] dark:text-[#b5c9e2]">CEO Score</span>
+            <span className="font-bold text-[#2563d9] dark:text-[#36d7ff]">
               {summary?.currentCeoScore ?? 0} / 100
             </span>
           </div>
@@ -577,13 +586,13 @@ export default function Coach() {
       </div>
 
       {!isStrategicMode && coachData && !coachData.error && (
-        <div className="p-3.5 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2">
+        <div className="p-3.5 rounded-2xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563d9] dark:text-[#36d7ff]">
               Mode Insight
             </span>
           </div>
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] leading-relaxed">
             {coachData.summary}
           </p>
         </div>
@@ -592,7 +601,7 @@ export default function Coach() {
   )
 
   return (
-    <div className="flex gap-4 h-[calc(100dvh-5.75rem)] md:h-[calc(100dvh-6.75rem)] min-h-0 min-w-0 relative">
+    <div className="zn-coach-workspace">
       {/* Desktop Left Panel: Collapsible Conversation History */}
       {historyOpen && (
         <aside className="hidden lg:flex flex-col w-64 shrink-0 zn-app-card overflow-hidden min-h-0">
@@ -600,47 +609,15 @@ export default function Coach() {
         </aside>
       )}
 
-      {/* Mobile / Tablet History Drawer */}
-      <AnimatePresence>
-        {mobileHistoryOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileHistoryOpen(false)}
-              className="fixed inset-0 bg-[#090D20]/60 backdrop-blur-sm"
-            />
-            <motion.aside
-              initial={{ x: -280 }}
-              animate={{ x: 0 }}
-              exit={{ x: -280 }}
-              transition={{ duration: 0.2 }}
-              className="relative z-10 w-72 max-w-[85vw] h-full bg-white dark:bg-[#10162C] border-r border-[#6C3BFF]/15 dark:border-white/10 flex flex-col"
-            >
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#6C3BFF]/10 dark:border-white/10">
-                <span className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
-                  Conversations
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMobileHistoryOpen(false)}
-                  aria-label="Close conversations"
-                  className="p-1.5 rounded-lg text-[#47516D] dark:text-[#B9C4DE]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0">{historyListContent}</div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      <Modal drawer="start" open={mobileHistoryOpen && viewportWidth > 0 && viewportWidth < 1024}
+        onClose={() => setMobileHistoryOpen(false)} title="Conversations">
+        {historyListContent}
+      </Modal>
 
       {/* Center Pane: Conversation-First Interface */}
-      <section className="flex-1 min-w-0 min-h-0 zn-app-card flex flex-col overflow-hidden relative">
+      <section className="flex-1 min-w-0 min-h-0 zn-app-card zn-coach-thread flex flex-col overflow-hidden relative">
         {/* Compact Header */}
-        <header className="px-4 sm:px-6 py-3 border-b border-[#6C3BFF]/12 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white/60 dark:bg-[#10162C]/60 backdrop-blur-md">
+        <header className="px-4 sm:px-6 py-3 border-b border-[#2563d9]/12 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0 bg-white/60 dark:bg-[#0b182d]/60 backdrop-blur-md">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -653,21 +630,21 @@ export default function Coach() {
               }}
               aria-label="Toggle conversation history"
               title="Toggle conversation history"
-              className="p-2 rounded-xl border border-[#6C3BFF]/15 dark:border-white/12 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+              className="p-2 rounded-xl border border-[#2563d9]/15 dark:border-white/12 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
             >
               <PanelLeft size={16} />
             </button>
 
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shrink-0">
               <Sparkles size={16} />
             </div>
 
             <div className="min-w-0">
-              <h1 className="zn-app-heading text-sm sm:text-base font-bold text-[#111735] dark:text-white truncate">
+              <h1 className="zn-app-heading text-sm sm:text-base font-bold text-[#12233b] dark:text-white truncate">
                 AI Coach
               </h1>
-              <p className="text-[10px] font-semibold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00DDF1]" />
+              <p className="text-[10px] font-semibold text-[#087b94] dark:text-[#36d7ff] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#36d7ff]" />
                 Connected to CEO OS
               </p>
             </div>
@@ -675,7 +652,7 @@ export default function Coach() {
 
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             {/* Compact Mode Segmented Control */}
-            <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#EDF1FF] dark:bg-[#090D20]/80 border border-[#6C3BFF]/15 dark:border-white/10">
+            <div className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#e7eff9] dark:bg-[#071120]/80 border border-[#2563d9]/15 dark:border-white/10">
               {COACH_MODES.map((m) => {
                 const active = selectedCoachType === m.id
                 return (
@@ -689,8 +666,8 @@ export default function Coach() {
                     }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1 transition-all ${
                       active
-                        ? 'bg-white dark:bg-[#151B38] text-[#6C3BFF] dark:text-[#00DDF1] shadow-sm'
-                        : 'text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white'
+                        ? 'bg-white dark:bg-[#102643] text-[#2563d9] dark:text-[#36d7ff] shadow-sm'
+                        : 'text-[#425b76] dark:text-[#b5c9e2] hover:text-[#12233b] dark:hover:text-white'
                     }`}
                   >
                     {m.label}
@@ -701,13 +678,13 @@ export default function Coach() {
             </div>
 
             {/* Daily AI Usage Pill */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 text-[11px] font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 text-[11px] font-semibold text-[#425b76] dark:text-[#b5c9e2]">
               <span>
                 {usageCount}/{usageLimit}
               </span>
-              <div className="w-12 h-1.5 rounded-full bg-[#EDF1FF] dark:bg-white/10 overflow-hidden">
+              <div className="w-12 h-1.5 rounded-full bg-[#e7eff9] dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1]"
+                  className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff]"
                   style={{ width: `${Math.min(100, (usageCount / Math.max(1, usageLimit)) * 100)}%` }}
                 />
               </div>
@@ -721,8 +698,8 @@ export default function Coach() {
               title="Toggle context & insights"
               className={`p-2 rounded-xl border transition-colors ${
                 contextOpen
-                  ? 'border-[#6C3BFF] dark:border-[#00DDF1] bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#00DDF1]'
-                  : 'border-[#6C3BFF]/15 dark:border-white/12 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1]'
+                  ? 'border-[#2563d9] dark:border-[#36d7ff] bg-[#2563d9]/10 text-[#2563d9] dark:text-[#36d7ff]'
+                  : 'border-[#2563d9]/15 dark:border-white/12 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff]'
               }`}
             >
               <PanelRight size={16} />
@@ -737,9 +714,9 @@ export default function Coach() {
           className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-5 relative"
         >
           {isStrategicMode && (
-            <section aria-labelledby="strategic-mode-heading" className="max-w-3xl mx-auto rounded-2xl border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 bg-[#F7F8FF]/90 dark:bg-[#090D20]/65 p-4 space-y-3 text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
-              <h2 id="strategic-mode-heading" className="flex items-center gap-2 font-semibold text-[#111735] dark:text-white">
-                <Sparkles size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" /> Strategic Mode
+            <section aria-labelledby="strategic-mode-heading" className="max-w-3xl mx-auto rounded-2xl border border-[#2563d9]/20 dark:border-[#36d7ff]/25 bg-[#f5f9fe]/90 dark:bg-[#071120]/65 p-4 space-y-3 text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
+              <h2 id="strategic-mode-heading" className="flex items-center gap-2 font-semibold text-[#12233b] dark:text-white">
+                <Sparkles size={15} className="text-[#2563d9] dark:text-[#36d7ff]" /> Strategic Mode
               </h2>
               {strategicStatusQuery.isPending ? (
                 <p role="status">Checking your unlock progress…</p>
@@ -752,14 +729,14 @@ export default function Coach() {
                 </p>
               ) : !strategicStatus.eligible ? (
                 <>
-                  <p className="font-semibold text-[#111735] dark:text-white">
+                  <p className="font-semibold text-[#12233b] dark:text-white">
                     {strategicStatus.loggedDays} of {strategicStatus.requiredDays} days logged
                   </p>
                   <progress
                     aria-label="Strategic Mode unlock progress"
                     value={strategicStatus.loggedDays}
                     max={strategicStatus.requiredDays}
-                    className="h-2 w-full accent-[#6C3BFF] dark:accent-[#00DDF1]"
+                    className="h-2 w-full accent-[#2563d9] dark:accent-[#36d7ff]"
                   />
                   <p>
                     {strategicStatus.remainingDays === 1
@@ -787,8 +764,8 @@ export default function Coach() {
                   {usageCount >= usageLimit && <p>You’ve reached today’s AI limit. Try again tomorrow.</p>}
                   {strategicMutation.isError && <p role="alert">Could not run strategic analysis. Try again.</p>}
                   {strategicAdvice && (
-                    <div role={strategicAdvice.error ? 'alert' : 'status'} className="pt-3 space-y-2 border-t border-[#6C3BFF]/10 dark:border-white/10">
-                      <p className="text-[#111735] dark:text-[#F8FAFF] leading-relaxed">{strategicAdvice.summary}</p>
+                    <div role={strategicAdvice.error ? 'alert' : 'status'} className="pt-3 space-y-2 border-t border-[#2563d9]/10 dark:border-white/10">
+                      <p className="text-[#12233b] dark:text-[#f4f9ff] leading-relaxed">{strategicAdvice.summary}</p>
                       {[
                         { title: 'Recommendations', items: strategicAdvice.recommendations },
                         { title: 'Priority Actions', items: strategicAdvice.priorityActions },
@@ -809,15 +786,15 @@ export default function Coach() {
 
           {/* Collapsible Coach Mode Snapshot Banner */}
           {!isStrategicMode && (coachData || coachLoading) && (
-            <div className="max-w-3xl mx-auto rounded-2xl border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 bg-[#F7F8FF]/90 dark:bg-[#090D20]/65 overflow-hidden">
+            <div className="max-w-3xl mx-auto rounded-2xl border border-[#2563d9]/20 dark:border-[#36d7ff]/25 bg-[#f5f9fe]/90 dark:bg-[#071120]/65 overflow-hidden">
               <button
                 type="button"
                 aria-expanded={auditExpanded}
                 onClick={() => setAuditExpanded((v) => !v)}
-                className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#111735] dark:text-white"
+                className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#12233b] dark:text-white"
               >
                 <span className="flex items-center gap-2">
-                  <Sparkles size={13} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                  <Sparkles size={13} className="text-[#2563d9] dark:text-[#36d7ff]" />
                   <span>
                     {selectedCoachType === 'morning' ? 'Morning' : 'Review'} Coach Snapshot
                   </span>
@@ -826,12 +803,12 @@ export default function Coach() {
               </button>
 
               {auditExpanded && (
-                <div className="px-4 pb-4 pt-1 border-t border-[#6C3BFF]/10 dark:border-white/10 space-y-3 text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                <div className="px-4 pb-4 pt-1 border-t border-[#2563d9]/10 dark:border-white/10 space-y-3 text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                   {coachLoading ? (
                     <p className="italic">Loading coach snapshot...</p>
                   ) : (
                     <>
-                      <p className="text-[#111735] dark:text-[#F8FAFF] leading-relaxed">
+                      <p className="text-[#12233b] dark:text-[#f4f9ff] leading-relaxed">
                         {coachData.summary}
                       </p>
                       {Array.isArray(coachData.recommendations) &&
@@ -852,14 +829,14 @@ export default function Coach() {
           {/* Empty State vs Conversation Messages */}
           {messages.length === 0 && !isTyping ? (
             <div className="max-w-2xl mx-auto py-8 sm:py-12 text-center space-y-6">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center mx-auto shadow-lg">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center mx-auto shadow-lg">
                 <Sparkles size={26} />
               </div>
               <div className="space-y-2">
-                <h2 className="zn-app-heading text-xl sm:text-2xl font-bold text-[#111735] dark:text-white">
+                <h2 className="zn-app-heading text-xl sm:text-2xl font-bold text-[#12233b] dark:text-white">
                   Start a conversation with your AI Coach
                 </h2>
-                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] max-w-md mx-auto">
                   Get personalized guidance grounded in your real activities, deep work sessions, goals, and skills.
                 </p>
               </div>
@@ -871,10 +848,10 @@ export default function Coach() {
                     type="button"
                     onClick={() => sendMessage(p)}
                     disabled={usageCount >= usageLimit}
-                    className="p-3.5 rounded-2xl border border-[#6C3BFF]/15 dark:border-white/10 bg-white/80 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/45 dark:hover:border-[#00DDF1]/45 text-xs sm:text-sm font-semibold text-[#111735] dark:text-white flex items-center justify-between gap-2 transition-all disabled:opacity-50"
+                    className="p-3.5 rounded-2xl border border-[#2563d9]/15 dark:border-white/10 bg-white/80 dark:bg-[#071120]/60 hover:border-[#2563d9]/45 dark:hover:border-[#36d7ff]/45 text-xs sm:text-sm font-semibold text-[#12233b] dark:text-white flex items-center justify-between gap-2 transition-all disabled:opacity-50"
                   >
                     <span>{p}</span>
-                    <ArrowUpRight size={14} className="text-[#6C3BFF] dark:text-[#00DDF1] shrink-0" />
+                    <ArrowUpRight size={14} className="text-[#2563d9] dark:text-[#36d7ff] shrink-0" />
                   </button>
                 ))}
               </div>
@@ -896,8 +873,8 @@ export default function Coach() {
                       <div
                         className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold ${
                           msg.role === 'user'
-                            ? 'bg-gradient-to-br from-[#6C3BFF] to-[#5265F5] text-white'
-                            : 'bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] border border-[#00DDF1]/30'
+                            ? 'bg-gradient-to-br from-[#2563d9] to-[#4f7cff] text-white'
+                            : 'bg-[#36d7ff]/15 text-[#087b94] dark:text-[#36d7ff] border border-[#36d7ff]/30'
                         }`}
                       >
                         {msg.role === 'user' ? 'You' : 'AI'}
@@ -905,12 +882,13 @@ export default function Coach() {
 
                       <div className="space-y-1.5 min-w-0">
                         <div
-                          className={`px-4 py-3.5 rounded-2xl ${
+                          data-speaker={msg.isError ? undefined : msg.role}
+                          className={`zn-coach-message px-4 py-3.5 rounded-2xl ${
                             msg.role === 'user'
-                              ? 'bg-gradient-to-r from-[#6C3BFF] to-[#5265F5] text-white rounded-tr-sm shadow-sm'
+                              ? 'bg-gradient-to-r from-[#2563d9] to-[#4f7cff] text-white rounded-tr-sm shadow-sm'
                               : msg.isError
                                 ? 'bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 rounded-tl-sm'
-                                : 'bg-[#F7F8FF] dark:bg-[#090D20]/75 border border-[#6C3BFF]/15 dark:border-white/10 text-[#111735] dark:text-[#F8FAFF] rounded-tl-sm'
+                                : 'bg-[#f5f9fe] dark:bg-[#071120]/75 border border-[#2563d9]/15 dark:border-white/10 text-[#12233b] dark:text-[#f4f9ff] rounded-tl-sm'
                           }`}
                         >
                           {msg.isError ? (
@@ -939,7 +917,7 @@ export default function Coach() {
                         </div>
 
                         <div
-                          className={`flex items-center gap-3 px-1 text-[11px] text-[#47516D] dark:text-[#B9C4DE] ${
+                          className={`flex items-center gap-3 px-1 text-[11px] text-[#425b76] dark:text-[#b5c9e2] ${
                             msg.role === 'user' ? 'justify-end' : 'justify-start'
                           }`}
                         >
@@ -950,7 +928,7 @@ export default function Coach() {
                                 type="button"
                                 onClick={() => handleCopy(msg.content, i)}
                                 aria-label="Copy response"
-                                className="inline-flex items-center gap-1 hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+                                className="inline-flex items-center gap-1 hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
                               >
                                 {copiedIdx === i ? (
                                   <>
@@ -967,7 +945,7 @@ export default function Coach() {
                                   type="button"
                                   onClick={handleRegenerate}
                                   aria-label="Regenerate response"
-                                  className="inline-flex items-center gap-1 hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+                                  className="inline-flex items-center gap-1 hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
                                 >
                                   <RefreshCw size={12} /> Regenerate
                                 </button>
@@ -984,20 +962,20 @@ export default function Coach() {
               {isTyping && (
                 <div className="flex justify-start">
                   <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] border border-[#00DDF1]/30">
+                    <div className="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold bg-[#36d7ff]/15 text-[#087b94] dark:text-[#36d7ff] border border-[#36d7ff]/30">
                       AI
                     </div>
-                    <div className="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-[#F7F8FF] dark:bg-[#090D20]/75 border border-[#6C3BFF]/15 dark:border-white/10 flex items-center gap-1.5">
+                    <div className="px-4 py-3.5 rounded-2xl rounded-tl-sm bg-[#f5f9fe] dark:bg-[#071120]/75 border border-[#2563d9]/15 dark:border-white/10 flex items-center gap-1.5">
                       <span
-                        className="w-2 h-2 rounded-full bg-[#6C3BFF] dark:bg-[#00DDF1] animate-bounce"
+                        className="w-2 h-2 rounded-full bg-[#2563d9] dark:bg-[#36d7ff] animate-bounce"
                         style={{ animationDelay: '0ms' }}
                       />
                       <span
-                        className="w-2 h-2 rounded-full bg-[#5265F5] animate-bounce"
+                        className="w-2 h-2 rounded-full bg-[#4f7cff] animate-bounce"
                         style={{ animationDelay: '150ms' }}
                       />
                       <span
-                        className="w-2 h-2 rounded-full bg-[#00DDF1] animate-bounce"
+                        className="w-2 h-2 rounded-full bg-[#36d7ff] animate-bounce"
                         style={{ animationDelay: '300ms' }}
                       />
                     </div>
@@ -1016,7 +994,7 @@ export default function Coach() {
               isNearBottomRef.current = true
               scrollToBottom(true)
             }}
-            className="self-end shrink-0 mx-4 mb-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#151B38] border border-[#6C3BFF]/30 dark:border-[#00DDF1]/40 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] shadow-lg inline-flex items-center gap-1.5"
+            className="self-end shrink-0 mx-4 mb-2 px-3.5 py-2 rounded-full bg-white dark:bg-[#102643] border border-[#2563d9]/30 dark:border-[#36d7ff]/40 text-xs font-semibold text-[#2563d9] dark:text-[#36d7ff] shadow-lg inline-flex items-center gap-1.5"
           >
             <ArrowDown size={13} /> Scroll to Latest
           </button>
@@ -1024,14 +1002,14 @@ export default function Coach() {
 
         {/* Compact Quick Prompts Bar (during active conversation) */}
         {messages.length > 0 && (
-          <div className="px-4 sm:px-6 py-2 border-t border-[#6C3BFF]/10 dark:border-white/10 flex flex-wrap items-center gap-2 shrink-0 bg-white/40 dark:bg-[#10162C]/40">
+          <div className="px-4 sm:px-6 py-2 border-t border-[#2563d9]/10 dark:border-white/10 flex flex-wrap items-center gap-2 shrink-0 bg-white/40 dark:bg-[#0b182d]/40">
             {suggestedPrompts.map((p) => (
               <button
                 key={p}
                 type="button"
                 onClick={() => sendMessage(p)}
                 disabled={usageCount >= usageLimit || chatMutation.isPending}
-                className="text-[11px] font-semibold px-3 py-1 rounded-full border border-[#6C3BFF]/20 dark:border-white/12 bg-white/80 dark:bg-[#090D20]/70 text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:border-[#6C3BFF]/45 max-w-full whitespace-normal break-words text-left transition-colors disabled:opacity-45"
+                className="text-[11px] font-semibold px-3 py-1 rounded-full border border-[#2563d9]/20 dark:border-white/12 bg-white/80 dark:bg-[#071120]/70 text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] hover:border-[#2563d9]/45 max-w-full whitespace-normal break-words text-left transition-colors disabled:opacity-45"
               >
                 {p}
               </button>
@@ -1040,7 +1018,7 @@ export default function Coach() {
         )}
 
         {/* Bottom Composer */}
-        <div className="p-3 sm:p-4 border-t border-[#6C3BFF]/12 dark:border-white/10 bg-white/75 dark:bg-[#10162C]/80 backdrop-blur-md shrink-0">
+        <div className="zn-coach-composer p-3 sm:p-4 border-t shrink-0">
           {usageCount >= usageLimit ? (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs">
               <span className="font-semibold text-amber-700 dark:text-amber-300">
@@ -1094,28 +1072,10 @@ export default function Coach() {
             {contextContent}
           </aside>
 
-          <div className="fixed inset-0 z-50 xl:hidden flex justify-end">
-            <div
-              onClick={() => setContextOpen(false)}
-              className="fixed inset-0 bg-[#090D20]/60 backdrop-blur-sm"
-            />
-            <aside className="relative z-10 w-80 max-w-[88vw] h-full bg-white dark:bg-[#10162C] border-l border-[#6C3BFF]/15 dark:border-white/10 flex flex-col">
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#6C3BFF]/10 dark:border-white/10">
-                <span className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
-                  Coach Context
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setContextOpen(false)}
-                  aria-label="Close context panel"
-                  className="p-1.5 rounded-lg text-[#47516D] dark:text-[#B9C4DE]"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0">{contextContent}</div>
-            </aside>
-          </div>
+          <Modal drawer="end" open={viewportWidth > 0 && viewportWidth < 1280}
+            onClose={() => setContextOpen(false)} title="Coach Context">
+            {contextContent}
+          </Modal>
         </>
       )}
     </div>

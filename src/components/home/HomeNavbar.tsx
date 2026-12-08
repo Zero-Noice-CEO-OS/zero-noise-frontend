@@ -1,12 +1,15 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
+import Image from 'next/image'
+import { usePathname } from 'next/navigation'
+import { ActionLink } from './HomeAction'
+import { wordmark } from './HomeEnvironment'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
-import { Sun, Moon, ChevronRight, ChevronDown, Menu, X } from 'lucide-react'
+import { ChevronRight, ChevronDown, Menu, X } from 'lucide-react'
+import ThemeSwitch from '@/components/public-site/ThemeSwitch'
 
 const PLATFORM_LINKS = [
   { label: 'All Features', href: '/features' },
@@ -23,12 +26,16 @@ const RESOURCE_LINKS = [
   { label: 'About Us', href: '/about' },
 ]
 
-export default function HomeNavbar() {
-  const { theme, toggle } = useTheme()
+export default function HomeNavbar({ publicPage = false }: { publicPage?: boolean }) {
+  const path = usePathname().replace(/\/$/, '') || '/'
+  const section = (id: string) => publicPage ? `/#${id}` : `#${id}`
   const { user } = useAuth()
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<'platform' | 'resources' | null>(null)
+  const platformTrigger = useRef<HTMLButtonElement>(null)
+  const resourceTrigger = useRef<HTMLButtonElement>(null)
+  const mobileTrigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -40,46 +47,46 @@ export default function HomeNavbar() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (mobileOpen) mobileTrigger.current?.focus()
+        if (openDropdown === 'platform') platformTrigger.current?.focus()
+        if (openDropdown === 'resources') resourceTrigger.current?.focus()
         setMobileOpen(false)
         setOpenDropdown(null)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [mobileOpen, openDropdown])
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/80 dark:bg-[#090D20]/82 backdrop-blur-xl border-b border-[#6C3BFF]/15 dark:border-white/10 shadow-sm'
-          : 'bg-white/45 dark:bg-[#090D20]/45 backdrop-blur-md border-b border-transparent'
-      }`}
+      data-scrolled={scrolled}
+      className="zn-nav"
     >
-      <div className="max-w-[1440px] mx-auto h-[72px] lg:h-[76px] px-4 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
-        {/* Original ZERØNOISE Logo — No background, no box, no modification */}
-        <Link
-          href="/"
-          className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] rounded-lg"
-          aria-label="ZERØNOISE Home"
-        >
-          <ZeroNoiseLogo
-            priority
-            className="w-[140px] sm:w-[168px] lg:w-[196px] 2xl:w-[240px] h-auto object-contain select-none"
-          />
+      <div className="zn-nav-shell">
+        <Link href="/" className="zn-nav-brand" aria-label="ZERØNOISE Home">
+          <Image src={wordmark} alt="ZERØNOISE" priority unoptimized />
         </Link>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Primary">
+        <nav className="zn-nav-links" aria-label="Primary">
           <div
             className="relative"
-            onMouseEnter={() => setOpenDropdown('platform')}
-            onMouseLeave={() => setOpenDropdown(null)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setOpenDropdown('platform')
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) setOpenDropdown(null)
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setOpenDropdown(null)
+            }}
           >
             <button
               type="button"
+              ref={platformTrigger}
+              aria-controls="zn-platform-links"
               onClick={() => setOpenDropdown(openDropdown === 'platform' ? null : 'platform')}
               aria-expanded={openDropdown === 'platform'}
+              data-active={path.startsWith('/features') && path !== '/features-requests'}
               className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1"
             >
               Platform <ChevronDown size={14} className={`transition-transform ${openDropdown === 'platform' ? 'rotate-180' : ''}`} />
@@ -87,6 +94,7 @@ export default function HomeNavbar() {
             <AnimatePresence>
               {openDropdown === 'platform' && (
                 <motion.div
+                  id="zn-platform-links"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
@@ -98,6 +106,7 @@ export default function HomeNavbar() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        aria-current={path === item.href ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-3 py-2 rounded-xl text-xs font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
                       >
@@ -110,29 +119,40 @@ export default function HomeNavbar() {
             </AnimatePresence>
           </div>
 
-          <a
-            href="#how-it-works"
+          <Link
+            href={section('how-it-works')}
             className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/5 dark:hover:bg-white/5 transition-colors"
           >
             How It Works
-          </a>
+          </Link>
 
-          <a
-            href="#pricing"
+          <Link
+            href={section('pricing')}
+            data-active={path.startsWith('/pricing/')}
             className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/5 dark:hover:bg-white/5 transition-colors"
           >
             Pricing
-          </a>
+          </Link>
 
           <div
             className="relative"
-            onMouseEnter={() => setOpenDropdown('resources')}
-            onMouseLeave={() => setOpenDropdown(null)}
+            onPointerEnter={(event) => {
+              if (event.pointerType === 'mouse') setOpenDropdown('resources')
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType === 'mouse' && !event.currentTarget.contains(document.activeElement)) setOpenDropdown(null)
+            }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setOpenDropdown(null)
+            }}
           >
             <button
               type="button"
+              ref={resourceTrigger}
+              aria-controls="zn-resource-links"
               onClick={() => setOpenDropdown(openDropdown === 'resources' ? null : 'resources')}
               aria-expanded={openDropdown === 'resources'}
+              data-active={RESOURCE_LINKS.some((item) => path === item.href || path.startsWith(item.href + '/'))}
               className="px-3.5 py-2 rounded-xl text-sm font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1"
             >
               Resources <ChevronDown size={14} className={`transition-transform ${openDropdown === 'resources' ? 'rotate-180' : ''}`} />
@@ -140,6 +160,7 @@ export default function HomeNavbar() {
             <AnimatePresence>
               {openDropdown === 'resources' && (
                 <motion.div
+                  id="zn-resource-links"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 6 }}
@@ -151,6 +172,7 @@ export default function HomeNavbar() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        aria-current={path === item.href ? 'page' : undefined}
                         onClick={() => setOpenDropdown(null)}
                         className="block px-3 py-2 rounded-xl text-xs font-medium text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
                       >
@@ -165,42 +187,32 @@ export default function HomeNavbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="p-2.5 rounded-full border border-[#6C3BFF]/20 dark:border-white/15 bg-white/70 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#F8FAFF] hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all"
-          >
-            {theme === 'dark' ? (
-              <Sun size={16} className="text-[#00DDF1]" />
-            ) : (
-              <Moon size={16} className="text-[#6C3BFF]" />
-            )}
-          </button>
+        <div className="zn-nav-actions">
+          <ThemeSwitch />
 
           {user ? (
-            <Link
+            <ActionLink
               href="/dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white zn-btn-primary shadow-md"
-            >
-              Enter Cockpit <ChevronRight size={15} />
-            </Link>
+              size="compact" variant="primary" className="zn-nav-desktop-action"
+            icon={<ChevronRight size={15} />}
+              >
+                {publicPage ? 'Enter Dashboard' : 'Enter Cockpit'}
+            </ActionLink>
           ) : (
             <>
-              <Link
+              <ActionLink
                 href="/login"
-                className="hidden sm:inline-flex px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#111735] dark:text-[#F8FAFF] border border-[#6C3BFF]/20 dark:border-white/15 hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-all"
+                size="compact" variant="secondary" className="zn-nav-desktop-action"
               >
                 Log In
-              </Link>
-              <Link
+              </ActionLink>
+              <ActionLink
                 href="/signup"
-                className="hidden sm:inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white zn-btn-primary shadow-md"
+                size="compact" variant="primary" className="zn-nav-desktop-action"
+              icon={<ChevronRight size={15} />}
               >
-                Get Started <ChevronRight size={15} />
-              </Link>
+                {publicPage ? 'Start Free' : 'Get Started'}
+              </ActionLink>
             </>
           )}
 
@@ -208,6 +220,8 @@ export default function HomeNavbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
+            ref={mobileTrigger}
+            aria-controls="zn-mobile-navigation"
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             className="lg:hidden p-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/70 dark:bg-[#151B38]/80 text-[#111735] dark:text-white"
@@ -221,6 +235,7 @@ export default function HomeNavbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
+            id="zn-mobile-navigation"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -232,34 +247,27 @@ export default function HomeNavbar() {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1] px-2">
                   Navigation
                 </p>
-                <a
-                  href="#capabilities"
+                <Link
+                  href={section('capabilities')}
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[#111735] dark:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5"
                 >
                   Platform Capabilities
-                </a>
-                <a
-                  href="#how-it-works"
+                </Link>
+                <Link
+                  href={section('how-it-works')}
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[#111735] dark:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5"
                 >
                   How It Works
-                </a>
-                <a
-                  href="#pricing"
+                </Link>
+                <Link
+                  href={section('pricing')}
                   onClick={() => setMobileOpen(false)}
                   className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[#111735] dark:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5"
                 >
                   Pricing
-                </a>
-                <a
-                  href="#faq"
-                  onClick={() => setMobileOpen(false)}
-                  className="block px-3 py-2.5 rounded-xl text-sm font-semibold text-[#111735] dark:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5"
-                >
-                  FAQ
-                </a>
+                </Link>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#6C3BFF]/10 dark:border-white/10">
@@ -267,6 +275,7 @@ export default function HomeNavbar() {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={path === item.href ? 'page' : undefined}
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2 rounded-xl text-xs font-medium text-[#47516D] dark:text-[#B9C4DE] hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5"
                   >
@@ -277,29 +286,31 @@ export default function HomeNavbar() {
 
               <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
                 {user ? (
-                  <Link
+                  <ActionLink
                     href="/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="w-full py-3 rounded-xl text-center text-sm font-semibold text-white zn-btn-primary flex items-center justify-center gap-1.5"
-                  >
-                    Enter Cockpit <ChevronRight size={15} />
-                  </Link>
+                    size="compact" variant="primary" className="zn-nav-drawer-action"
+                  icon={<ChevronRight size={15} />}
+              >
+                {publicPage ? 'Enter Dashboard' : 'Enter Cockpit'}
+                  </ActionLink>
                 ) : (
                   <>
-                    <Link
+                    <ActionLink
                       href="/login"
                       onClick={() => setMobileOpen(false)}
-                      className="w-full py-3 rounded-xl text-center text-sm font-semibold text-[#111735] dark:text-white border border-[#6C3BFF]/25 dark:border-white/15"
+                      size="compact" variant="secondary" className="zn-nav-drawer-action"
                     >
                       Log In
-                    </Link>
-                    <Link
+                    </ActionLink>
+                    <ActionLink
                       href="/signup"
                       onClick={() => setMobileOpen(false)}
-                      className="w-full py-3 rounded-xl text-center text-sm font-semibold text-white zn-btn-primary flex items-center justify-center gap-1.5"
-                    >
-                      Get Started <ChevronRight size={15} />
-                    </Link>
+                      size="compact" variant="primary" className="zn-nav-drawer-action"
+                    icon={<ChevronRight size={15} />}
+              >
+                {publicPage ? 'Start Free' : 'Get Started'}
+                    </ActionLink>
                   </>
                 )}
               </div>

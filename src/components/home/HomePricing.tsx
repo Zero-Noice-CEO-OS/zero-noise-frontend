@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { ActionLink } from './HomeAction'
+import { SceneSlot } from './HomeEnvironment'
 import { Check, ArrowRight, Sparkles } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
@@ -98,7 +99,8 @@ export default function HomePricing() {
   const { user } = useAuth()
 
   return (
-    <section id="pricing" className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+    <section id="pricing" className="zn-pricing zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+      <SceneSlot name="pricing" className="zn-gallery-marker" />
       <div className="max-w-[1400px] mx-auto space-y-12">
         <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
@@ -115,80 +117,32 @@ export default function HomePricing() {
           </p>
         </RevealSection>
 
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 lg:gap-6 items-stretch">
-          {PRICING_PLANS.map((plan) => {
-            const featured = Boolean(plan.tag)
-            return (
-              <StaggerItem key={plan.slug} className="h-full">
-                <div
-                  className={`h-full rounded-[24px] p-6 flex flex-col justify-between relative transition-all duration-200 ${
-                    featured
-                      ? 'zn-neon-card ring-1 ring-[#6C3BFF]/30 dark:ring-[#00DDF1]/40'
-                      : 'zn-glass-card'
-                  }`}
-                >
-                  {plan.tag && (
-                    <span className="absolute -top-3 right-5 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-white zn-btn-primary shadow-md">
-                      <Sparkles size={10} /> {plan.tag}
-                    </span>
-                  )}
-
-                  <div className="space-y-4">
-                    <div>
-                      <h3 className="zn-heading text-base font-bold uppercase tracking-wide text-[#111735] dark:text-white">
-                        {plan.name}
-                      </h3>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1.5 leading-relaxed min-h-[34px]">
-                        {plan.desc}
-                      </p>
-                    </div>
-
-                    <div className="flex items-baseline gap-1">
-                      <span className="zn-heading text-3xl font-bold text-[#111735] dark:text-white">
-                        ₹{plan.price.toLocaleString()}
-                      </span>
-                      <span className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
-                        /{plan.cycle}
-                      </span>
-                    </div>
-
-                    <div className="h-px bg-[#6C3BFF]/12 dark:bg-white/10" />
-
-                    <ul className="space-y-2.5 text-xs text-[#47516D] dark:text-[#B9C4DE] font-medium">
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <Check
-                            size={14}
-                            className="text-[#6C3BFF] dark:text-[#00DDF1] shrink-0 mt-0.5"
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="space-y-2.5 pt-6 mt-6 border-t border-[#6C3BFF]/10 dark:border-white/10">
-                    <Link
-                      href={`/pricing/${plan.slug}`}
-                      className="w-full py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-center text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#111735] dark:hover:text-white hover:bg-[#6C3BFF]/5 dark:hover:bg-white/5 block transition-colors"
-                    >
-                      View Details
-                    </Link>
-                    <Link
-                      href={user ? '/subscription' : '/login'}
-                      className={`w-full py-3 rounded-xl text-center text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                        featured
-                          ? 'zn-btn-primary text-white shadow-md'
-                          : 'bg-[#111735] dark:bg-white text-white dark:text-[#090D20] hover:opacity-90'
-                      }`}
-                    >
-                      Get Started <ArrowRight size={13} />
-                    </Link>
-                  </div>
+        <StaggerGrid className="zn-plan-grid">
+          {PRICING_PLANS.map((plan) => (
+            <StaggerItem key={plan.slug} className="zn-plan-item">
+              <article className="zn-plan" data-zn-surface="pricing" data-featured={Boolean(plan.tag)}>
+                <div className="zn-plan-identity">
+                  {plan.tag && <p className="zn-plan-label"><Sparkles size={13} /> {plan.tag}</p>}
+                  <h3 className="zn-heading">{plan.name}</h3>
+                  <p>{plan.desc}</p>
                 </div>
-              </StaggerItem>
-            )
-          })}
+                <p className="zn-plan-price"><strong>₹{plan.price.toLocaleString()}</strong><span>/{plan.cycle}</span></p>
+                <ul className="zn-plan-features">
+                  {plan.features.map((feat) => (
+                    <li key={feat}><Check size={15} aria-hidden="true" /> {feat}</li>
+                  ))}
+                </ul>
+                <div className="zn-plan-actions">
+                  <ActionLink href={user ? '/subscription' : '/login'} variant={plan.tag ? 'primary' : 'secondary'} icon={<ArrowRight size={15} />}>
+                    Get Started
+                  </ActionLink>
+                  <ActionLink href={`/pricing/${plan.slug}`} variant="quiet" size="compact">
+                    View Details
+                  </ActionLink>
+                </div>
+              </article>
+            </StaggerItem>
+          ))}
         </StaggerGrid>
         <PublicOrganizationCards />
       </div>

@@ -6,7 +6,7 @@ import type { ActivityCategory } from '@/services/activity-service'
 import VoiceInput from '@/components/VoiceInput'
 
 const categories: ActivityCategory[] = ['Build', 'Sell', 'Lead', 'Learn', 'Maintain', 'Waste']
-const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]'
+const labelClass = 'block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]'
 const inputClass = 'w-full px-3.5 py-2.5 zn-app-input text-sm'
 
 export default function ActivityCategoryFields({
@@ -54,7 +54,7 @@ export default function ActivityCategoryFields({
           </select>
         </label>
         {automatic && (
-          <div role="status" className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+          <div role="status" className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
             {suggestion ? (
               <p className="flex items-center gap-1.5">
                 <Sparkles size={13} aria-hidden="true" />

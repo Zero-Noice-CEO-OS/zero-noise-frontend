@@ -58,22 +58,22 @@ function ReviewDetailContent() {
   return (
     <div className="space-y-6 pb-16 animate-fade-in">
       {/* Header */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <Link href="/reviews" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors mb-2">
+          <Link href="/reviews" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors mb-2">
             <ArrowLeft size={14} /> Back to Reviews
           </Link>
-          <h1 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+          <h1 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white">
             {review.type} Review &bull; {new Date(review.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
           </h1>
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-1">Generated on {new Date(review.createdAt).toLocaleString()}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <ReportExportButtons
             path={`/reviews/${review.id}/export`}
             filename={`zero-noise-${review.type.toLowerCase()}-review-${review.date.slice(0, 10)}`}
           />
-          <span className="flex items-center gap-1.5 bg-[#00DDF1]/12 border border-[#00DDF1]/30 text-[#0099AD] dark:text-[#00DDF1] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
+          <span className="flex items-center gap-1.5 bg-[#36d7ff]/12 border border-[#36d7ff]/30 text-[#087b94] dark:text-[#36d7ff] px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">
             <Lock size={13} /> Locked Review
           </span>
         </div>

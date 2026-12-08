@@ -65,8 +65,8 @@ export default function GoalEdit() {
   if (goalQuery.isLoading) {
     return (
       <div className="zn-app-card p-12 max-w-2xl flex flex-col items-center justify-center min-h-[300px]">
-        <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-        <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
+        <div className="w-8 h-8 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+        <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold mt-4 uppercase tracking-wider">
           Loading configurations...
         </p>
       </div>
@@ -76,7 +76,7 @@ export default function GoalEdit() {
   if (!goalQuery.data) {
     return (
       <div className="zn-app-card space-y-3 p-6">
-        <p role="alert" className="text-sm text-[#47516D] dark:text-[#B9C4DE]">Could not load this goal.</p>
+        <p role="alert" className="text-sm text-[#425b76] dark:text-[#b5c9e2]">Could not load this goal.</p>
         <Link href="/goals" className="text-sm font-semibold underline">Back to Goals</Link>
       </div>
     )
@@ -86,27 +86,27 @@ export default function GoalEdit() {
     <div className="space-y-6 max-w-2xl pb-16">
       <Link
         href={`/goals/detail/?id=${id}`}
-        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
       >
         <ArrowLeft size={15} /> Back to Goal
       </Link>
 
-      <div className="zn-app-card p-6 sm:p-8 space-y-6">
+      <div className="zn-app-card zn-edit-surface p-6 sm:p-8 space-y-6">
         <div>
           <h1
-            className="zn-app-heading font-bold text-[#111735] dark:text-white leading-tight"
+            className="zn-app-heading font-bold text-[#12233b] dark:text-white leading-tight"
             style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)' }}
           >
             Edit Goal Parameters
           </h1>
-          <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+          <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
             Update the goal level, metric, target, and deadline.
           </p>
         </div>
 
         <form onSubmit={handleUpdate} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Goal Title
             </label>
             <input
@@ -120,7 +120,7 @@ export default function GoalEdit() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Baseline Value
               </label>
               <input
@@ -134,7 +134,7 @@ export default function GoalEdit() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Target Value
               </label>
               <input
@@ -151,7 +151,7 @@ export default function GoalEdit() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Metric Unit
               </label>
               <input
@@ -164,7 +164,7 @@ export default function GoalEdit() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Deadline Date
               </label>
               <input
@@ -177,7 +177,7 @@ export default function GoalEdit() {
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="goal-edit-level" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label htmlFor="goal-edit-level" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Level
               </label>
               <select
@@ -193,7 +193,7 @@ export default function GoalEdit() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Next Action (Hint)
             </label>
             <input
@@ -209,11 +209,11 @@ export default function GoalEdit() {
               {goalErrorMessage(updateMutation.error, 'Could not save changes. Try again.')}
             </p>
           )}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={() => router.push(`/goals/detail/?id=${id}`)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>

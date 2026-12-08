@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { SpatialDeck, journeyStyle } from './SpatialDeck'
+import { ActionLink } from './HomeAction'
 import {
   ClipboardCheck,
   Radar,
@@ -10,17 +11,27 @@ import {
   Target,
   LayoutDashboard,
   ArrowRight,
+  type LucideIcon,
 } from 'lucide-react'
-import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
+import { RevealSection } from './HomeMotion'
+import { SceneSlot } from './HomeEnvironment'
 
-const CORE_CAPABILITIES = [
+type Capability = {
+  icon: LucideIcon
+  title: string
+  desc: string
+  href: string
+  cta?: string
+  badge?: string
+}
+
+const CORE_CAPABILITIES: Capability[] = [
   {
     icon: ClipboardCheck,
     title: 'Structured Audits',
     desc: 'Log daily activities and score them by business value. Audit how much time goes to high-impact strategy versus operational noise.',
     href: '/features/activity-intelligence',
     cta: 'Explore Audits',
-    variant: 'glass',
     badge: 'Activity Intelligence',
   },
   {
@@ -29,7 +40,6 @@ const CORE_CAPABILITIES = [
     desc: 'Measure core leadership dimensions—Speed, Quality, and Consistency—and track how your founder capability compounds over time.',
     href: '/features/capability-engine',
     cta: 'View Benchmarks',
-    variant: 'gradient',
     badge: 'Capability Engine',
   },
   {
@@ -38,7 +48,6 @@ const CORE_CAPABILITIES = [
     desc: 'An integrated AI co-pilot analyzing your metrics, goals, and focus streaks to deliver actionable daily and calendar coaching.',
     href: '/features/ai-coach',
     cta: 'Explore AI Coach',
-    variant: 'glass',
     badge: 'AI Co-Pilot',
   },
   {
@@ -47,12 +56,11 @@ const CORE_CAPABILITIES = [
     desc: 'Run structured weekly and monthly reviews that connect reflections, goal progress, and bottlenecks into one honest execution score.',
     href: '/features/reviews',
     cta: 'See Review Loops',
-    variant: 'neon',
     badge: 'Execution Rhythm',
   },
 ]
 
-const SUPPORTING_MODULES = [
+const SUPPORTING_MODULES: Capability[] = [
   {
     icon: Timer,
     title: 'Deep Work Sprints',
@@ -74,10 +82,12 @@ const SUPPORTING_MODULES = [
 ]
 
 export default function HomeCapabilities() {
+  const capabilities = [...CORE_CAPABILITIES, ...SUPPORTING_MODULES]
+
   return (
-    <section id="capabilities" className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
-      <div className="max-w-[1280px] mx-auto space-y-12">
-        <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
+    <section id="capabilities" data-zn-journey={capabilities.length} style={journeyStyle(capabilities.length)} className="zn-capabilities zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+      <div className="max-w-[1280px] mx-auto zn-journey-sticky">
+        <RevealSection className="zn-section-intro zn-cap-intro">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
             Platform Architecture
           </span>
@@ -93,78 +103,19 @@ export default function HomeCapabilities() {
           </p>
         </RevealSection>
 
-        {/* Primary 4 Capabilities — Varied Card Treatments */}
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {CORE_CAPABILITIES.map((cap) => {
-            const Icon = cap.icon
-            const cardClasses =
-              cap.variant === 'neon'
-                ? 'zn-neon-card rounded-[24px] p-7 sm:p-8'
-                : cap.variant === 'gradient'
-                  ? 'zn-glass-card rounded-[24px] p-7 sm:p-8 bg-gradient-to-br from-[#6C3BFF]/8 via-white/80 to-[#00DDF1]/8 dark:from-[#6C3BFF]/18 dark:via-[#151B38]/90 dark:to-[#00DDF1]/12'
-                  : 'zn-glass-card rounded-[24px] p-7 sm:p-8'
-
-            return (
-              <StaggerItem key={cap.title} className="h-full">
-                <div className={`${cardClasses} h-full flex flex-col justify-between group`}>
-                  <div>
-                    <div className="flex items-center justify-between gap-3 mb-5">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF]/15 to-[#00DDF1]/15 border border-[#6C3BFF]/20 dark:border-[#00DDF1]/25 flex items-center justify-center text-[#6C3BFF] dark:text-[#00DDF1]">
-                        <Icon size={22} />
-                      </div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#6C3BFF]/10 dark:bg-white/8 text-[#6C3BFF] dark:text-[#8A65F7]">
-                        {cap.badge}
-                      </span>
-                    </div>
-
-                    <h3 className="zn-heading text-xl font-bold text-[#111735] dark:text-white mb-2.5">
-                      {cap.title}
-                    </h3>
-                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
-                      {cap.desc}
-                    </p>
-                  </div>
-
-                  <div className="pt-6 mt-6 border-t border-[#6C3BFF]/10 dark:border-white/10">
-                    <Link
-                      href={cap.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] group-hover:gap-2.5 transition-all"
-                    >
-                      {cap.cta} <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGrid>
-
-        {/* Supporting Modules Strip */}
-        <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {SUPPORTING_MODULES.map((mod) => {
-            const Icon = mod.icon
-            return (
-              <StaggerItem key={mod.title}>
-                <Link
-                  href={mod.href}
-                  className="zn-glass-card rounded-[20px] p-5 flex items-start gap-4 group block h-full"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#5265F5]/12 dark:bg-[#5265F5]/20 text-[#5265F5] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
-                    <Icon size={18} />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="zn-heading text-sm font-bold text-[#111735] dark:text-white group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1] transition-colors">
-                      {mod.title}
-                    </h4>
-                    <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1 leading-relaxed">
-                      {mod.desc}
-                    </p>
-                  </div>
-                </Link>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGrid>
+        <SceneSlot name="modules" />
+        <SpatialDeck name="Core capabilities" cards={capabilities.map((capability) => ({
+          label: capability.title,
+          headingHref: capability.cta ? undefined : capability.href,
+          icon: <capability.icon size={22} />,
+          content: <>
+            {capability.badge && <p className="zn-world-card-kicker">{capability.badge}</p>}
+            <p>{capability.desc}</p>
+            {capability.cta && (
+              <ActionLink href={capability.href} variant="quiet" size="compact" icon={<ArrowRight size={15} />}>{capability.cta}</ActionLink>
+            )}
+          </>,
+        }))} />
       </div>
     </section>
   )

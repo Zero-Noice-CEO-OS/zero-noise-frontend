@@ -7,6 +7,7 @@ import { useRouter, usePathname } from 'next/navigation';
 const PUBLIC_PATHS = [
   '/login',
   '/signup',
+  '/forgot-password',
   '/',
   '/about',
   '/contact',
@@ -19,6 +20,8 @@ const PUBLIC_PATHS = [
   '/blog',
   '/release-notes',
   '/features',
+  '/features-requests',
+  '/pricing',
   '/bug-report',
   '/status',
   '/roadmap'

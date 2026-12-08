@@ -1,5 +1,5 @@
 html:has(#workspace-content) {
-  scroll-padding-block-start: 5rem;
+  scroll-padding-block-start: calc(5rem + env(safe-area-inset-top, 0px));
 }
 
 #workspace-content.zn-workspace-main {

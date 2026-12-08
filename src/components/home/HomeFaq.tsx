@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import Link from 'next/link'
+import { ActionLink } from './HomeAction'
+import { SceneSlot } from './HomeEnvironment'
 import { motion, AnimatePresence } from 'framer-motion'
 import { HelpCircle, Plus, Minus, ArrowRight } from 'lucide-react'
 import { RevealSection } from './HomeMotion'
@@ -25,9 +26,10 @@ export default function HomeFaq() {
   const [activeIndex, setActiveIndex] = useState<number | null>(0)
 
   return (
-    <section id="faq" className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12 bg-[#EDF1FF]/60 dark:bg-[#10162C]/65 border-t border-[#6C3BFF]/10 dark:border-white/10">
-      <div className="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        <RevealSection className="lg:col-span-5 space-y-4">
+    <section id="faq" className="zn-faq zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+      <SceneSlot name="faq" className="zn-gallery-marker" />
+      <div className="zn-faq-layout">
+        <RevealSection className="zn-faq-intro space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#6C3BFF]/10 dark:bg-[#6C3BFF]/20 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
             <HelpCircle size={14} />
             FAQ
@@ -41,21 +43,16 @@ export default function HomeFaq() {
           <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
             Clear answers about how ZERØNOISE protects your data and powers your daily founder execution loop.
           </p>
-          <Link
-            href="/faq"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:gap-2.5 transition-all pt-1"
-          >
-            View All FAQs <ArrowRight size={14} />
-          </Link>
+          <ActionLink href="/faq" variant="quiet" icon={<ArrowRight size={15} />}>View All FAQs</ActionLink>
         </RevealSection>
 
-        <RevealSection delay={0.1} className="lg:col-span-7 space-y-3.5">
+        <RevealSection delay={0.1} className="zn-faq-list" data-zn-surface="faq">
           {FAQS.map((faq, idx) => {
             const isOpen = activeIndex === idx
             return (
               <div
                 key={faq.q}
-                className="zn-glass-card rounded-[20px] overflow-hidden"
+                className="zn-faq-item"
               >
                 <button
                   type="button"

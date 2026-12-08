@@ -10,7 +10,7 @@ import { downloadBillingFile, organizationBilling, type EnterpriseReport } from 
 import { v2Service } from '@/services/v2-service'
 
 const card = 'zn-app-card space-y-3 p-5 sm:p-6'
-const muted = 'text-sm text-[#47516D] dark:text-[#B9C4DE]'
+const muted = 'text-sm text-[#425b76] dark:text-[#b5c9e2]'
 const input = 'zn-app-input w-full px-3 py-2.5 text-sm'
 const button = 'zn-app-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50'
 
@@ -27,7 +27,7 @@ function Trend({ title, values, max }: { title: string; values: (number | null)[
   return (
     <div className={card}>
       <h3 className="zn-app-heading font-bold">{title}</h3>
-      {points.some(Boolean) ? <svg role="img" aria-label={title + ' by day'} viewBox="0 0 300 90" className="h-24 w-full text-[#6C3BFF] dark:text-[#00DDF1]">
+      {points.some(Boolean) ? <svg role="img" aria-label={title + ' by day'} viewBox="0 0 300 90" className="h-24 w-full text-[#2563d9] dark:text-[#36d7ff]">
         <path d={path} fill="none" stroke="currentColor" strokeWidth={2} />
         {points.map((p, i) => p && <circle key={i} cx={p.x} cy={p.y} r={2} fill="currentColor" />)}
       </svg> : <p className={muted}>No data for this range.</p>}
@@ -56,10 +56,10 @@ function Report({ report }: { report: EnterpriseReport }) {
       </div>
       <section className={card}>
         <h3 className="zn-app-heading font-bold">Daily performance</h3>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Daily performance table">
           <table className="w-full min-w-[520px] text-left text-sm">
             <thead className={muted}><tr>{['Date', 'CEO Score', 'Deep work', 'Waste ratio', 'Capability'].map((label) => <th key={label} className="p-2">{label}</th>)}</tr></thead>
-            <tbody>{[...days].reverse().map((day) => <tr className="border-t border-[#6C3BFF]/15" key={day.date}>
+            <tbody>{[...days].reverse().map((day) => <tr className="border-t border-[#2563d9]/15" key={day.date}>
               <td className="p-2">{day.date}</td><td className="p-2">{format(day.ceoScore)}</td>
               <td className="p-2">{format(day.deepWorkHours, ' h')}</td><td className="p-2">{format(day.wastePercent, '%')}</td>
               <td className="p-2">{format(day.capabilityScore)}</td>
@@ -113,9 +113,9 @@ export default function EnterpriseAnalyticsPage() {
   if (isLoading) return <p role="status">Loading analytics…</p>
   if (!user) return <Link href="/login" className="underline">Sign in to view team analytics</Link>
   return (
-    <div className="space-y-5 pb-12 text-[#111735] dark:text-white">
-      <header className="space-y-2">
-        <Link href="/subscription#organization-plans" className="text-sm font-semibold text-[#6C3BFF] underline dark:text-[#00DDF1]">Organization plans</Link>
+    <div className="space-y-5 pb-12 text-[#12233b] dark:text-white">
+      <header className="zn-app-card zn-page-masthead p-5 sm:p-7 space-y-2">
+        <Link href="/subscription#organization-plans" className="text-sm font-semibold text-[#2563d9] underline dark:text-[#36d7ff]">Organization plans</Link>
         <h1 className="zn-app-heading text-3xl font-bold">Enterprise Coaching Analytics</h1>
         <p className={muted}>Team-level trends and execution metrics. Waste ratio uses activity minutes in the Waste category. Goal completion reflects shared goals.</p>
       </header>

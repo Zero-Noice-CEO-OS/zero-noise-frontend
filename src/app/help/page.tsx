@@ -2,8 +2,9 @@
 
 import PageShell from '@/components/PageShell'
 import { useState } from 'react'
-import { Search, Mail, HelpCircle, Heart, Shield, Lock, CreditCard, Key } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowRight, ChevronDown, HelpCircle, Lock, CreditCard } from 'lucide-react'
+import KnowledgeSearch from '@/components/public-site/KnowledgeSearch'
+import { ActionLink } from '@/components/home/HomeAction'
 
 const categories = [
   { id: 'account', label: 'Account & Security', icon: Lock, desc: 'Manage password, profile parameters, and sessions.' },
@@ -25,88 +26,54 @@ const articles = {
   ]
 }
 
-export default function HelpPage() {
-  const breadcrumbs = [
-    { label: 'Resources', href: '#' },
-    { label: 'Help Center' }
-  ]
+type Category = keyof typeof articles
 
+export default function HelpPage() {
   const [search, setSearch] = useState('')
-  const [activeCat, setActiveCat] = useState('account')
+  const [activeCat, setActiveCat] = useState<Category>('account')
+  const query = search.trim().toLowerCase()
+  const visibleCategories = query ? categories : categories.filter(({ id }) => id === activeCat)
+  const results = visibleCategories.flatMap((category) => articles[category.id as Category]
+    .filter(({ q, a }) => `${category.label} ${q} ${a}`.toLowerCase().includes(query)))
 
   return (
-    <PageShell
-      title="Help Center"
-      description="Search popular articles or reach our customer success team."
-      breadcrumbs={breadcrumbs}
-    >
-      <div className="space-y-12 pb-16">
-        
-        {/* Search & Intro */}
-        <div className="relative max-w-xl mx-auto">
-          <Search size={16} className="absolute left-3.5 top-3.5 text-[#A6B0CF]/40" />
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-            placeholder="Search help articles..."
-          />
+    <PageShell title="Help Center" description="Search popular articles or reach our customer success team."
+      breadcrumbs={[{ label: 'Resources', href: '/documentation' }, { label: 'Help Center' }]}>
+      <div className="zn-support-content space-y-8 pb-16">
+        <KnowledgeSearch label="Search help articles" value={search} onChange={setSearch} placeholder="Search help articles..." />
+
+        <div className="zn-knowledge-grid">
+          {categories.map(({ id, icon: Icon, label, desc }) => (
+            <button key={id} type="button" aria-pressed={id === activeCat}
+              className="zn-site-card zn-site-card--interactive zn-knowledge-card text-left"
+              onClick={() => { setActiveCat(id as Category); setSearch('') }}>
+              <span className="zn-knowledge-icon"><Icon size={22} aria-hidden="true" /></span>
+              <h3>{label}</h3>
+              <p>{desc}</p>
+            </button>
+          ))}
         </div>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {categories.map(cat => {
-            const Icon = cat.icon
-            return (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCat(cat.id)}
-                className={`p-5 text-left border rounded-2xl transition-all space-y-3 ${
-                  activeCat === cat.id
-                    ? 'bg-gradient-to-br from-[#4F7CFF]/15 to-[#7B5CFF]/10 border-[#4F7CFF]/30 text-white shadow-sm'
-                    : 'bg-white/5 border-white/5 text-[#A6B0CF]/70 hover:text-white'
-                }`}
-              >
-                <span className="p-2.5 rounded-xl bg-white/5 text-white inline-block">
-                  <Icon size={16} />
-                </span>
-                <h4 className="text-xs font-bold text-white">{cat.label}</h4>
-                <p className="text-[10px] text-[#A6B0CF]/60 leading-relaxed">{cat.desc}</p>
-              </button>
-            )
-          })}
-        </div>
+        <section className="space-y-3" aria-labelledby="popular-questions">
+          <h2 id="popular-questions">
+            {query ? 'Search results' : `Popular Q&A (${categories.find(({ id }) => id === activeCat)?.label})`}
+          </h2>
+          {results.map(({ q, a }) => (
+            <details key={q} className="zn-site-card zn-site-card--quiet zn-help-question">
+              <summary>{q}<ChevronDown size={17} aria-hidden="true" /></summary>
+              <div className="zn-help-answer"><p>{a}</p></div>
+            </details>
+          ))}
+          {!results.length && <p role="status">No help articles match your search.</p>}
+        </section>
 
-        {/* FAQ list */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider">
-            Popular Q&A ({categories.find(c => c.id === activeCat)?.label})
-          </h3>
-          
-          <div className="space-y-4">
-            {(articles[activeCat as keyof typeof articles] || []).map((art, idx) => (
-              <div key={idx} className="p-5 bg-white/5 border border-white/5 rounded-2xl space-y-2">
-                <h4 className="text-xs font-bold text-white">{art.q}</h4>
-                <p className="text-xs text-[#A6B0CF]/70 leading-relaxed">{art.a}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Still Need Help banner */}
-        <div className="p-6 bg-gradient-to-r from-[#4F7CFF]/10 to-transparent border border-white/5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="zn-site-card zn-support-callout">
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-white">Still need help?</h4>
-            <p className="text-[11px] text-[#A6B0CF]/70">Our founder response agents are active and responding.</p>
+            <h2>Still need help?</h2>
+            <p>Our founder response agents are active and responding.</p>
           </div>
-          <Link
-            href="/contact"
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white text-xs font-bold shadow-md hover:scale-[1.02] transition-all"
-          >
-            Create Support Ticket
-          </Link>
+          <ActionLink href="/contact" icon={<ArrowRight size={16} />}>Create Support Ticket</ActionLink>
         </div>
-
       </div>
     </PageShell>
   )

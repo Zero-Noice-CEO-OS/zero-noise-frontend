@@ -2,8 +2,8 @@
 
 import PageShell from '@/components/PageShell'
 import { useState } from 'react'
-import { Search, BookOpen, ChevronRight, Terminal, User, Sparkles, Cpu, Clock, Key } from 'lucide-react'
-import Link from 'next/link'
+import { BookOpen, ChevronRight, ChevronDown, Terminal } from 'lucide-react'
+import KnowledgeSearch from '@/components/public-site/KnowledgeSearch'
 
 const categories = [
   { id: 'getting-started', label: 'Getting Started', desc: 'Core setup, user profiles, and onboarding walkthroughs.' },
@@ -34,94 +34,68 @@ const articles = {
   ]
 }
 
+type Category = keyof typeof articles
+
 export default function DocumentationPage() {
-  const breadcrumbs = [
-    { label: 'Resources', href: '#' },
-    { label: 'Documentation' }
-  ]
-
-  const [activeCat, setActiveCat] = useState('getting-started')
+  const [activeCat, setActiveCat] = useState<Category>('getting-started')
   const [search, setSearch] = useState('')
-
-  const filteredCatArticles = articles[activeCat as keyof typeof articles] || []
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
+  const query = search.trim().toLowerCase()
+  const activeCategory = categories.find(({ id }) => id === activeCat)
+  const visibleCategories = query ? categories : [activeCategory!]
+  const results = visibleCategories.flatMap((category) => articles[category.id as Category]
+    .filter((article) => `${category.label} ${article.title} ${article.desc}`.toLowerCase().includes(query)))
 
   return (
-    <PageShell
-      title="Zero Noise Documentation"
-      description="Integrate, setup, and optimize your executive co-pilot workspace."
-      breadcrumbs={breadcrumbs}
-    >
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 pb-16">
-        
-        {/* Sidebar Navigation */}
-        <div className="lg:col-span-1 space-y-2">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-[#A6B0CF]/55 px-3 block mb-3">Categories</span>
-          {categories.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCat(cat.id)}
-              className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${
-                activeCat === cat.id 
-                  ? 'bg-gradient-to-r from-[#4F7CFF]/15 to-[#7B5CFF]/10 text-white border border-[#4F7CFF]/20 shadow-sm'
-                  : 'text-[#A6B0CF]/65 hover:text-white hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              <span>{cat.label}</span>
-              <ChevronRight size={12} className={activeCat === cat.id ? 'text-[#36D7FF]' : 'text-[#A6B0CF]/40'} />
-            </button>
-          ))}
-          
-          <div className="h-[1px] bg-white/5 my-4" />
-          
-          <div className="p-3 bg-white/5 rounded-xl border border-white/5 space-y-1">
-            <span className="text-[9px] uppercase tracking-widest text-[#36D7FF] font-bold">API Docs</span>
-            <p className="text-[10px] text-[#A6B0CF]/60">Developer interfaces & webhooks.</p>
-            <span className="text-[9px] uppercase tracking-widest bg-white/10 text-white/50 px-1.5 py-0.5 rounded inline-block">Coming Soon</span>
-          </div>
+    <PageShell title="Zero Noise Documentation" description="Integrate, setup, and optimize your executive co-pilot workspace."
+      breadcrumbs={[{ label: 'Resources', href: '/documentation' }, { label: 'Documentation' }]}>
+      <div className="zn-docs-layout pb-16">
+        <div className="zn-docs-search">
+          <KnowledgeSearch label="Search documentation" value={search} onChange={setSearch}
+            placeholder="Search documentation (e.g. keyboard shortcuts, daily check-in)..." />
         </div>
 
-        {/* Content Area */}
-        <div className="lg:col-span-3 space-y-8">
-          
-          {/* Search bar */}
-          <div className="relative">
-            <Search size={16} className="absolute left-3.5 top-3.5 text-[#A6B0CF]/40" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-              placeholder="Search documentation (e.g. keyboard shortcuts, daily check-in)..."
-            />
+        <aside className="zn-docs-sidebar zn-site-card" aria-label="Documentation categories">
+          <button type="button" className="zn-docs-disclosure" aria-controls="documentation-categories"
+            aria-expanded={categoriesOpen} onClick={() => setCategoriesOpen(!categoriesOpen)}>
+            Categories <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <div id="documentation-categories" className="zn-docs-categories" data-open={categoriesOpen}>
+            <p className="zn-docs-caption">Categories</p>
+            {categories.map((category) => (
+              <button key={category.id} type="button" aria-pressed={activeCat === category.id}
+                onClick={() => { setActiveCat(category.id as Category); setSearch(''); setCategoriesOpen(false) }}>
+                {category.label}<ChevronRight size={15} aria-hidden="true" />
+              </button>
+            ))}
+            <section className="zn-docs-developer">
+              <h2>API Docs</h2>
+              <p>Developer interfaces &amp; webhooks.</p>
+              <span>Coming Soon</span>
+            </section>
           </div>
+        </aside>
 
-          <div className="space-y-4">
-            <h3 className="text-md font-bold text-white uppercase tracking-wider">
-              {categories.find(c => c.id === activeCat)?.label} articles
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredCatArticles.map((art, idx) => (
-                <div key={idx} className="p-5 bg-white/5 border border-white/5 rounded-2xl hover:border-white/10 transition-all space-y-2">
-                  <span className="text-[10px] text-[#36D7FF] font-bold">ARTICLE</span>
-                  <h4 className="text-xs font-bold text-white leading-snug">{art.title}</h4>
-                  <p className="text-[11px] text-[#A6B0CF]/70 leading-relaxed">{art.desc}</p>
-                </div>
+        <div className="zn-docs-content space-y-7">
+          <section className="space-y-4" aria-labelledby="documentation-articles">
+            <h2 id="documentation-articles">{query ? 'Search results' : `${activeCategory?.label} articles`}</h2>
+            <div className="zn-knowledge-grid">
+              {results.map((article) => (
+                <article key={article.title} className="zn-site-card zn-site-card--quiet zn-knowledge-card">
+                  <span className="zn-knowledge-icon"><BookOpen size={20} aria-hidden="true" /></span>
+                  <span className="zn-knowledge-label">Article</span>
+                  <h3>{article.title}</h3>
+                  <p>{article.desc}</p>
+                </article>
               ))}
             </div>
-          </div>
-
-          {/* Core system details */}
-          <div className="p-6 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-              <Terminal size={14} className="text-[#36D7FF]" /> Zero Noise Architecture
-            </h3>
-            <p className="text-xs text-[#A6B0CF]/70 leading-relaxed">
-              Zero Noise is built on a modular client-server framework. The client NextJS layer relies on react-query to store state buffers. The backend is configured as a NestJS RESTful API, employing JWT verification to guard personal user sessions.
-            </p>
-          </div>
-
+            {!results.length && <p role="status">No articles match your search.</p>}
+          </section>
+          <section className="zn-site-card zn-knowledge-card">
+            <h2 className="flex items-center gap-2"><Terminal size={20} aria-hidden="true" /> Zero Noise Architecture</h2>
+            <p>Zero Noise is built on a modular client-server framework. The client NextJS layer relies on react-query to store state buffers. The backend is configured as a NestJS RESTful API, employing JWT verification to guard personal user sessions.</p>
+          </section>
         </div>
-
       </div>
     </PageShell>
   )

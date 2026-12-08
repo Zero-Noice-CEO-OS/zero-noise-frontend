@@ -1,232 +1,132 @@
 'use client'
 
+import Link from 'next/link'
 import PageShell from '@/components/PageShell'
-import { useState } from 'react'
-import { Plus, Search, ChevronRight, Vote, MessageSquare, Sparkles, CheckCircle2 } from 'lucide-react'
+import {
+  Activity,
+  ArrowRight,
+  Brain,
+  ClipboardCheck,
+  Compass,
+  Cpu,
+  LayoutDashboard,
+  Timer,
+} from 'lucide-react'
 
-interface FeatureReq {
-  id: number
-  title: string
-  desc: string
-  votes: number
-  comments: number
-  status: 'Planned' | 'In Progress' | 'Completed'
-  category: string
-}
+const FEATURES = [
+  {
+    title: 'Daily Command Center',
+    href: '/features/daily-command-center',
+    tag: 'Control Panel',
+    desc: 'Consolidate daily priorities, focus streaks, energy logs, and strategic indicators in one distraction-free cockpit.',
+    icon: LayoutDashboard,
+  },
+  {
+    title: 'Deep Work Sprints',
+    href: '/features/deep-work',
+    tag: 'Execution',
+    desc: 'Protect high-leverage cognitive blocks with structured circular timers, sprint telemetry, and interruption logs.',
+    icon: Timer,
+  },
+  {
+    title: 'Goal System',
+    href: '/features/goal-system',
+    tag: 'Alignment',
+    desc: 'Connect quarterly OKRs and strategic milestones directly to daily actions so nothing drifts into busywork.',
+    icon: Compass,
+  },
+  {
+    title: 'Activity Intelligence',
+    href: '/features/activity-intelligence',
+    tag: 'Telemetry',
+    desc: 'Audit where your hours actually go—separating high-leverage Build and Lead work from low-value operational noise.',
+    icon: Activity,
+  },
+  {
+    title: 'Capability Engine',
+    href: '/features/capability-engine',
+    tag: 'Skill Matrix',
+    desc: 'Benchmark executive and technical capabilities over time with radar telemetry and compounding growth indices.',
+    icon: Cpu,
+  },
+  {
+    title: 'AI Executive Coach',
+    href: '/features/ai-coach',
+    tag: 'Co-Pilot',
+    desc: 'Surface bottlenecks, priority leaks, and tailored next-step recommendations grounded in your real execution data.',
+    icon: Brain,
+  },
+  {
+    title: 'Performance Reviews',
+    href: '/features/reviews',
+    tag: 'Rhythm',
+    desc: 'Run structured weekly and monthly reviews that turn reflections and metrics into an honest execution score.',
+    icon: ClipboardCheck,
+  },
+]
 
-export default function FeaturesPage() {
+export default function FeaturesOverviewPage() {
   const breadcrumbs = [
-    { label: 'Resources', href: '#' },
-    { label: 'Feature Requests' }
+    { label: 'Platform', href: '/features' },
+    { label: 'All Features' },
   ]
-
-  const [search, setSearch] = useState('')
-  const [votedIds, setVotedIds] = useState<number[]>([])
-  const [requests, setRequests] = useState<FeatureReq[]>([
-    {
-      id: 1,
-      title: 'Voice-to-Text Reflection Input support',
-      desc: 'Allow founders to speak reflection answers instead of typing them. Co-pilot will summarize and score automatically.',
-      votes: 42,
-      comments: 7,
-      status: 'In Progress',
-      category: 'AI Coach'
-    },
-    {
-      id: 2,
-      title: 'Wearable Apple Watch integration for Focus streaks',
-      desc: 'Synchronize activity timers directly from watch to track heart rate and output scores.',
-      votes: 28,
-      comments: 3,
-      status: 'Planned',
-      category: 'Integrations'
-    },
-    {
-      id: 3,
-      title: 'Circular calendar visualization widgets',
-      desc: 'Provide an alternative radar visual showing hourly categories (Build, Lead, Maintain).',
-      votes: 18,
-      comments: 2,
-      status: 'Completed',
-      category: 'Dashboard'
-    }
-  ])
-
-  const [newTitle, setNewTitle] = useState('')
-  const [newDesc, setNewDesc] = useState('')
-  const [newCat, setNewCat] = useState('AI Coach')
-  const [submitted, setSubmitted] = useState(false)
-
-  const handleVote = (id: number) => {
-    if (votedIds.includes(id)) return
-    setVotedIds([...votedIds, id])
-    setRequests(requests.map(r => r.id === id ? { ...r, votes: r.votes + 1 } : r))
-  }
-
-  const handleCreate = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!newTitle.trim() || !newDesc.trim()) return
-    
-    const newReq: FeatureReq = {
-      id: requests.length + 1,
-      title: newTitle,
-      desc: newDesc,
-      votes: 1,
-      comments: 0,
-      status: 'Planned',
-      category: newCat
-    }
-
-    setRequests([newReq, ...requests])
-    setSubmitted(true)
-    setTimeout(() => {
-      setNewTitle('')
-      setNewDesc('')
-      setSubmitted(false)
-    }, 2000)
-  }
-
-  const filteredRequests = requests.filter(r => 
-    r.title.toLowerCase().includes(search.toLowerCase()) || 
-    r.desc.toLowerCase().includes(search.toLowerCase())
-  )
 
   return (
     <PageShell
-      title="Feature Requests"
-      description="Submit capabilities you want to see, or vote on requests created by other founders."
+      title="Platform Features"
+      description="Every module inside Zero Noise CEO OS is engineered to eliminate operational noise and compound daily execution."
       breadcrumbs={breadcrumbs}
     >
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 pb-16">
-        
-        {/* Submit Request Form Column */}
-        <div className="lg:col-span-1 bg-white/5 border border-white/5 rounded-2xl p-6 relative overflow-hidden h-fit">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#4F7CFF]/5 rounded-full blur-3xl pointer-events-none" />
-          
-          {submitted ? (
-            <div className="py-12 text-center space-y-4">
-              <span className="p-3 bg-[#22C55E]/15 text-[#36D7FF] rounded-full inline-block">
-                <CheckCircle2 size={24} />
-              </span>
-              <h4 className="text-xs font-bold text-white">Feature Submitted</h4>
-              <p className="text-[10px] text-[#A6B0CF]/70 leading-relaxed">
-                Thank you! Your request has been added to our public voting stack.
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleCreate} className="space-y-4">
-              <h3 className="text-sm font-bold text-white">New Request</h3>
-              <p className="text-[10px] text-[#A6B0CF]/70">We actively review the top voted items for the next sprint.</p>
-              
-              <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-[#A6B0CF]/60">Feature Title</label>
-                <input
-                  required
-                  value={newTitle}
-                  onChange={e => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#050816] border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-                  placeholder="Sync Slack status..."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-[#A6B0CF]/60">Category</label>
-                <select
-                  value={newCat}
-                  onChange={e => setNewCat(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#050816] border border-white/10 rounded-xl text-white focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-                >
-                  <option value="AI Coach">AI Coach</option>
-                  <option value="Dashboard">Dashboard</option>
-                  <option value="Integrations">Integrations</option>
-                  <option value="Settings">Settings</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-[#A6B0CF]/60">Detailed Description</label>
-                <textarea
-                  required
-                  rows={4}
-                  value={newDesc}
-                  onChange={e => setNewDesc(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#050816] border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all resize-none"
-                  placeholder="Explain why founders need this feature..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white text-xs font-bold shadow-md hover:scale-[1.01] transition-all flex items-center justify-center gap-1"
+      <div className="space-y-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {FEATURES.map((feature) => {
+            const Icon = feature.icon
+            return (
+              <Link
+                key={feature.href}
+                href={feature.href}
+                className="group rounded-2xl border border-[#6C3BFF]/15 dark:border-white/10 bg-white/80 dark:bg-[#151B38]/75 backdrop-blur-xl p-6 flex flex-col justify-between gap-5 transition-all hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40 hover:-translate-y-0.5 shadow-sm"
               >
-                <Plus size={13} />
-                Submit Request
-              </button>
-            </form>
-          )}
-        </div>
-
-        {/* Public Stack Column */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Search bar */}
-          <div className="relative">
-            <Search size={16} className="absolute left-3.5 top-3.5 text-[#A6B0CF]/40" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-              placeholder="Search feature request backlog..."
-            />
-          </div>
-
-          <div className="space-y-4">
-            {filteredRequests.map((req) => {
-              const voted = votedIds.includes(req.id)
-              return (
-                <div key={req.id} className="p-5 bg-white/5 border border-white/5 rounded-2xl flex items-start gap-4">
-                  {/* Voting box */}
-                  <button
-                    onClick={() => handleVote(req.id)}
-                    disabled={voted}
-                    className={`flex flex-col items-center justify-center p-2.5 w-12 border rounded-xl transition-all shrink-0 ${
-                      voted 
-                        ? 'bg-[#4F7CFF]/15 border-[#4F7CFF]/30 text-white'
-                        : 'bg-white/5 border-white/5 hover:border-white/10 text-[#A6B0CF]/70 hover:text-white'
-                    }`}
-                  >
-                    <Vote size={14} className={voted ? 'text-[#36D7FF]' : ''} />
-                    <span className="text-xs font-extrabold mt-1">{req.votes}</span>
-                  </button>
-
-                  <div className="flex-1 space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] text-[#A6B0CF]/50 uppercase font-bold tracking-wider">
-                        {req.category}
-                      </span>
-                      <span className={`text-[9px] uppercase tracking-widest px-2 py-0.5 rounded font-extrabold ${
-                        req.status === 'Completed'
-                          ? 'bg-[#22C55E]/15 text-[#3EE98A] border border-[#22C55E]/30'
-                          : req.status === 'In Progress'
-                          ? 'bg-[#4F7CFF]/15 text-[#36D7FF] border border-[#4F7CFF]/30'
-                          : 'bg-white/10 text-white/50'
-                      }`}>
-                        {req.status}
-                      </span>
-                    </div>
-
-                    <h4 className="text-xs font-bold text-white leading-snug">{req.title}</h4>
-                    <p className="text-[11px] text-[#A6B0CF]/70 leading-relaxed">{req.desc}</p>
-                    
-                    <div className="flex items-center gap-1.5 text-[9px] text-[#A6B0CF]/40">
-                      <MessageSquare size={10} /> {req.comments} Comments
-                    </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/10 text-[#6C3BFF] dark:text-[#00DDF1]">
+                      <Icon size={20} />
+                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1]">
+                      {feature.tag}
+                    </span>
                   </div>
+                  <h2 className="text-lg font-bold text-[#111735] dark:text-white">
+                    {feature.title}
+                  </h2>
+                  <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+                    {feature.desc}
+                  </p>
                 </div>
-              )
-            })}
-          </div>
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6C3BFF] dark:text-[#00DDF1] group-hover:gap-2.5 transition-all">
+                  Explore module <ArrowRight size={15} />
+                </span>
+              </Link>
+            )
+          })}
         </div>
 
+        <div className="rounded-2xl border border-[#6C3BFF]/15 dark:border-white/10 bg-white/75 dark:bg-[#151B38]/70 backdrop-blur-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-[#111735] dark:text-white">
+              Have a feature idea for Zero Noise?
+            </h3>
+            <p className="text-sm text-[#47516D] dark:text-[#B9C4DE]">
+              Vote on upcoming capabilities or submit a request on the public board.
+            </p>
+          </div>
+          <Link
+            href="/features-requests"
+            className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold bg-[#6C3BFF] text-white hover:bg-[#5b2ee8] transition-colors shrink-0"
+          >
+            View Feature Requests <ArrowRight size={15} />
+          </Link>
+        </div>
       </div>
     </PageShell>
   )

@@ -14,10 +14,10 @@ import {
 } from '@/services/organization-billing'
 import { benefits, useOrganizationCatalog } from './OrganizationPricing'
 
-const muted = 'text-sm text-[#47516D] dark:text-[#B9C4DE]'
+const muted = 'text-sm text-[#425b76] dark:text-[#b5c9e2]'
 const field = 'zn-app-input w-full px-3 py-2.5 text-sm'
 const primary = 'zn-app-btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50'
-const secondary = 'rounded-xl border border-[#6C3BFF]/25 px-4 py-2.5 text-sm font-semibold disabled:opacity-50'
+const secondary = 'rounded-xl border border-[#2563d9]/25 px-4 py-2.5 text-sm font-semibold disabled:opacity-50'
 
 type RazorpayResult = { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string }
 type RazorpayClass = new (options: Record<string, unknown>) => { open(): void }
@@ -98,7 +98,7 @@ export default function OrganizationPlansSection() {
     <section id="organization-plans" className="zn-app-card scroll-mt-24 space-y-5 p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="zn-app-heading flex items-center gap-2 text-lg font-bold"><Users size={18} /> Team and Enterprise plans</h2>
-        <Link href="/enterprise-analytics" className="text-sm font-semibold text-[#6C3BFF] underline dark:text-[#00DDF1]">Enterprise Coaching Analytics</Link>
+        <Link href="/enterprise-analytics" className="text-sm font-semibold text-[#2563d9] underline dark:text-[#36d7ff]">Enterprise Coaching Analytics</Link>
       </div>
       <p className={muted}>Choose a plan for a team you own. Each member, including the owner, uses one seat. Plans renew through checkout.</p>
       {!user && <Link href="/login" className="text-sm underline">Sign in to manage team billing</Link>}
@@ -225,7 +225,7 @@ function TeamPlanControls({
       <div className="grid gap-3 sm:grid-cols-2">
         {organizationPlans.map((name) => (
           <button type="button" key={name} aria-pressed={plan === name} onClick={() => setChoice({ ...choice, plan: name })}
-            className={'rounded-xl border p-4 text-left ' + (plan === name ? 'border-[#6C3BFF] bg-[#6C3BFF]/8' : 'border-[#6C3BFF]/20')}>
+            className={'rounded-xl border p-4 text-left ' + (plan === name ? 'border-[#2563d9] bg-[#2563d9]/8' : 'border-[#2563d9]/20')}>
             <span className="block font-bold">{name}</span>
             <span className="my-2 block text-lg font-semibold">{formatPaise(catalog[name][billingCycle])} <span className="text-xs font-normal">per seat / {billingCycle === 'monthly' ? 'month' : 'year'}</span></span>
             <span className="space-y-1 text-sm">{benefits[name].map((item) => <span key={item} className="flex items-center gap-2"><Check size={13} />{item}</span>)}</span>
@@ -249,7 +249,7 @@ function TeamPlanControls({
         })}>{same ? 'Current plan and seats' : busy ? 'Preparing…' : 'Review checkout'}</button>}
       {payment && !checkout && <button type="button" className={primary} disabled={busy} onClick={() => void execute(() => finish(payment))}>Retry payment confirmation</button>}
       {term && billing.data?.active && (
-        <form className="flex flex-wrap items-end gap-2 border-t border-[#6C3BFF]/15 pt-4" onSubmit={(event) => {
+        <form className="flex flex-wrap items-end gap-2 border-t border-[#2563d9]/15 pt-4" onSubmit={(event) => {
           event.preventDefault()
           if (!teamId) return
           void execute(async () => {

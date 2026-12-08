@@ -40,6 +40,7 @@ export default function DeepWork() {
 
   // Start Session Configurations State
   const [plannedMins, setPlannedMins] = useState<number>(50)
+  const [customDuration, setCustomDuration] = useState(false)
   const [selectedGoalId, setSelectedGoalId] = useState<string>('')
   const [startOutput, setStartOutput] = useState('')
 
@@ -250,11 +251,11 @@ export default function DeepWork() {
       : 'Focus Session Running'
 
   const timerRing = (immersive = false) => (
-    <div className="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center shrink-0">
+    <div className="zn-focus-ring shrink-0">
       <div
         aria-hidden="true"
         className={`absolute inset-4 rounded-full blur-2xl ${
-          immersive ? 'bg-[#6C3BFF]/25' : 'bg-[#6C3BFF]/14 dark:bg-[#00DDF1]/12'
+          immersive ? 'bg-[#2563d9]/25' : 'bg-[#2563d9]/14 dark:bg-[#36d7ff]/12'
         }`}
       />
       <svg className="w-full h-full -rotate-90 relative z-10" viewBox="0 0 224 224">
@@ -262,7 +263,7 @@ export default function DeepWork() {
           cx="112"
           cy="112"
           r={strokeRadius}
-          className={immersive ? 'stroke-white/10' : 'stroke-[#EDF1FF] dark:stroke-white/10'}
+          className={'stroke-border'}
           strokeWidth="10"
           fill="none"
         />
@@ -270,7 +271,7 @@ export default function DeepWork() {
           cx="112"
           cy="112"
           r={strokeRadius}
-          stroke="url(#dwTimerGrad)"
+          stroke={immersive ? "url(#dwTimerGradFocus)" : "url(#dwTimerGrad)"}
           strokeWidth="10"
           fill="none"
           strokeDasharray={`${circ}`}
@@ -279,17 +280,17 @@ export default function DeepWork() {
           className="transition-all duration-300"
         />
         <defs>
-          <linearGradient id="dwTimerGrad" x1="0" y1="0" x2="224" y2="224">
-            <stop offset="0%" stopColor="#8A35F7" />
-            <stop offset="50%" stopColor="#5265F5" />
-            <stop offset="100%" stopColor="#00DDF1" />
+          <linearGradient id={immersive ? "dwTimerGradFocus" : "dwTimerGrad"} x1="0" y1="0" x2="224" y2="224">
+            <stop offset="0%" stopColor="#2563d9" />
+            <stop offset="50%" stopColor="#4f7cff" />
+            <stop offset="100%" stopColor="#36d7ff" />
           </linearGradient>
         </defs>
       </svg>
       <div className="absolute z-20 text-center flex flex-col items-center">
         <span
           className={`zn-app-heading text-3xl sm:text-4xl font-bold font-mono tracking-tight ${
-            immersive ? 'text-white' : 'text-[#111735] dark:text-white'
+            'text-textPrimary'
           }`}
         >
           {formatTime(seconds)}
@@ -297,8 +298,8 @@ export default function DeepWork() {
         <span
           className={`text-[10px] uppercase tracking-widest font-bold mt-1.5 px-2.5 py-0.5 rounded-full ${
             immersive
-              ? 'bg-white/10 text-[#00DDF1]'
-              : 'bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 text-[#6C3BFF] dark:text-[#00DDF1]'
+              ? 'bg-primary/10 text-primary'
+              : 'bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 text-[#2563d9] dark:text-[#36d7ff]'
           }`}
         >
           {sessionStatusLabel}
@@ -310,16 +311,34 @@ export default function DeepWork() {
   const sessionControls = (immersive = false) =>
     !isSessionActive ? (
       <div className="w-full space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div className="space-y-1.5">
+        <fieldset className="zn-focus-presets">
+          <legend className="zn-app-heading font-bold">Session Presets</legend>
+          <div>
+            {[25, 50, 90, 120].map((minutes) => (
+              <button key={minutes} type="button" aria-pressed={!customDuration && plannedMins === minutes}
+                onClick={() => { setPlannedMins(minutes); setCustomDuration(false) }}>
+                {minutes}m
+              </button>
+            ))}
+            <button type="button" aria-pressed={customDuration} onClick={() => setCustomDuration(true)}>Custom</button>
+          </div>
+          {customDuration && <label className="flex flex-wrap items-center gap-2 text-sm">
+            Duration in minutes
+            <input type="number" min="1" max="720" value={plannedMins}
+              onChange={(event) => setPlannedMins(Math.max(1, Math.min(720, Number(event.target.value))))}
+              className="zn-app-input w-24 px-3 py-2 text-sm" />
+          </label>}
+        </fieldset>
+        <div className="space-y-1.5">
             <label
               className={`block text-xs font-semibold uppercase tracking-wider ${
-                immersive ? 'text-[#B9C4DE]' : 'text-[#47516D] dark:text-[#B9C4DE]'
+                immersive ? 'text-[#b5c9e2]' : 'text-[#425b76] dark:text-[#b5c9e2]'
               }`}
             >
               Goal
             </label>
             <select
+              aria-label="Goal"
               value={selectedGoalId}
               onChange={(e) => setSelectedGoalId(e.target.value)}
               className="w-full px-3.5 py-2.5 zn-app-input text-sm"
@@ -339,60 +358,6 @@ export default function DeepWork() {
             </select>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              className={`block text-xs font-semibold uppercase tracking-wider ${
-                immersive ? 'text-[#B9C4DE]' : 'text-[#47516D] dark:text-[#B9C4DE]'
-              }`}
-            >
-              Duration
-            </label>
-            <div className="flex gap-2">
-              <select
-                value={
-                  plannedMins === 25 ||
-                  plannedMins === 50 ||
-                  plannedMins === 90 ||
-                  plannedMins === 120
-                    ? plannedMins
-                    : 'custom'
-                }
-                onChange={(e) => {
-                  const val = e.target.value
-                  if (val === 'custom') {
-                    setPlannedMins(137)
-                  } else {
-                    setPlannedMins(Number(val))
-                  }
-                }}
-                className="flex-1 px-3 py-2.5 zn-app-input text-sm"
-              >
-                <option value={25}>25m</option>
-                <option value={50}>50m</option>
-                <option value={90}>90m</option>
-                <option value={120}>120m</option>
-                <option value="custom">Custom</option>
-              </select>
-              {plannedMins !== 25 &&
-                plannedMins !== 50 &&
-                plannedMins !== 90 &&
-                plannedMins !== 120 && (
-                  <input
-                    type="number"
-                    min="1"
-                    max="720"
-                    value={plannedMins}
-                    onChange={(e) => {
-                      const val = Math.max(1, Math.min(720, Number(e.target.value)))
-                      setPlannedMins(val)
-                    }}
-                    className="w-20 px-3 py-2.5 zn-app-input text-sm"
-                  />
-                )}
-            </div>
-          </div>
-        </div>
-
         {goalsQuery.data?.data && goalsQuery.data.data.length === 0 && (
           <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center justify-between">
             <span>No active goals found.</span>
@@ -405,12 +370,13 @@ export default function DeepWork() {
         <div className="space-y-1.5">
           <label
             className={`block text-xs font-semibold uppercase tracking-wider ${
-              immersive ? 'text-[#B9C4DE]' : 'text-[#47516D] dark:text-[#B9C4DE]'
+              immersive ? 'text-[#b5c9e2]' : 'text-[#425b76] dark:text-[#b5c9e2]'
             }`}
           >
             Focus Description
           </label>
           <input
+            aria-label="Focus description"
             value={startOutput}
             onChange={(e) => setStartOutput(e.target.value)}
             placeholder="What are you focusing on?"
@@ -433,8 +399,8 @@ export default function DeepWork() {
           <p
             className={`text-xs sm:text-sm font-medium text-center px-3 py-2 rounded-xl border ${
               immersive
-                ? 'bg-white/5 border-white/10 text-[#F8FAFF]'
-                : 'bg-[#F7F8FF] dark:bg-white/5 border-[#6C3BFF]/15 dark:border-white/10 text-[#111735] dark:text-white'
+                ? 'bg-white/5 border-white/10 text-[#f4f9ff]'
+                : 'bg-[#f5f9fe] dark:bg-white/5 border-[#2563d9]/15 dark:border-white/10 text-[#12233b] dark:text-white'
             }`}
           >
             {activeSessionQuery.data.output}
@@ -458,7 +424,7 @@ export default function DeepWork() {
             className={`w-full h-12 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
               immersive
                 ? 'bg-white/10 border-white/15 text-white hover:bg-white/15'
-                : 'bg-white dark:bg-[#151B38] border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white hover:border-[#6C3BFF]/50'
+                : 'bg-white dark:bg-[#102643] border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white hover:border-[#2563d9]/50'
             }`}
           >
             <Pause size={16} /> Pause Session
@@ -470,7 +436,7 @@ export default function DeepWork() {
             type="button"
             onClick={handleLogInterruption}
             disabled={sessionActionPending}
-            className="min-h-11 flex-1 basis-52 whitespace-nowrap px-2 rounded-xl bg-[#5265F5]/14 border border-[#5265F5]/30 text-[#5265F5] dark:text-[#00DDF1] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#5265F5]/20 transition-colors disabled:opacity-50"
+            className="min-h-11 flex-1 basis-52 whitespace-nowrap px-2 rounded-xl bg-[#4f7cff]/14 border border-[#4f7cff]/30 text-[#4f7cff] dark:text-[#36d7ff] text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#4f7cff]/20 transition-colors disabled:opacity-50"
           >
             <AlertCircle size={15} className="shrink-0" /> Log Interruption ({interruptions})
           </button>
@@ -483,7 +449,7 @@ export default function DeepWork() {
             <Square size={14} className="shrink-0" /> Complete Focus Session
           </button>
         </div>
-        <p className={`text-center text-xs ${immersive ? 'text-[#B9C4DE]' : 'text-[#47516D] dark:text-[#B9C4DE]'}`}>
+        <p className={`text-center text-xs ${immersive ? 'text-[#b5c9e2]' : 'text-[#425b76] dark:text-[#b5c9e2]'}`}>
           {activeSession?.pauseCount ?? 0} {(activeSession?.pauseCount ?? 0) === 1 ? 'pause' : 'pauses'}
         </p>
       </div>
@@ -491,67 +457,33 @@ export default function DeepWork() {
 
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
-      {/* Immersive Distraction-Free Focus Overlay */}
-      <AnimatePresence>
-        {focusMode && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-[#090D20] text-white flex flex-col items-center justify-center p-6 sm:p-10 overflow-y-auto"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/4 left-1/4 w-[420px] h-[420px] rounded-full bg-[#6C3BFF]/20 blur-[130px]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-1/4 right-1/4 w-[380px] h-[380px] rounded-full bg-[#00DDF1]/15 blur-[130px]"
-            />
-
-            <button
-              type="button"
-              onClick={() => setFocusMode(false)}
-              aria-label="Exit Distraction-Free Focus Mode"
-              className="absolute top-6 right-6 px-4 py-2 rounded-full border border-white/15 bg-white/8 hover:bg-white/15 transition-colors text-xs font-semibold text-white inline-flex items-center gap-1.5 z-20"
-            >
-              <Shrink size={15} /> Exit Focus Mode
-            </button>
-
-            <div className="relative z-10 max-w-md w-full flex flex-col items-center text-center space-y-7 my-auto">
-              <div>
-                <p className="text-xs font-bold tracking-[0.2em] text-[#00DDF1] uppercase">
-                  Distraction-Free Focus
-                </p>
-                <p className="text-xs text-[#B9C4DE] mt-1">
-                  Minimal workspace view for uninterrupted execution
-                </p>
-              </div>
-              {timerRing(true)}
-              {sessionControls(true)}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Modal open={focusMode} onClose={() => setFocusMode(false)} title="Distraction-Free Focus"
+        closeText="Exit Focus Mode" fullscreen>
+        <div className="max-w-lg w-full flex flex-col items-center text-center space-y-6">
+          <p className="text-sm text-textSecondary">Minimal workspace view for uninterrupted execution</p>
+          {timerRing(true)}
+          {sessionControls(true)}
+        </div>
+      </Modal>
 
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#2563d9]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <Brain size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Deep Work Timer
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Activate high-bandwidth cognitive focus intervals.
             </p>
           </div>
@@ -559,70 +491,32 @@ export default function DeepWork() {
         <button
           type="button"
           onClick={() => setFocusMode(true)}
-          className="relative z-10 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all"
+          className="relative z-10 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#071120]/70 border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white hover:border-[#2563d9]/50 dark:hover:border-[#36d7ff]/50 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all"
         >
           <Expand size={15} /> Distraction-Free Focus
         </button>
       </div>
 
-      {/* 3 Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7] flex items-center justify-center shrink-0">
-            <Hourglass size={22} />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
-              Total Time Today
-            </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white mt-0.5">
-              {analytics ? formatHours(analytics.todayTotalMinutes) : '0m'}
-            </p>
-          </div>
+      {/* Focus workspace and weekly stats */}
+      <div className="zn-focus-layout">
+        {/* Prominent Balanced Timer Card */}
+        <div
+          className="zn-app-card-neon zn-focus-chronograph zn-focus-session-panel"
+        >
+          <div className="flex items-center justify-center">{timerRing(false)}</div>
+          <div className="zn-focus-setup w-full max-w-sm flex-1 basis-56 min-w-0">{sessionControls(false)}</div>
         </div>
-
-        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
-            <Flame size={22} />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
-              Current Streak
-            </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white mt-0.5">
-              {analytics ? `${analytics.streakDays} Days` : '0 Days'}
-            </p>
-          </div>
-        </div>
-
-        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#5265F5]/12 text-[#5265F5] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
-            <Award size={22} />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
-              Average Session
-            </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#0099AD] dark:text-[#00DDF1] mt-0.5">
-              {analytics ? `${analytics.averageSessionMinutes} min` : '0 min'}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Grid: Weekly Focus Stats + Balanced Timer Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Weekly Focus Stats */}
         {analytics?.weeklyHistory && (
-          <div className="zn-app-card p-6 sm:p-7 lg:col-span-6 flex flex-col justify-between space-y-5">
+          <div className="zn-app-card p-6 sm:p-7 flex flex-col justify-between space-y-5">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
-                <Calendar size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+              <h2 className="zn-app-heading text-sm sm:text-base font-bold text-[#12233b] dark:text-white flex items-center gap-2">
+                <Calendar size={16} className="text-[#2563d9] dark:text-[#36d7ff]" />
                 Weekly Focus Stats
               </h2>
               <Link
                 href="/deep-work/history"
-                className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
               >
                 View History &rarr;
               </Link>
@@ -639,44 +533,47 @@ export default function DeepWork() {
                     d: { minutes: number; isFuture?: boolean; day: string; dateStr?: string },
                     i: number
                   ) => (
-                    <div
+                    <button
                       key={i}
-                      onClick={() => !d.isFuture && handleDayClick(d)}
+                      type="button"
+                      disabled={d.isFuture}
+                      aria-label={d.day + ', ' + d.minutes + ' focus minutes'}
+                      onClick={() => handleDayClick(d)}
                       className={`flex flex-col items-center gap-2 flex-1 group ${
                         !d.isFuture ? 'cursor-pointer' : 'opacity-65'
                       }`}
                     >
-                      <span className="text-[11px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[11px] font-bold text-[#2563d9] dark:text-[#36d7ff] opacity-100 sm:opacity-65 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
                         {d.minutes}m
                       </span>
-                      <div className="w-full max-w-[40px] bg-[#EDF1FF] dark:bg-white/8 rounded-t-2xl relative overflow-hidden h-36">
+                      <div className="w-full max-w-[40px] bg-[#e7eff9] dark:bg-white/8 rounded-t-2xl relative overflow-hidden h-36">
                         {!d.isFuture ? (
                           <motion.div
                             initial={prefersReduced ? false : { height: 0 }}
                             animate={{ height: `${(d.minutes / maxMins) * 100}%` }}
                             transition={{ duration: 0.6, delay: i * 0.05 }}
-                            className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#6C3BFF] via-[#5265F5] to-[#00DDF1] rounded-t-2xl"
+                            className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#2563d9] via-[#4f7cff] to-[#36d7ff] rounded-t-2xl"
                           />
                         ) : (
                           <div
-                            className="absolute inset-0 border border-dashed border-[#6C3BFF]/25 dark:border-white/15 rounded-t-2xl flex items-center justify-center"
+                            className="absolute inset-0 border border-dashed border-[#2563d9]/25 dark:border-white/15 rounded-t-2xl flex items-center justify-center"
                             title="Coming soon"
                           >
-                            <span className="text-[8px] text-[#47516D]/50 dark:text-[#B9C4DE]/40 -rotate-90 whitespace-nowrap font-bold uppercase">
+                            <span className="text-[8px] text-[#425b76]/50 dark:text-[#b5c9e2]/40 -rotate-90 whitespace-nowrap font-bold uppercase">
                               Future
                             </span>
                           </div>
                         )}
                       </div>
                       <div className="text-center leading-tight">
-                        <span className="text-xs font-bold text-[#111735] dark:text-white block">
+                        <span className="text-xs font-bold text-[#12233b] dark:text-white block">
                           {d.day}
                         </span>
-                        <span className="text-[10px] text-[#47516D] dark:text-[#B9C4DE]">
+                        <span className="text-[10px] text-[#425b76] dark:text-[#b5c9e2]">
                           {d.dateStr}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   )
                 )
               })()}
@@ -684,41 +581,77 @@ export default function DeepWork() {
           </div>
         )}
 
-        {/* Prominent Balanced Timer Card */}
-        <div
-          className={`zn-app-card-neon p-6 sm:p-7 flex flex-wrap items-center justify-center gap-6 ${
-            analytics?.weeklyHistory ? 'lg:col-span-6' : 'lg:col-span-12'
-          }`}
-        >
-          <div className="flex items-center justify-center">{timerRing(false)}</div>
-          <div className="w-full max-w-sm flex-1 basis-56 min-w-0">{sessionControls(false)}</div>
+      </div>
+
+      {/* 3 Metric Cards */}
+      <div className="zn-metric-grid">
+        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff] flex items-center justify-center shrink-0">
+            <Hourglass size={22} />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
+              Total Time Today
+            </p>
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white mt-0.5">
+              {analytics ? formatHours(analytics.todayTotalMinutes) : '0m'}
+            </p>
+          </div>
+        </div>
+
+        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
+            <Flame size={22} />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
+              Current Streak
+            </p>
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white mt-0.5">
+              {analytics ? `${analytics.streakDays} Days` : '0 Days'}
+            </p>
+          </div>
+        </div>
+
+        <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#4f7cff]/12 text-[#4f7cff] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
+            <Award size={22} />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
+              Average Session
+            </p>
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#087b94] dark:text-[#36d7ff] mt-0.5">
+              {analytics ? `${analytics.averageSessionMinutes} min` : '0 min'}
+            </p>
+          </div>
         </div>
       </div>
 
       {/* Focus Log History */}
       <div className="zn-app-card p-6 sm:p-7 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+          <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white">
             Focus Log History
           </h2>
           <Link
             href="/deep-work/history"
-            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+            className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
           >
             Full History &rarr;
           </Link>
         </div>
 
         {historyQuery.isLoading && historySessions.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold">
+          <div className="p-8 text-center text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold">
             Syncing history logs...
           </div>
         ) : historySessions.length === 0 ? (
-          <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] italic text-center py-6">
+          <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] italic text-center py-6">
             No focus sessions found.
           </p>
         ) : (
-          <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
+          <div className="divide-y divide-[#2563d9]/10 dark:divide-white/10">
             {historySessions.map((s) => {
               const parseDateSafely = (val: string) => {
                 try {
@@ -743,14 +676,14 @@ export default function DeepWork() {
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-bold text-[#111735] dark:text-white text-sm">
+                      <p className="font-bold text-[#12233b] dark:text-white text-sm">
                         {startFormatted} – {endFormatted}
                       </p>
                       <span
                         className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                           s.status === 'COMPLETED'
-                            ? 'bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]'
-                            : 'bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7]'
+                            ? 'bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff]'
+                            : 'bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff]'
                         }`}
                       >
                         {s.status || 'LOGGED'}
@@ -758,21 +691,21 @@ export default function DeepWork() {
                       {linkedGoal && (
                         <Link
                           href={`/goals/detail/?id=${linkedGoal.id}`}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#00DDF1]"
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#2563d9]/10 text-[#2563d9] dark:text-[#36d7ff]"
                         >
                           <Target size={10} /> {linkedGoal.title}
                         </Link>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                    <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                       {s.output || 'No output details.'}
                     </p>
-                    <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-semibold">
+                    <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2] font-semibold">
                       {s.interruptions} {s.interruptions === 1 ? 'interruption' : 'interruptions'}
                       {' · '}{s.pauseCount ?? 0} {s.pauseCount === 1 ? 'pause' : 'pauses'}
                     </p>
                   </div>
-                  <span className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-3.5 py-1.5 rounded-full self-start sm:self-center shrink-0">
+                  <span className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 px-3.5 py-1.5 rounded-full self-start sm:self-center shrink-0">
                     {s.status === 'ACTIVE' || s.status === 'PAUSED'
                       ? `${s.plannedDurationMinutes} min planned`
                       : `${s.actualDurationMinutes ?? s.plannedDurationMinutes ?? 0} min`}
@@ -787,24 +720,24 @@ export default function DeepWork() {
       {/* Session Summary Modal */}
       <Modal open={summaryOpen} onClose={() => setSummaryOpen(false)} title="Session Summary">
         <form className="space-y-5" onSubmit={handleCompleteSubmit}>
-          <div className="text-center py-3 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10">
-            <p className="zn-app-heading text-3xl sm:text-4xl font-bold text-[#6C3BFF] dark:text-[#00DDF1] font-mono">
+          <div className="text-center py-3 rounded-2xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10">
+            <p className="zn-app-heading text-3xl sm:text-4xl font-bold text-[#2563d9] dark:text-[#36d7ff] font-mono">
               {formatTime(getElapsedSeconds())}
             </p>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1 font-medium">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-1 font-medium">
               Total session duration
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Interruptions Logged
             </p>
-            <p className="text-sm font-semibold text-[#111735] dark:text-white">{interruptions}</p>
+            <p className="text-sm font-semibold text-[#12233b] dark:text-white">{interruptions}</p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Output Notes / What was accomplished?
             </label>
             <textarea
@@ -817,11 +750,11 @@ export default function DeepWork() {
             />
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10">
             <button
               type="button"
               onClick={() => setSummaryOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>
@@ -844,20 +777,20 @@ export default function DeepWork() {
       >
         <div className="space-y-4">
           {loadingDaySessions ? (
-            <div className="py-8 text-center text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold animate-pulse">
+            <div className="py-8 text-center text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold animate-pulse">
               Loading focus sessions...
             </div>
           ) : !selectedDaySessions || selectedDaySessions.length === 0 ? (
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] italic text-center py-6">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] italic text-center py-6">
               No completed focus sessions recorded on this day.
             </p>
           ) : (
-            <div className="space-y-4 divide-y divide-[#6C3BFF]/10 dark:divide-white/10 max-h-[380px] overflow-y-auto pr-1">
+            <div className="space-y-4 divide-y divide-[#2563d9]/10 dark:divide-white/10 max-h-[380px] overflow-y-auto pr-1">
               {selectedDaySessions.map((s, idx) => (
                 <div key={s.id} className={`pt-4 ${idx === 0 ? 'pt-0' : ''}`}>
                   <div className="flex justify-between items-start gap-3">
                     <div className="space-y-1">
-                      <p className="font-bold text-[#111735] dark:text-white text-sm">
+                      <p className="font-bold text-[#12233b] dark:text-white text-sm">
                         {new Date(s.startedAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -870,7 +803,7 @@ export default function DeepWork() {
                             })
                           : 'Ongoing'}
                       </p>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                      <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                         {s.output || 'No output details.'}
                       </p>
                       {s.interruptions > 0 && (
@@ -880,10 +813,10 @@ export default function DeepWork() {
                       )}
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full inline-block">
+                      <span className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 px-2.5 py-0.5 rounded-full inline-block">
                         {s.actualDurationMinutes || s.plannedDurationMinutes || 0} min
                       </span>
-                      <div className="text-[11px] font-bold text-[#0099AD] dark:text-[#00DDF1] mt-1">
+                      <div className="text-[11px] font-bold text-[#087b94] dark:text-[#36d7ff] mt-1">
                         Score: {s.deepWorkScore ?? 0}
                       </div>
                     </div>
@@ -892,11 +825,11 @@ export default function DeepWork() {
               ))}
             </div>
           )}
-          <div className="flex justify-end pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
+          <div className="flex justify-end pt-4 border-t border-[#2563d9]/10 dark:border-white/10">
             <button
               type="button"
               onClick={() => setViewDayOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Close
             </button>

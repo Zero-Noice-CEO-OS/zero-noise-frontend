@@ -90,8 +90,8 @@ export default function SkillDetail() {
   if (skillQuery.isLoading) {
     return (
       <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[300px]">
-        <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-        <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
+        <div className="w-8 h-8 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+        <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold mt-4 uppercase tracking-wider">
           Syncing skill parameters...
         </p>
       </div>
@@ -103,11 +103,11 @@ export default function SkillDetail() {
       <div className="space-y-6 pb-16">
         <Link
           href="/skills"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
         >
           <ArrowLeft size={15} /> Back to Skills
         </Link>
-        <div className="zn-app-card p-12 text-center text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+        <div className="zn-app-card p-12 text-center text-sm text-[#425b76] dark:text-[#b5c9e2] font-medium">
           Skill not found.
         </div>
       </div>
@@ -144,17 +144,17 @@ export default function SkillDetail() {
     <div className="space-y-6 pb-16">
       <Link
         href="/skills"
-        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1] transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] hover:text-[#2563d9] dark:hover:text-[#36d7ff] transition-colors"
       >
         <ArrowLeft size={15} /> Back to Skills
       </Link>
 
       {/* Header */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-white leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-white leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               {skill.name}
@@ -162,14 +162,14 @@ export default function SkillDetail() {
             <span
               className={`text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${
                 isPredefined
-                  ? 'bg-[#6C3BFF]/12 border-[#6C3BFF]/25 text-[#6C3BFF] dark:text-[#8A65F7]'
-                  : 'bg-[#00DDF1]/12 border-[#00DDF1]/30 text-[#0099AD] dark:text-[#00DDF1]'
+                  ? 'bg-[#2563d9]/12 border-[#2563d9]/25 text-[#2563d9] dark:text-[#72a7ff]'
+                  : 'bg-[#36d7ff]/12 border-[#36d7ff]/30 text-[#087b94] dark:text-[#36d7ff]'
               }`}
             >
               {isPredefined ? 'Predefined' : 'Custom'}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+          <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
             Configure parameters and track historical entry logs.
           </p>
         </div>
@@ -188,23 +188,23 @@ export default function SkillDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 7 Capability Dimensions */}
         <div className="zn-app-card p-6 space-y-5">
-          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
             Capability Dimensions
           </h2>
           <div className="space-y-4">
             {dimensions.map((d) => (
               <div key={d.label} className="space-y-1.5">
-                <div className="flex justify-between items-baseline text-xs font-bold text-[#111735] dark:text-white">
+                <div className="flex justify-between items-baseline text-xs font-bold text-[#12233b] dark:text-white">
                   <span>{d.label}</span>
-                  <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{latestEntry ? `${d.value}/10` : '—'}</span>
+                  <span className="text-[#2563d9] dark:text-[#36d7ff]">{latestEntry ? `${d.value}/10` : '—'}</span>
                 </div>
-                <div className="w-full h-2.5 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+                <div className="w-full h-2.5 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-300"
+                    className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] rounded-full transition-all duration-300"
                     style={{ width: `${d.value * 10}%` }}
                   />
                 </div>
-                <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">{d.desc}</p>
+                <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">{d.desc}</p>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export default function SkillDetail() {
 
         {/* 7-Point Skill Radar */}
         <div className="zn-app-card p-6 flex flex-col items-center justify-between min-h-[340px]">
-          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white self-start">
+          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#12233b] dark:text-white self-start">
             Skill Radar
           </h2>
 
@@ -221,25 +221,25 @@ export default function SkillDetail() {
               <polygon
                 points={getGridPoints(10)}
                 fill="none"
-                className="stroke-[#6C3BFF]/25 dark:stroke-white/15"
+                className="stroke-[#2563d9]/25 dark:stroke-white/15"
                 strokeWidth="0.6"
               />
               <polygon
                 points={getGridPoints(7.5)}
                 fill="none"
-                className="stroke-[#6C3BFF]/20 dark:stroke-white/10"
+                className="stroke-[#2563d9]/20 dark:stroke-white/10"
                 strokeWidth="0.5"
               />
               <polygon
                 points={getGridPoints(5)}
                 fill="none"
-                className="stroke-[#6C3BFF]/15 dark:stroke-white/10"
+                className="stroke-[#2563d9]/15 dark:stroke-white/10"
                 strokeWidth="0.5"
               />
               <polygon
                 points={getGridPoints(2.5)}
                 fill="none"
-                className="stroke-[#6C3BFF]/10 dark:stroke-white/10"
+                className="stroke-[#2563d9]/10 dark:stroke-white/10"
                 strokeWidth="0.5"
               />
 
@@ -252,7 +252,7 @@ export default function SkillDetail() {
                     y1="50"
                     x2={pt[0]}
                     y2={pt[1]}
-                    className="stroke-[#6C3BFF]/20 dark:stroke-white/12"
+                    className="stroke-[#2563d9]/20 dark:stroke-white/12"
                     strokeWidth="0.5"
                   />
                 )
@@ -262,14 +262,14 @@ export default function SkillDetail() {
                 <polygon
                   points={polygonPoints}
                   fill="rgba(108, 59, 255, 0.24)"
-                  stroke="#00DDF1"
+                  stroke="#36d7ff"
                   strokeWidth="1.6"
                 />
               )}
 
               {latestEntry && dimensions.map(({ key, value }, index) => {
                 const pt = getPt(value, index).split(',')
-                return <circle key={key} cx={pt[0]} cy={pt[1]} r="2.2" fill="#00DDF1" />
+                return <circle key={key} cx={pt[0]} cy={pt[1]} r="2.2" fill="#36d7ff" />
               })}
 
               {[
@@ -289,7 +289,7 @@ export default function SkillDetail() {
                     y={pt[1]}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    className="text-[4.8px] font-bold fill-[#47516D] dark:fill-[#B9C4DE] uppercase"
+                    className="text-[4.8px] font-bold fill-[#425b76] dark:fill-[#b5c9e2] uppercase"
                   >
                     {d.label}
                   </text>
@@ -297,7 +297,7 @@ export default function SkillDetail() {
               })}
             </svg>
           </div>
-          <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
+          <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">
             {usesBaseline ? 'Log a skill entry to see dimension scores.' : '7-dimensional capability radar'}
           </p>
         </div>
@@ -306,29 +306,29 @@ export default function SkillDetail() {
         <div className="zn-app-card-neon p-6 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+              <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
                 Capability Score
               </h2>
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-sm">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-sm">
                 <Award size={18} />
               </span>
             </div>
 
             <div className="flex items-baseline gap-2 pt-3">
-              <span className="zn-app-heading text-5xl font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+              <span className="zn-app-heading text-5xl font-bold text-[#2563d9] dark:text-[#36d7ff]">
                 {formattedScore}
               </span>
-              <span className="text-base font-bold text-[#47516D] dark:text-[#B9C4DE]">/10</span>
+              <span className="text-base font-bold text-[#425b76] dark:text-[#b5c9e2]">/10</span>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] leading-relaxed">
               {usesBaseline ? 'Starting baseline for this skill.' : 'Updated after each saved skill entry.'}
             </p>
           </div>
 
-          <div className="pt-4 mt-6 border-t border-[#6C3BFF]/15 dark:border-white/10 flex items-center justify-between text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+          <div className="pt-4 mt-6 border-t border-[#2563d9]/15 dark:border-white/10 flex items-center justify-between text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
             <span>Status</span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] font-bold uppercase tracking-wider text-[11px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#36d7ff]/15 text-[#087b94] dark:text-[#36d7ff] font-bold uppercase tracking-wider text-[11px]">
               <Sparkles size={11} /> Active
             </span>
           </div>
@@ -336,15 +336,15 @@ export default function SkillDetail() {
 
         {/* Entry Logs History */}
         <div className="zn-app-card p-6 lg:col-span-3 space-y-4">
-          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#111735] dark:text-white flex items-center gap-2">
-            <Calendar size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+          <h2 className="zn-app-heading text-sm font-bold uppercase tracking-wider text-[#12233b] dark:text-white flex items-center gap-2">
+            <Calendar size={15} className="text-[#2563d9] dark:text-[#36d7ff]" />
             Entry Logs History
           </h2>
 
-          <div className="overflow-x-auto pt-1">
-            <table className="w-full text-left text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+          <div className="overflow-x-auto pt-1" tabIndex={0} role="region" aria-label="Skill entry history">
+            <table className="w-full min-w-[39rem] text-left text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
               <thead>
-                <tr className="border-b border-[#6C3BFF]/15 dark:border-white/10 text-[11px] uppercase font-bold">
+                <tr className="border-b border-[#2563d9]/15 dark:border-white/10 text-[11px] uppercase font-bold">
                   <th className="py-3 pr-4">Date</th>
                   <th className="py-3 pr-4">Speed</th>
                   <th className="py-3 pr-4">Quality</th>
@@ -358,7 +358,7 @@ export default function SkillDetail() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="py-8 text-center text-xs text-[#47516D] dark:text-[#B9C4DE] italic uppercase tracking-wider"
+                      className="py-8 text-center text-xs text-[#425b76] dark:text-[#b5c9e2] italic uppercase tracking-wider"
                     >
                       No entries logged yet.
                     </td>
@@ -372,18 +372,18 @@ export default function SkillDetail() {
                       return (
                         <tr
                           key={entry.id}
-                          className="border-b border-[#6C3BFF]/10 dark:border-white/8 last:border-0 hover:bg-[#F7F8FF] dark:hover:bg-white/5 transition-colors"
+                          className="border-b border-[#2563d9]/10 dark:border-white/8 last:border-0 hover:bg-[#f5f9fe] dark:hover:bg-white/5 transition-colors"
                         >
-                          <td className="py-3.5 pr-4 font-semibold text-[#111735] dark:text-white">
+                          <td className="py-3.5 pr-4 font-semibold text-[#12233b] dark:text-white">
                             {new Date(entry.createdAt).toLocaleDateString()}
                           </td>
                           <td className="py-3.5 pr-4">{entry.speed}/10</td>
                           <td className="py-3.5 pr-4">{entry.quality}/10</td>
                           <td className="py-3.5 pr-4">{entry.consistency}/10</td>
-                          <td className="py-3.5 pr-4 font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+                          <td className="py-3.5 pr-4 font-bold text-[#2563d9] dark:text-[#36d7ff]">
                             {entryScore}/10
                           </td>
-                          <td className="py-3.5 max-w-xs truncate text-[#111735]/80 dark:text-white/80">
+                          <td className="py-3.5 max-w-xs truncate text-[#12233b]/80 dark:text-white/80">
                             {entry.notes || '-'}
                           </td>
                         </tr>
@@ -406,7 +406,7 @@ export default function SkillDetail() {
             type="button"
             onClick={() => setLogOpen(false)}
             disabled={logMutation.isPending}
-            className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+            className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
           >
             Cancel
           </button>
@@ -423,9 +423,9 @@ export default function SkillDetail() {
         <form id={logFormId} onSubmit={handleLogSubmit} className="space-y-4">
           {DIMENSIONS.map(({ key, label }) => (
             <div key={key} className="space-y-1.5">
-              <div className="flex justify-between items-baseline text-xs font-bold text-[#111735] dark:text-white">
+              <div className="flex justify-between items-baseline text-xs font-bold text-[#12233b] dark:text-white">
                 <label htmlFor={`skill-entry-${key}`}>{label} Parameter</label>
-                <span className="text-[#6C3BFF] dark:text-[#00DDF1]">{draft[key]}/10</span>
+                <span className="text-[#2563d9] dark:text-[#36d7ff]">{draft[key]}/10</span>
               </div>
               <input
                 type="range"
@@ -437,13 +437,13 @@ export default function SkillDetail() {
                   const value = Number(e.target.value)
                   setDraft((previous) => ({ ...previous, [key]: value }))
                 }}
-                className="w-full accent-[#6C3BFF] dark:accent-[#00DDF1] cursor-pointer"
+                className="w-full accent-[#2563d9] dark:accent-[#36d7ff] cursor-pointer"
               />
             </div>
           ))}
 
           <div className="space-y-1.5 pt-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Notes (Optional)
             </label>
             <textarea

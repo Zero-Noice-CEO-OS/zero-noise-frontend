@@ -1,9 +1,16 @@
 'use client'
 
-import React from 'react'
+import { Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
-import { useAuth } from '@/context/AuthContext'
+import { usePathname } from 'next/navigation'
 import { ChevronRight, Home } from 'lucide-react'
+import HomeNavbar from './home/HomeNavbar'
+import HomeFooter from './home/HomeFooter'
+import SiteEnvironment from './public-site/SiteEnvironment'
+import type { SceneLocation } from './public-site/site-scene'
+import './home/home.css'
+import './home/architectural-home.css'
+import './public-site/site.css'
 
 export interface BreadcrumbItem {
   label: string
@@ -14,104 +21,61 @@ interface PageShellProps {
   title: string
   description?: string
   breadcrumbs: BreadcrumbItem[]
-  children: React.ReactNode
+  children: ReactNode
+}
+
+const locations: Record<string, [SceneLocation['landmark'], number]> = {
+  documentation: ['library', .47],
+  help: ['pavilion', 1.54],
+  faq: ['library', 1.87],
+  about: ['entrance', -.32],
+  contact: ['pavilion', .22],
+  blog: ['terrace', 2.64],
+  'release-notes': ['terrace', 2.11],
+  roadmap: ['terrace', 3.03],
+  'features-requests': ['studio', 1.09],
+  'bug-report': ['gallery', 3.68],
+  status: ['gallery', 4.01],
+  privacy: ['library', 4.62],
+  terms: ['library', 4.98],
+  security: ['shield', 5.48],
+  features: ['studio', .90],
+  pricing: ['gallery', 5.92],
 }
 
 export default function PageShell({ title, description, breadcrumbs, children }: PageShellProps) {
-  const { user } = useAuth()
+  const [, page, segment] = usePathname().split('/')
+  const [landmark, bearing] = locations[page] ?? ['pavilion', 0]
+  const variation = segment ? Array.from(segment).reduce((sum, character) => sum + character.charCodeAt(0), 0) % 11 * .055 : 0
+  const reading = page === 'privacy' || page === 'terms' || (page === 'blog' && Boolean(segment))
 
   return (
-    <div className="min-h-screen bg-[#050816] text-[#A6B0CF] font-sans flex flex-col transition-colors duration-500 overflow-x-hidden relative">
-      {/* Decorative gradients */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[300px] bg-[#4F7CFF]/5 blur-[120px] pointer-events-none -z-10" />
-      <div className="absolute top-[20%] right-1/4 w-[400px] h-[300px] bg-[#7B5CFF]/5 blur-[100px] pointer-events-none -z-10" />
-      
-      {/* Navigation Header */}
-      <header className="border-b border-white/5 bg-[#050816]/70 backdrop-blur-xl sticky top-0 z-40">
-        <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-gradient-to-br from-[#4F7CFF] to-[#7B5CFF] text-white font-extrabold text-[10px]">ZN</span>
-            <span className="text-xs font-bold text-white tracking-tight">Zero Noise CEO OS</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            {user ? (
-              <Link href="/dashboard" className="text-xs font-semibold px-4 py-2 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white hover:opacity-90 active:scale-95 transition-all">
-                Enter Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link href="/login" className="text-xs font-semibold text-[#A6B0CF] hover:text-white transition-colors">
-                  Log In
-                </Link>
-                <Link href="/signup" className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#4F7CFF] to-[#7B5CFF] text-white hover:opacity-90 active:scale-95 transition-all">
-                  Start Free
-                </Link>
-              </>
-            )}
-          </div>
+    <div className="zn-home zn-site" data-page={page} data-reading={reading || undefined}>
+      <HomeNavbar publicPage />
+      <main id="main-content" className="zn-site-main">
+        <div className="zn-site-hero">
+          <SiteEnvironment landmark={landmark} bearing={bearing + variation} layout="public" />
+          <header className="zn-site-hero-copy">
+            <nav className="zn-site-breadcrumbs" aria-label="Breadcrumb">
+              <Link href="/"><Home size={14} aria-hidden="true" /> Home</Link>
+              {breadcrumbs.map((item, index) => {
+                const href = item.label.toLowerCase() === 'resources' ? '/documentation' : item.href
+                return (
+                  <Fragment key={item.label}>
+                    <ChevronRight size={12} aria-hidden="true" />
+                    {href ? <Link href={href}>{item.label}</Link> :
+                      <span aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}>{item.label}</span>}
+                  </Fragment>
+                )
+              })}
+            </nav>
+            <h1>{title}</h1>
+            {description && <p>{description}</p>}
+          </header>
         </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="flex-1 max-w-[1280px] w-full mx-auto px-6 py-10 flex flex-col space-y-6">
-        {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs font-medium text-[#A6B0CF]/60">
-          <Link href="/" className="hover:text-white transition-colors flex items-center gap-1">
-            <Home size={12} />
-            Home
-          </Link>
-          {breadcrumbs.map((item, idx) => {
-            let itemHref = item.href;
-            if (item.label.toLowerCase() === 'resources') {
-              itemHref = '/documentation'; // Default landing resources page in code
-            }
-            return (
-              <React.Fragment key={idx}>
-                <ChevronRight size={10} className="text-white/20" />
-                {itemHref ? (
-                  <Link href={itemHref} className="hover:text-white transition-colors">
-                    {item.label}
-                  </Link>
-                ) : (
-                  <span className="text-[#36D7FF] font-semibold">{item.label}</span>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </nav>
-
-        {/* Hero Header */}
-        <div className="space-y-2 border-b border-white/5 pb-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            {title}
-          </h1>
-          {description && (
-            <p className="text-sm sm:text-base text-[#A6B0CF]/70 max-w-2xl leading-relaxed">
-              {description}
-            </p>
-          )}
-        </div>
-
-        {/* Content Area */}
-        <div className="flex-1 py-4">
-          {children}
-        </div>
+        <div className="zn-site-content">{children}</div>
       </main>
-
-      {/* Footer inclusion */}
-      <footer className="border-t border-white/5 bg-[#050816] mt-auto">
-        <div className="max-w-[1280px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#A6B0CF]/60">
-          <div className="flex items-center gap-2">
-            <span className="p-1 rounded-md bg-white/5 text-white font-extrabold text-[9px]">ZN</span>
-            <span>© 2026 Zero Noise CEO OS</span>
-          </div>
-          <div className="flex gap-4">
-            <Link href="/privacy" className="hover:text-white">Privacy</Link>
-            <Link href="/terms" className="hover:text-white">Terms</Link>
-            <Link href="/security" className="hover:text-white">Security</Link>
-          </div>
-        </div>
-      </footer>
+      <HomeFooter />
     </div>
   )
 }

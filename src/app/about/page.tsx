@@ -55,7 +55,7 @@ export default function AboutPage() {
 
         {/* Mission & Vision cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6" id="mission">
-          <div className="p-6 bg-white/5 border border-white/5 rounded-2xl space-y-3">
+          <div className="zn-site-card zn-site-card--interactive p-6 space-y-3">
             <span className="p-3 rounded-xl bg-[#4F7CFF]/15 text-[#36D7FF] inline-block">
               <Shield size={20} />
             </span>
@@ -65,7 +65,7 @@ export default function AboutPage() {
             </p>
           </div>
           
-          <div className="p-6 bg-white/5 border border-white/5 rounded-2xl space-y-3">
+          <div className="zn-site-card zn-site-card--interactive p-6 space-y-3">
             <span className="p-3 rounded-xl bg-[#7B5CFF]/15 text-[#8A63FF] inline-block">
               <Award size={20} />
             </span>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="p-6 bg-white/5 border border-white/5 rounded-2xl space-y-3">
+          <div className="zn-site-card zn-site-card--interactive p-6 space-y-3">
             <span className="p-3 rounded-xl bg-[#22C55E]/15 text-[#3EE98A] inline-block">
               <Heart size={20} />
             </span>
@@ -121,10 +121,10 @@ export default function AboutPage() {
         {/* History Timeline */}
         <div className="space-y-8">
           <h2 className="text-xl font-bold text-white">Our Timeline</h2>
-          <div className="relative border-l border-white/10 pl-6 ml-4 space-y-8">
+          <ol className="zn-about-timeline">
             {timeline.map((item, idx) => (
-              <div key={idx} className="relative">
-                <span className="absolute -left-10 top-0.5 w-8 h-8 rounded-full bg-gradient-to-br from-[#4F7CFF] to-[#7B5CFF] text-white text-[10px] font-bold flex items-center justify-center border-4 border-[#050816]">
+              <li key={item.year}>
+                <span aria-hidden="true">
                   {idx + 1}
                 </span>
                 <div className="space-y-1">
@@ -132,9 +132,9 @@ export default function AboutPage() {
                   <h4 className="text-sm font-bold text-white">{item.title}</h4>
                   <p className="text-xs text-[#A6B0CF]/70">{item.desc}</p>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
 
         {/* FAQs */}

@@ -257,30 +257,30 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#2563d9]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <SettingsIcon size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Settings
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Manage your profile, notifications, security, and workspace preferences.
             </p>
           </div>
         </div>
       </div>
 
-      <Link href="/workspace-tools" className="zn-app-card block p-4 text-sm font-semibold text-[#6C3BFF] dark:text-[#00DDF1]">
+      <Link href="/workspace-tools" className="zn-app-card block p-4 text-sm font-semibold text-[#2563d9] dark:text-[#36d7ff]">
         Open workspace tools
       </Link>
 
@@ -304,7 +304,7 @@ export default function SettingsPage() {
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active
                   ? 'zn-app-btn-primary text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40'
+                  : 'bg-white/80 dark:bg-[#102643]/80 text-[#425b76] dark:text-[#b5c9e2] border border-[#2563d9]/15 dark:border-white/10 hover:border-[#2563d9]/40'
               }`}
             >
               <Icon size={15} />
@@ -317,8 +317,8 @@ export default function SettingsPage() {
 
       {isProfileLoading ? (
         <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[260px]">
-          <div className="w-9 h-9 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold uppercase tracking-wider mt-4">
+          <div className="w-9 h-9 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold uppercase tracking-wider mt-4">
             Loading settings...
           </p>
         </div>
@@ -326,30 +326,30 @@ export default function SettingsPage() {
         <>
           {/* 1. Profile Tab */}
           {activeTab === 'profile' && (
-            <form onSubmit={handleSaveProfile} className="zn-app-card p-6 sm:p-8 space-y-7 max-w-4xl">
+            <form onSubmit={handleSaveProfile} className="zn-app-card zn-settings-form p-6 sm:p-8 space-y-7 max-w-4xl">
               <FormError message={profileError} />
               {/* Avatar Row */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#6C3BFF]/12 dark:border-white/10">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-5 pb-6 border-b border-[#2563d9]/12 dark:border-white/10">
                 {avatar ? (
                   <img
                     src={avatar}
                     alt={name || 'Profile Avatar'}
-                    className="w-20 h-20 rounded-full object-cover border-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 shadow-sm shrink-0"
+                    className="w-20 h-20 rounded-full object-cover border-2 border-[#2563d9]/30 dark:border-[#36d7ff]/35 shadow-sm shrink-0"
                   />
                 ) : (
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#6C3BFF]/18 to-[#00DDF1]/18 flex items-center justify-center text-[#6C3BFF] dark:text-[#00DDF1] text-2xl font-bold border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 shrink-0">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#2563d9]/18 to-[#36d7ff]/18 flex items-center justify-center text-[#2563d9] dark:text-[#36d7ff] text-2xl font-bold border border-[#2563d9]/25 dark:border-[#36d7ff]/30 shrink-0">
                     {getInitials(name)}
                   </div>
                 )}
 
                 <div className="space-y-1.5">
-                  <h2 className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                  <h2 className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                     {name || 'Zero Noise CEO'}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                     Workspace Owner — {email}
                   </p>
-                  <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#6C3BFF]/25 dark:border-white/15 bg-white/80 dark:bg-[#090D20]/60 text-xs font-semibold text-[#6C3BFF] dark:text-[#00DDF1] hover:border-[#6C3BFF]/50 cursor-pointer transition-colors mt-1">
+                  <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#2563d9]/25 dark:border-white/15 bg-white/80 dark:bg-[#071120]/60 text-xs font-semibold text-[#2563d9] dark:text-[#36d7ff] hover:border-[#2563d9]/50 cursor-pointer transition-colors mt-1">
                     <Upload size={13} /> Upload New Image
                     <input
                       type="file"
@@ -366,7 +366,7 @@ export default function SettingsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="settings-name"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                   >
                     Full Name
                   </label>
@@ -382,7 +382,7 @@ export default function SettingsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="settings-mobile"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                   >
                     Mobile Number
                   </label>
@@ -399,7 +399,7 @@ export default function SettingsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="settings-timezone"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                   >
                     Timezone
                   </label>
@@ -414,7 +414,7 @@ export default function SettingsPage() {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="settings-role"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]"
                   >
                     Professional Role
                   </label>
@@ -435,12 +435,12 @@ export default function SettingsPage() {
               </div>
 
               {/* Interface Theme Selector */}
-              <div className="pt-5 border-t border-[#6C3BFF]/12 dark:border-white/10 space-y-3">
+              <div className="pt-5 border-t border-[#2563d9]/12 dark:border-white/10 space-y-3">
                 <div>
-                  <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#111735] dark:text-white">
+                  <h3 className="zn-app-heading text-xs font-bold uppercase tracking-wider text-[#12233b] dark:text-white">
                     Interface Theme
                   </h3>
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
                     Choose how ZERØNOISE looks across your workspace.
                   </p>
                 </div>
@@ -452,21 +452,21 @@ export default function SettingsPage() {
                     disabled={updatePreferencesMutation.isPending}
                     className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       theme === 'light'
-                        ? 'border-[#6C3BFF] bg-[#6C3BFF]/10 ring-2 ring-[#6C3BFF]/20'
-                        : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/40'
+                        ? 'border-[#2563d9] bg-[#2563d9]/10 ring-2 ring-[#2563d9]/20'
+                        : 'border-[#2563d9]/15 dark:border-white/10 bg-white/70 dark:bg-[#071120]/60 hover:border-[#2563d9]/40'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <Sun
                         size={17}
-                        className={theme === 'light' ? 'text-[#6C3BFF]' : 'text-[#47516D] dark:text-[#B9C4DE]'}
+                        className={theme === 'light' ? 'text-[#2563d9]' : 'text-[#425b76] dark:text-[#b5c9e2]'}
                       />
-                      <span className="text-xs sm:text-sm font-bold text-[#111735] dark:text-white">
+                      <span className="text-xs sm:text-sm font-bold text-[#12233b] dark:text-white">
                         Light Mode
                       </span>
                     </div>
                     {theme === 'light' && (
-                      <span className="w-5 h-5 rounded-full bg-[#6C3BFF] text-white flex items-center justify-center">
+                      <span className="w-5 h-5 rounded-full bg-[#2563d9] text-white flex items-center justify-center">
                         <Check size={12} />
                       </span>
                     )}
@@ -478,21 +478,21 @@ export default function SettingsPage() {
                     disabled={updatePreferencesMutation.isPending}
                     className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                       theme === 'dark'
-                        ? 'border-[#00DDF1] bg-[#6C3BFF]/18 ring-2 ring-[#00DDF1]/25'
-                        : 'border-[#6C3BFF]/15 dark:border-white/10 bg-white/70 dark:bg-[#090D20]/60 hover:border-[#6C3BFF]/40'
+                        ? 'border-[#36d7ff] bg-[#2563d9]/18 ring-2 ring-[#36d7ff]/25'
+                        : 'border-[#2563d9]/15 dark:border-white/10 bg-white/70 dark:bg-[#071120]/60 hover:border-[#2563d9]/40'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <Moon
                         size={17}
-                        className={theme === 'dark' ? 'text-[#00DDF1]' : 'text-[#47516D] dark:text-[#B9C4DE]'}
+                        className={theme === 'dark' ? 'text-[#36d7ff]' : 'text-[#425b76] dark:text-[#b5c9e2]'}
                       />
-                      <span className="text-xs sm:text-sm font-bold text-[#111735] dark:text-white">
+                      <span className="text-xs sm:text-sm font-bold text-[#12233b] dark:text-white">
                         Dark Mode
                       </span>
                     </div>
                     {theme === 'dark' && (
-                      <span className="w-5 h-5 rounded-full bg-[#00DDF1] text-[#090D20] flex items-center justify-center">
+                      <span className="w-5 h-5 rounded-full bg-[#36d7ff] text-[#071120] flex items-center justify-center">
                         <Check size={12} />
                       </span>
                     )}
@@ -500,7 +500,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="flex justify-end pt-4 border-t border-[#6C3BFF]/12 dark:border-white/10">
+              <div className="flex justify-end pt-4 border-t border-[#2563d9]/12 dark:border-white/10">
                 <button
                   type="submit"
                   disabled={updateProfileMutation.isPending}
@@ -519,15 +519,15 @@ export default function SettingsPage() {
           {activeTab === 'notifications' && (
             <div className="zn-app-card p-6 sm:p-8 space-y-6 max-w-4xl">
               <div>
-                <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white uppercase tracking-wider">
                   Workspace Preferences &amp; System Reminders
                 </h2>
-                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-1">
+                <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-1">
                   Control how reminders, system updates, and AI coaching prompts behave in your workspace.
                 </p>
               </div>
 
-              <div className="divide-y divide-[#6C3BFF]/10 dark:divide-white/10">
+              <div className="divide-y divide-[#2563d9]/10 dark:divide-white/10">
                 {[
                   {
                     key: 'reminderEnabled' as const,
@@ -554,20 +554,20 @@ export default function SettingsPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
-                        <p className="text-sm font-bold text-[#111735] dark:text-white">
+                        <p className="text-sm font-bold text-[#12233b] dark:text-white">
                           {item.title}
                         </p>
                         <span
                           className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                             item.checked
-                              ? 'bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1]'
-                              : 'bg-[#EDF1FF] dark:bg-white/10 text-[#47516D] dark:text-[#B9C4DE]'
+                              ? 'bg-[#36d7ff]/15 text-[#087b94] dark:text-[#36d7ff]'
+                              : 'bg-[#e7eff9] dark:bg-white/10 text-[#425b76] dark:text-[#b5c9e2]'
                           }`}
                         >
                           {item.checked ? 'Enabled' : 'Disabled'}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                      <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                         {item.desc}
                       </p>
                     </div>
@@ -579,8 +579,8 @@ export default function SettingsPage() {
                       aria-label={item.title}
                       disabled={!preferencesQuery.data || updatePreferencesMutation.isPending}
                       onClick={() => handleTogglePreference(item.key, item.checked)}
-                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] ${
-                        item.checked ? 'bg-[#6C3BFF] dark:bg-[#00DDF1]' : 'bg-[#CBD5E1] dark:bg-white/20'
+                      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563d9] ${
+                        item.checked ? 'bg-[#2563d9] dark:bg-[#36d7ff]' : 'bg-[#CBD5E1] dark:bg-white/20'
                       }`}
                     >
                       <span
@@ -617,12 +617,12 @@ export default function SettingsPage() {
               {/* Authentication Details */}
               <div className="zn-app-card p-6 sm:p-8 space-y-5">
                 <div className="flex items-center gap-2.5">
-                  <Shield size={18} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
-                  <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+                  <Shield size={18} className="text-[#2563d9] dark:text-[#36d7ff]" />
+                  <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white uppercase tracking-wider">
                     Authentication Details
                   </h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+                <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                   Manage your workspace password and primary email address with OTP verification.
                 </p>
 
@@ -637,16 +637,16 @@ export default function SettingsPage() {
                       setConfirmPassword('')
                       setPasswordModalOpen(true)
                     }}
-                    className="p-4 rounded-2xl border border-[#6C3BFF]/20 dark:border-white/12 bg-[#F7F8FF] dark:bg-[#090D20]/65 hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 text-left flex items-center gap-3.5 transition-all"
+                    className="p-4 rounded-2xl border border-[#2563d9]/20 dark:border-white/12 bg-[#f5f9fe] dark:bg-[#071120]/65 hover:border-[#2563d9]/50 dark:hover:border-[#36d7ff]/50 text-left flex items-center gap-3.5 transition-all"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#2563d9]/12 text-[#2563d9] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
                       <Key size={18} />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                      <p className="text-sm font-bold text-[#12233b] dark:text-white">
                         Change Workspace Password
                       </p>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                      <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                         Verify current password &amp; email OTP
                       </p>
                     </div>
@@ -661,16 +661,16 @@ export default function SettingsPage() {
                       setEmailOtp('')
                       setEmailModalOpen(true)
                     }}
-                    className="p-4 rounded-2xl border border-[#6C3BFF]/20 dark:border-white/12 bg-[#F7F8FF] dark:bg-[#090D20]/65 hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 text-left flex items-center gap-3.5 transition-all"
+                    className="p-4 rounded-2xl border border-[#2563d9]/20 dark:border-white/12 bg-[#f5f9fe] dark:bg-[#071120]/65 hover:border-[#2563d9]/50 dark:hover:border-[#36d7ff]/50 text-left flex items-center gap-3.5 transition-all"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
                       <Mail size={18} />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                      <p className="text-sm font-bold text-[#12233b] dark:text-white">
                         Update Email Address
                       </p>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                      <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                         Current: {email}
                       </p>
                     </div>
@@ -681,10 +681,10 @@ export default function SettingsPage() {
               {/* Session Control (Separate from Danger Zone) */}
               <div className="zn-app-card p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white">
+                  <h3 className="zn-app-heading text-sm font-bold text-[#12233b] dark:text-white">
                     Active Session
                   </h3>
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
                     Sign out of your current Zero Noise CEO OS session on this device.
                   </p>
                 </div>
@@ -694,7 +694,7 @@ export default function SettingsPage() {
                     await authService.logout()
                     router.push('/login')
                   }}
-                  className="px-5 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 bg-white/80 dark:bg-[#090D20]/70 text-[#111735] dark:text-white text-xs sm:text-sm font-semibold hover:border-[#6C3BFF]/50 inline-flex items-center justify-center gap-2 shrink-0"
+                  className="px-5 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 bg-white/80 dark:bg-[#071120]/70 text-[#12233b] dark:text-white text-xs sm:text-sm font-semibold hover:border-[#2563d9]/50 inline-flex items-center justify-center gap-2 shrink-0"
                 >
                   <LogOut size={15} /> Log Out
                 </button>
@@ -706,7 +706,7 @@ export default function SettingsPage() {
                   <AlertTriangle size={18} />
                   <h2 className="zn-app-heading text-base font-bold">Danger Zone</h2>
                 </div>
-                <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] leading-relaxed">
                   Deleting your account removes access to your workspace, tracked activities, goals, and history. Please confirm carefully before proceeding.
                 </p>
                 <div className="pt-2">
@@ -740,7 +740,7 @@ export default function SettingsPage() {
           {passStage === 'request' && (
             <form onSubmit={handleRequestPasswordChange} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Current Password
                 </label>
                 <input
@@ -753,7 +753,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   New Password
                 </label>
                 <input
@@ -766,7 +766,7 @@ export default function SettingsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Confirm New Password
                 </label>
                 <input
@@ -788,7 +788,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setPasswordModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                  className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-xs font-semibold text-[#12233b] dark:text-white"
                 >
                   Cancel
                 </button>
@@ -805,7 +805,7 @@ export default function SettingsPage() {
 
           {passStage === 'verify' && (
             <form onSubmit={handleVerifyPasswordChange} className="space-y-4">
-              <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] text-center">
+              <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] text-center">
                 Enter the 6-digit OTP code sent to your email to verify password changes.
               </p>
               <OtpInput value={passOtp} onChange={setPassOtp} length={6} disabled={loading} />
@@ -813,7 +813,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setPassStage('request')}
-                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                  className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-xs font-semibold text-[#12233b] dark:text-white"
                 >
                   Back
                 </button>
@@ -846,7 +846,7 @@ export default function SettingsPage() {
           {emailStage === 'request' && (
             <form onSubmit={handleRequestEmailChange} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   New Email Address
                 </label>
                 <input
@@ -862,7 +862,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setEmailModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                  className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-xs font-semibold text-[#12233b] dark:text-white"
                 >
                   Cancel
                 </button>
@@ -879,9 +879,9 @@ export default function SettingsPage() {
 
           {emailStage === 'verify' && (
             <form onSubmit={handleVerifyEmailChange} className="space-y-4">
-              <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] text-center">
+              <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] text-center">
                 We have sent a 6-digit OTP code to{' '}
-                <strong className="text-[#111735] dark:text-white">{newEmail}</strong>. Verify it
+                <strong className="text-[#12233b] dark:text-white">{newEmail}</strong>. Verify it
                 here to complete the change.
               </p>
               <OtpInput value={emailOtp} onChange={setEmailOtp} length={6} disabled={loading} />
@@ -889,7 +889,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setEmailStage('request')}
-                  className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-xs font-semibold text-[#111735] dark:text-white"
+                  className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-xs font-semibold text-[#12233b] dark:text-white"
                 >
                   Back
                 </button>
@@ -910,7 +910,7 @@ export default function SettingsPage() {
       <Modal
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title="Delete Account"
+        title="Delete Account" size="compact" tone="danger"
         preventOverlayClose
       >
         <div className="space-y-4">
@@ -920,7 +920,7 @@ export default function SettingsPage() {
             </p>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Type &quot;DELETE&quot; to confirm
             </label>
             <input
@@ -930,14 +930,14 @@ export default function SettingsPage() {
               placeholder="DELETE"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10">
             <button
               type="button"
               onClick={() => {
                 setDeleteOpen(false)
                 setDeleteInput('')
               }}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>

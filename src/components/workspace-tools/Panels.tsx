@@ -12,9 +12,9 @@ import VoiceInput from '@/components/VoiceInput'
 
 const control = 'zn-app-input w-full px-3 py-2.5 text-sm'
 const primary = 'zn-app-btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-55'
-const secondary = 'rounded-xl border border-[#6C3BFF]/25 px-4 py-2.5 text-sm font-semibold disabled:opacity-55'
-const muted = 'text-sm text-[#47516D] dark:text-[#B9C4DE]'
-const row = 'rounded-xl border border-[#6C3BFF]/15 p-3 dark:border-white/15'
+const secondary = 'rounded-xl border border-[#2563d9]/25 px-4 py-2.5 text-sm font-semibold disabled:opacity-55'
+const muted = 'text-sm text-[#425b76] dark:text-[#b5c9e2]'
+const row = 'rounded-xl border border-[#2563d9]/15 p-3 dark:border-white/15'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block space-y-1.5"><span className="text-sm font-semibold">{label}</span>{children}</label>

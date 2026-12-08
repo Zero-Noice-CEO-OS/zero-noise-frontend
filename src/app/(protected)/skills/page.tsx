@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Plus, TrendingUp, Award, Brain, ArrowRight } from 'lucide-react'
 import Modal from '@/components/Modal'
+import WorkspaceState from '@/components/WorkspaceState'
 import {
   compoundComparisonLabel, compoundPercent, CompoundIndexChange, CompoundIndexTrend,
 } from '@/components/CompoundIndexTrend'
@@ -30,6 +31,8 @@ export default function Skills() {
   const [name, setName] = useState('')
   const [customName, setCustomName] = useState('')
   const [error, setError] = useState('')
+  const [skillSearch, setSkillSearch] = useState('')
+  const [skillView, setSkillView] = useState<'grid' | 'list'>('grid')
   const [baselineScore, setBaselineScore] = useState<number>(5)
 
   const skillsQuery = useSkills()
@@ -38,6 +41,13 @@ export default function Skills() {
 
   const skills = skillsQuery.data?.data || []
   const summary = summaryQuery.data
+  const visibleSkills = skills.filter((skill) => skill.name.toLowerCase().includes(skillSearch.trim().toLowerCase()))
+  const radar = skills.slice(0, 5)
+  const radarPoint = (score: number, index: number) => {
+    const angle = 2 * Math.PI * index / radar.length - Math.PI / 2
+    const radius = Math.min(10, Math.max(0, score)) * 7.5
+    return `${90 + radius * Math.cos(angle)},${90 + radius * Math.sin(angle)}`
+  }
 
   const availableSkills = PREDEFINED_SKILLS.filter(
     (skillName) => !skills.some((s: { name: string; archived?: boolean }) => s.name === skillName && !s.archived)
@@ -80,23 +90,23 @@ export default function Skills() {
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#00DDF1]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#36d7ff]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <Brain size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Skills Matrix
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Refine core executive capabilities with structured logs.
             </p>
           </div>
@@ -111,77 +121,95 @@ export default function Skills() {
       </div>
 
       {/* Top Overview Widgets */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="zn-metric-grid">
         <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff] flex items-center justify-center shrink-0">
             <Award size={22} />
           </div>
           <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
               Capability Score
             </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white mt-0.5">
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white mt-0.5">
               {summary ? `${Math.round(summary.averageScore * 10) / 10} / 10` : '0 / 10'}
             </p>
           </div>
         </div>
 
         <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
             <Brain size={22} />
           </div>
           <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
               Total Tracked
             </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white mt-0.5">
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white mt-0.5">
               {summary?.totalTracked ?? skills.length} Core Skills
             </p>
           </div>
         </div>
 
         <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#5265F5]/12 text-[#5265F5] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#4f7cff]/12 text-[#4f7cff] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
             <TrendingUp size={22} />
           </div>
           <div>
-            <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
+            <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
               Monthly Growth
             </p>
-            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#0099AD] dark:text-[#00DDF1] mt-0.5">
+            <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#087b94] dark:text-[#36d7ff] mt-0.5">
               {summary ? `+${Math.round(summary.monthlyGrowth * 10) / 10} Avg` : '+0.0 Avg'}
             </p>
           </div>
         </div>
       </div>
 
+      <div className="zn-skill-inspection">
+      <section className="zn-app-card p-5 sm:p-6 space-y-4" aria-labelledby="skills-radar-heading">
+        <h2 id="skills-radar-heading" className="zn-app-heading">Capability Radar</h2>
+        {radar.length ? (
+          <div className="zn-skill-radar" data-radar={radar.length >= 3}>
+            {radar.length >= 3 && <svg viewBox="0 0 180 180" aria-hidden="true">
+              {[2, 4, 6, 8, 10].map((level) => <polygon key={level}
+                points={radar.map((_, index) => radarPoint(level, index)).join(' ')}
+                fill="none" stroke="var(--zn-border)" />)}
+              {radar.map((skill, index) => <polyline key={skill.id}
+                points={`90,90 ${radarPoint(10, index)}`} stroke="var(--zn-border)" />)}
+              <polygon points={radar.map((skill, index) => radarPoint(skill.currentScore, index)).join(' ')}
+                fill="var(--zn-ring)" stroke="var(--zn-highlight)" strokeWidth="2.5" />
+            </svg>}
+            <dl>{radar.map((skill) => <div key={skill.id}><dt>{skill.name}</dt><dd>{Math.round(skill.currentScore * 10) / 10} / 10</dd></div>)}</dl>
+          </div>
+        ) : <p className="text-sm text-textSecondary">Log a skill to initialize capability mapping.</p>}
+      </section>
       {/* Compound Index Card (PRD Section 8: 7-day rolling improvement) */}
       <div className="zn-app-card zn-app-card-interactive p-5 sm:p-6 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 w-40 h-40 rounded-full bg-[#6C3BFF]/10 blur-3xl"
+          className="pointer-events-none absolute -right-8 -top-8 w-40 h-40 rounded-full bg-[#2563d9]/10 blur-3xl"
         />
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
               <TrendingUp size={22} />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE] uppercase tracking-wider">
+              <p className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2] uppercase tracking-wider">
                 Compound Index (7-Day Rolling)
               </p>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+                <p className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white">
                   {compoundPercent(summary?.compoundIndex)}
                 </p>
                 {summary?.compoundIndex && (
                   <span
                     className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
                       summary.compoundIndex.compoundingStatus === 'Compounding'
-                        ? 'text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12'
+                        ? 'text-[#087b94] dark:text-[#36d7ff] bg-[#36d7ff]/12'
                         : summary.compoundIndex.compoundingStatus === 'Regressing'
                         ? 'text-red-500 bg-red-500/12'
-                        : 'text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/10'
+                        : 'text-[#425b76] dark:text-[#b5c9e2] bg-[#e7eff9] dark:bg-white/10'
                     }`}
                   >
                     <TrendingUp
@@ -196,10 +224,10 @@ export default function Skills() {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-6 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+          <div className="flex items-center gap-6 text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-wider">{compoundComparisonLabel(summary?.compoundIndex)}</p>
-              <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+              <p className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                 {summary?.compoundIndex?.previous7DayAvg !== null &&
                 summary?.compoundIndex?.previous7DayAvg !== undefined
                   ? `${Math.round(summary.compoundIndex.previous7DayAvg * 10) / 10}`
@@ -208,7 +236,7 @@ export default function Skills() {
             </div>
             <div className="text-center">
               <p className="text-[10px] uppercase tracking-wider">Current 7d</p>
-              <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+              <p className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                 {summary?.compoundIndex?.hasCurrentEntries
                   ? summary.compoundIndex.current7DayAvg
                   : '—'}
@@ -218,7 +246,7 @@ export default function Skills() {
         </div>
 
         {summary?.compoundIndex && (
-          <div className="mt-3 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+          <div className="mt-3 text-xs text-[#425b76] dark:text-[#b5c9e2]">
             <CompoundIndexChange index={summary.compoundIndex} />
           </div>
         )}
@@ -229,21 +257,35 @@ export default function Skills() {
         )}
       </div>
 
+      </div>
+
+      <div className="zn-app-card zn-skills-toolbar" role="search" aria-label="Find a tracked skill">
+        <input type="search" aria-label="Search tracked skills" placeholder="Search tracked skills…" value={skillSearch}
+          onChange={(event) => setSkillSearch(event.target.value)} className="zn-app-input px-3 py-2 text-sm" />
+        <div role="group" aria-label="Skills layout" className="zn-skill-view">
+          <button type="button" aria-pressed={skillView === 'grid'} onClick={() => setSkillView('grid')}>Grid</button>
+          <button type="button" aria-pressed={skillView === 'list'} onClick={() => setSkillView('list')}>List</button>
+        </div>
+      </div>
+
       {/* Skills Deck */}
       {skillsQuery.isLoading ? (
-        <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[280px]">
-          <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
-            Loading tracked skills...
-          </p>
-        </div>
+        <WorkspaceState kind="loading">Loading tracked skills...</WorkspaceState>
+      ) : skillsQuery.isError && !skillsQuery.data ? (
+        <WorkspaceState kind="error" action={
+          <button type="button" className="zn-app-btn-secondary min-h-10 px-4 text-sm" onClick={() => void skillsQuery.refetch()}>Try again</button>
+        }>
+          Could not load tracked skills.
+        </WorkspaceState>
       ) : skills.length === 0 ? (
-        <div className="zn-app-card p-12 text-center text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+        <WorkspaceState kind="empty">
           No tracked skills found. Log a skill to initialize capability mapping.
-        </div>
+        </WorkspaceState>
+      ) : visibleSkills.length === 0 ? (
+        <WorkspaceState kind="empty">No tracked skills match your search.</WorkspaceState>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {skills.map((skill) => {
+        <div className="zn-skill-deck" data-view={skillView}>
+          {visibleSkills.map((skill) => {
             const currentVal = Math.round(skill.currentScore * 10) / 10
             const displayProgress = Math.min(100, Math.max(0, skill.currentScore * 10))
             const trendStr =
@@ -263,19 +305,19 @@ export default function Skills() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1] transition-colors">
+                      <h3 className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white group-hover:text-[#2563d9] dark:group-hover:text-[#36d7ff] transition-colors">
                         {skill.name}
                       </h3>
-                      <span className="text-[11px] font-bold text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+                      <span className="text-[11px] font-bold text-[#087b94] dark:text-[#36d7ff] bg-[#36d7ff]/12 px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
                         <TrendingUp size={11} /> {trendStr}
                       </span>
                     </div>
 
                     <div className="flex items-baseline gap-1.5 mt-3">
-                      <p className="zn-app-heading text-3xl font-bold text-[#111735] dark:text-white">
+                      <p className="zn-app-heading text-3xl font-bold text-[#12233b] dark:text-white">
                         {currentVal}
                       </p>
-                      <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-semibold">
+                      <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-semibold">
                         /10 score
                       </p>
                     </div>
@@ -285,7 +327,7 @@ export default function Skills() {
                     <div className="h-9 w-full opacity-85 group-hover:opacity-100 transition-opacity">
                       <svg
                         viewBox="0 0 100 30"
-                        className="w-full h-full stroke-current fill-none text-[#6C3BFF] dark:text-[#00DDF1]"
+                        className="w-full h-full stroke-current fill-none text-[#2563d9] dark:text-[#36d7ff]"
                       >
                         <path
                           d={sparklineD}
@@ -296,15 +338,15 @@ export default function Skills() {
                       </svg>
                     </div>
 
-                    <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-2 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+                        className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] rounded-full transition-all duration-500"
                         style={{ width: `${displayProgress}%` }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] inline-flex items-center gap-1 group-hover:gap-2 transition-all">
+                      <span className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] inline-flex items-center gap-1 group-hover:gap-2 transition-all">
                         View Details <ArrowRight size={13} />
                       </span>
                     </div>
@@ -320,7 +362,7 @@ export default function Skills() {
       <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Add Skill">
         <form className="space-y-4" onSubmit={handleSave}>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Skill Name
             </label>
             <select
@@ -341,7 +383,7 @@ export default function Skills() {
           </div>
           {name === 'Other' && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Custom Skill Name
               </label>
               <input
@@ -358,7 +400,7 @@ export default function Skills() {
           )}
           {error && <p className="text-xs font-semibold text-red-500">{error}</p>}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Baseline Score (1-10)
             </label>
             <input
@@ -372,11 +414,11 @@ export default function Skills() {
               placeholder="5"
             />
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={() => setAddOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>

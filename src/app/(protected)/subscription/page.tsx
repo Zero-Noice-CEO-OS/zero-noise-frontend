@@ -281,7 +281,7 @@ export default function SubscriptionPage() {
           contact: mobileNumber,
         },
         theme: {
-          color: '#6C3BFF',
+          color: '#2563d9',
         },
       }
       const rzp = new (window as any).Razorpay(options)
@@ -349,23 +349,23 @@ export default function SubscriptionPage() {
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#2563d9]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <Crown size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Subscription Management
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Manage your active plan, usage limits, renewals, and billing history.
             </p>
           </div>
@@ -375,18 +375,18 @@ export default function SubscriptionPage() {
       {/* Loading / Error State for Subscription */}
       {subQuery.isLoading ? (
         <div className="zn-app-card p-10 flex flex-col items-center justify-center min-h-[180px]">
-          <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-          <p className="text-xs font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE] mt-3">
+          <div className="w-8 h-8 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+          <p className="text-xs font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2] mt-3">
             Loading billing information...
           </p>
         </div>
       ) : subQuery.isError ? (
         <div className="zn-app-card p-8 text-center space-y-3">
           <AlertCircle size={28} className="text-red-500 mx-auto" />
-          <p className="text-sm font-bold text-[#111735] dark:text-white">
+          <p className="text-sm font-bold text-[#12233b] dark:text-white">
             Unable to load billing data
           </p>
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
             Something went wrong while fetching your subscription details.
           </p>
           <button
@@ -403,34 +403,34 @@ export default function SubscriptionPage() {
             {/* 1. Current Plan Overview */}
             <div className="zn-app-card-neon p-6 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
               <div className="md:col-span-4 space-y-1.5">
-                <span className="text-[11px] uppercase tracking-wider font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-[#425b76] dark:text-[#b5c9e2]">
                   Current Plan
                 </span>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h2 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+                  <h2 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#2563d9] dark:text-[#36d7ff]">
                     {activePlan}
                   </h2>
-                  <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#00DDF1]/15 text-[#0099AD] dark:text-[#00DDF1] uppercase tracking-wider font-bold">
+                  <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#36d7ff]/15 text-[#087b94] dark:text-[#36d7ff] uppercase tracking-wider font-bold">
                     {subDetails.subscription.status}
                   </span>
                 </div>
               </div>
 
               <div className="md:col-span-2 space-y-1">
-                <span className="text-[11px] uppercase tracking-wider font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-[#425b76] dark:text-[#b5c9e2]">
                   Plan Cycle
                 </span>
-                <p className="text-sm font-bold capitalize text-[#111735] dark:text-white">
+                <p className="text-sm font-bold capitalize text-[#12233b] dark:text-white">
                   {subDetails.subscription.billingCycle || 'Lifetime'}
                 </p>
               </div>
 
               <div className="md:col-span-3 space-y-1">
-                <span className="text-[11px] uppercase tracking-wider font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <span className="text-[11px] uppercase tracking-wider font-bold text-[#425b76] dark:text-[#b5c9e2]">
                   {isUnlimitedDuration ? 'Validity' : 'Next Renewal / Expiration'}
                 </span>
-                <p className="text-sm font-bold text-[#111735] dark:text-white flex items-center gap-1.5">
-                  <Calendar size={14} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+                <p className="text-sm font-bold text-[#12233b] dark:text-white flex items-center gap-1.5">
+                  <Calendar size={14} className="text-[#2563d9] dark:text-[#36d7ff]" />
                   {isUnlimitedDuration
                     ? activePlan === 'Lifetime Founder'
                       ? 'Lifetime Access'
@@ -440,7 +440,7 @@ export default function SubscriptionPage() {
                       : 'Active'}
                 </p>
                 {remainingDays !== null && (
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                     Remaining: {remainingDays} days
                   </p>
                 )}
@@ -460,49 +460,49 @@ export default function SubscriptionPage() {
             {/* 2. Usage & Limits Strip */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               <div className="zn-app-card p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff] flex items-center justify-center shrink-0">
                   <Sparkles size={20} />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                     AI Coach Prompts
                   </p>
-                  <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                  <p className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                     {aiUsed} / {aiLimit} used today
                   </p>
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                     Limit: {aiLimit} prompts / day
                   </p>
                 </div>
               </div>
 
               <div className="zn-app-card p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
                   <Timer size={20} />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                     Deep Work Sessions
                   </p>
-                  <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                  <p className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                     {subDetails.usage?.deepWorkHours ?? 0} tracked
                   </p>
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Limit: Unlimited</p>
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">Limit: Unlimited</p>
                 </div>
               </div>
 
               <div className="zn-app-card p-5 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-2xl bg-[#5265F5]/12 text-[#5265F5] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#4f7cff]/12 text-[#4f7cff] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
                   <ClipboardCheck size={20} />
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                     Goals &amp; Reports
                   </p>
-                  <p className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                  <p className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                     {activeGoals} active {activeGoals === 1 ? 'goal' : 'goals'}
                   </p>
-                  <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                     Plan: {planLimits.goals} &middot; Reports: {planLimits.reports}
                   </p>
                 </div>
@@ -514,17 +514,18 @@ export default function SubscriptionPage() {
 
       {/* 3. Available Subscription Tiers */}
       <div className="space-y-4">
-        <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white uppercase tracking-wider">
+        <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white uppercase tracking-wider">
           Available Subscription Tiers
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 items-stretch">
+        <div className="zn-subscription-deck">
           {PRICING_TIERS.map((tier) => {
             const isActive = activePlan === tier.name
             return (
               <div
                 key={tier.name}
-                className={`rounded-[22px] p-5 sm:p-6 flex flex-col justify-between relative transition-all ${
+                data-active={isActive || undefined}
+                className={`zn-plan-tile rounded-[22px] p-5 sm:p-6 flex flex-col justify-between relative transition-all ${
                   isActive ? 'zn-app-card-neon' : 'zn-app-card zn-app-card-interactive'
                 }`}
               >
@@ -536,19 +537,19 @@ export default function SubscriptionPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white uppercase tracking-wide">
+                    <h3 className="zn-app-heading text-sm font-bold text-[#12233b] dark:text-white uppercase tracking-wide">
                       {tier.name}
                     </h3>
-                    <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-1 leading-relaxed min-h-[34px]">
+                    <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-1 leading-relaxed min-h-[34px]">
                       {tier.desc}
                     </p>
                   </div>
 
-                  <div className="flex items-baseline gap-1">
-                    <span className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+                  <div className="zn-plan-price flex flex-wrap items-baseline gap-1">
+                    <span className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white">
                       ₹{tier.price.toLocaleString()}
                     </span>
-                    <span className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-semibold">
+                    <span className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-semibold">
                       /
                       {tier.cycle === 'lifetime'
                         ? 'once'
@@ -560,15 +561,15 @@ export default function SubscriptionPage() {
                     </span>
                   </div>
 
-                  <div className="space-y-2 pt-3 border-t border-[#6C3BFF]/10 dark:border-white/10">
+                  <div className="space-y-2 pt-3 border-t border-[#2563d9]/10 dark:border-white/10">
                     {tier.features.map((f) => (
                       <div
                         key={f}
-                        className="flex items-start gap-2 text-xs text-[#47516D] dark:text-[#B9C4DE]"
+                        className="flex items-start gap-2 text-xs text-[#425b76] dark:text-[#b5c9e2]"
                       >
                         <Check
                           size={13}
-                          className="text-[#6C3BFF] dark:text-[#00DDF1] shrink-0 mt-0.5"
+                          className="text-[#2563d9] dark:text-[#36d7ff] shrink-0 mt-0.5"
                         />
                         <span>{f}</span>
                       </div>
@@ -576,14 +577,14 @@ export default function SubscriptionPage() {
                   </div>
                 </div>
 
-                <div className="pt-5 mt-5 border-t border-[#6C3BFF]/10 dark:border-white/10">
+                <div className="pt-5 mt-5 border-t border-[#2563d9]/10 dark:border-white/10">
                   <button
                     type="button"
                     onClick={() => initiatePurchaseFlow(tier)}
                     disabled={isActive || paymentLoading}
                     className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-all ${
                       isActive
-                        ? 'bg-[#EDF1FF] dark:bg-white/8 text-[#47516D] dark:text-[#B9C4DE] cursor-not-allowed'
+                        ? 'bg-[#e7eff9] dark:bg-white/8 text-[#425b76] dark:text-[#b5c9e2] cursor-not-allowed'
                         : 'zn-app-btn-primary shadow-sm'
                     }`}
                   >
@@ -601,28 +602,28 @@ export default function SubscriptionPage() {
       {/* 4. Billing History & Invoices */}
       <div className="zn-app-card p-6 sm:p-7 space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
-            <Download size={16} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+          <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white flex items-center gap-2">
+            <Download size={16} className="text-[#2563d9] dark:text-[#36d7ff]" />
             Invoices &amp; Billing History
           </h2>
         </div>
 
         {!subDetails?.invoices || subDetails.invoices.length === 0 ? (
           <div className="py-10 text-center space-y-2">
-            <p className="text-sm font-semibold text-[#111735] dark:text-white">
+            <p className="text-sm font-semibold text-[#12233b] dark:text-white">
               No payment records found
             </p>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
               Your past invoices and payment details will appear here once a transaction is completed.
             </p>
           </div>
         ) : (
           <>
             {/* Desktop Table */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE]">
+            <div className="hidden md:block overflow-x-auto" tabIndex={0} role="region" aria-label="Invoices and billing history table">
+              <table className="w-full text-left text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2]">
                 <thead>
-                  <tr className="border-b border-[#6C3BFF]/15 dark:border-white/10 text-[11px] uppercase font-bold">
+                  <tr className="border-b border-[#2563d9]/15 dark:border-white/10 text-[11px] uppercase font-bold">
                     <th className="py-3 pr-4">Invoice No</th>
                     <th className="py-3 pr-4">Plan</th>
                     <th className="py-3 pr-4">Amount</th>
@@ -636,20 +637,20 @@ export default function SubscriptionPage() {
                     const st = (inv.status || '').toLowerCase()
                     const statusStyle =
                       st === 'paid' || st === 'succeeded' || st === 'active'
-                        ? 'bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]'
+                        ? 'bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff]'
                         : st === 'failed'
                           ? 'bg-red-500/12 text-red-500'
                           : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
                     return (
                       <tr
                         key={inv.id}
-                        className="border-b border-[#6C3BFF]/10 dark:border-white/8 last:border-0"
+                        className="border-b border-[#2563d9]/10 dark:border-white/8 last:border-0"
                       >
-                        <td className="py-3.5 pr-4 font-bold text-[#111735] dark:text-white">
+                        <td className="py-3.5 pr-4 font-bold text-[#12233b] dark:text-white">
                           {inv.invoiceNumber}
                         </td>
                         <td className="py-3.5 pr-4">{inv.planName}{inv.teamName && <span className="block text-xs">{inv.teamName} · {inv.seatCount} seats</span>}</td>
-                        <td className="py-3.5 pr-4 font-bold text-[#111735] dark:text-white">
+                        <td className="py-3.5 pr-4 font-bold text-[#12233b] dark:text-white">
                           ₹{(inv.amountPaid / 100).toLocaleString()}
                         </td>
                         <td className="py-3.5 pr-4">
@@ -666,7 +667,7 @@ export default function SubscriptionPage() {
                           <button
                             type="button"
                             onClick={() => void downloadInvoice(inv.id, inv.invoiceNumber)}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline"
                           >
                             <Download size={13} /> Download
                           </button>
@@ -683,30 +684,30 @@ export default function SubscriptionPage() {
               {subDetails.invoices.map((inv) => (
                 <div
                   key={inv.id}
-                  className="p-4 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2.5"
+                  className="p-4 rounded-2xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#111735] dark:text-white">
+                    <span className="text-xs font-bold text-[#12233b] dark:text-white">
                       {inv.invoiceNumber}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff]">
                       {inv.status === 'needs_review' ? 'Activation pending review' : inv.status}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                  <div className="flex items-center justify-between text-xs text-[#425b76] dark:text-[#b5c9e2]">
                     <span>{inv.planName}{inv.teamName && <span className="block">{inv.teamName} · {inv.seatCount} seats</span>}</span>
-                    <span className="font-bold text-[#111735] dark:text-white">
+                    <span className="font-bold text-[#12233b] dark:text-white">
                       ₹{(inv.amountPaid / 100).toLocaleString()}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-[#6C3BFF]/10 dark:border-white/10 text-xs">
-                    <span className="text-[#47516D] dark:text-[#B9C4DE]">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#2563d9]/10 dark:border-white/10 text-xs">
+                    <span className="text-[#425b76] dark:text-[#b5c9e2]">
                       {new Date(inv.createdAt).toLocaleDateString()}
                     </span>
                     <button
                       type="button"
                       onClick={() => void downloadInvoice(inv.id, inv.invoiceNumber)}
-                      className="font-bold text-[#6C3BFF] dark:text-[#00DDF1] inline-flex items-center gap-1"
+                      className="font-bold text-[#2563d9] dark:text-[#36d7ff] inline-flex items-center gap-1"
                     >
                       <Download size={12} /> Download
                     </button>
@@ -719,84 +720,84 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Active Plan Details Modal */}
-      <Modal open={viewPlanOpen} onClose={() => setViewPlanOpen(false)} title="Active Plan Details">
+      <Modal open={viewPlanOpen} onClose={() => setViewPlanOpen(false)} title="Active Plan Details" size="wide">
         <div className="space-y-5 max-h-[75vh] overflow-y-auto pr-1">
-          <div className="flex justify-between items-start pb-4 border-b border-[#6C3BFF]/12 dark:border-white/10">
+          <div className="flex justify-between items-start pb-4 border-b border-[#2563d9]/12 dark:border-white/10">
             <div>
-              <span className="text-[11px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+              <span className="text-[11px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                 Current Subscription
               </span>
-              <h3 className="zn-app-heading text-xl font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+              <h3 className="zn-app-heading text-xl font-bold text-[#2563d9] dark:text-[#36d7ff]">
                 {activePlan}
               </h3>
             </div>
             <div className="text-right">
-              <span className="text-[11px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+              <span className="text-[11px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                 Billing Cycle
               </span>
-              <p className="text-sm font-bold capitalize text-[#111735] dark:text-white">
+              <p className="text-sm font-bold capitalize text-[#12233b] dark:text-white">
                 {subDetails?.subscription?.billingCycle || 'N/A'}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="p-4 rounded-xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#00DDF1]">
+            <div className="p-4 rounded-xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-[#2563d9]/12 text-[#2563d9] dark:text-[#36d7ff]">
                 <Sparkles size={17} />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <span className="text-[10px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                   AI Coach Prompts
                 </span>
-                <p className="text-xs font-bold text-[#111735] dark:text-white mt-0.5">
+                <p className="text-xs font-bold text-[#12233b] dark:text-white mt-0.5">
                   {aiUsed} / {aiLimit} Used today
                 </p>
-                <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
+                <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">
                   Limit: {aiLimit} prompts / day
                 </p>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1]">
+            <div className="p-4 rounded-xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff]">
                 <Timer size={17} />
               </div>
               <div>
-                <span className="text-[10px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <span className="text-[10px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                   Deep Work Sessions
                 </span>
-                <p className="text-xs font-bold text-[#111735] dark:text-white mt-0.5">
+                <p className="text-xs font-bold text-[#12233b] dark:text-white mt-0.5">
                   {subDetails?.usage?.deepWorkHours ?? 0} Sessions tracked
                 </p>
-                <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">Limit: Unlimited</p>
+                <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">Limit: Unlimited</p>
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2">
-            <h4 className="text-xs font-bold text-[#111735] dark:text-white flex items-center gap-1.5">
-              <ClipboardCheck size={14} className="text-[#6C3BFF] dark:text-[#00DDF1]" /> Plan
+          <div className="p-4 rounded-xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 space-y-2">
+            <h4 className="text-xs font-bold text-[#12233b] dark:text-white flex items-center gap-1.5">
+              <ClipboardCheck size={14} className="text-[#2563d9] dark:text-[#36d7ff]" /> Plan
               Entitlements
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#425b76] dark:text-[#b5c9e2]">
               <p>
                 Active Goals:{' '}
-                <strong className="text-[#111735] dark:text-white">{activeGoals}</strong> (plan:{' '}
+                <strong className="text-[#12233b] dark:text-white">{activeGoals}</strong> (plan:{' '}
                 {planLimits.goals})
               </p>
               <p>
                 Reports:{' '}
-                <strong className="text-[#111735] dark:text-white">{planLimits.reports}</strong>
+                <strong className="text-[#12233b] dark:text-white">{planLimits.reports}</strong>
               </p>
             </div>
           </div>
 
           {!isUnlimitedDuration && expiresAt && (
-            <div className="flex items-center justify-between py-3 border-t border-[#6C3BFF]/10 dark:border-white/10">
+            <div className="flex items-center justify-between py-3 border-t border-[#2563d9]/10 dark:border-white/10">
               <div className="space-y-0.5">
-                <p className="text-xs font-bold text-[#111735] dark:text-white">Auto-renew plan</p>
-                <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
+                <p className="text-xs font-bold text-[#12233b] dark:text-white">Auto-renew plan</p>
+                <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">
                   Extend validity automatically at next cycle.
                 </p>
               </div>
@@ -807,12 +808,12 @@ export default function SubscriptionPage() {
                   onChange={(e) => handleToggleAutoRenew(e.target.checked)}
                   className="sr-only peer"
                 />
-                <div className="w-10 h-5 bg-[#EDF1FF] dark:bg-white/15 rounded-full peer-checked:bg-[#6C3BFF] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5" />
+                <div className="w-10 h-5 bg-[#e7eff9] dark:bg-white/15 rounded-full peer-checked:bg-[#2563d9] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5" />
               </label>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10">
             {!isUnlimitedDuration && subDetails?.subscription?.status === 'active' ? (
               <button
                 type="button"
@@ -830,7 +831,7 @@ export default function SubscriptionPage() {
             <button
               type="button"
               onClick={() => setViewPlanOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Close
             </button>
@@ -839,16 +840,16 @@ export default function SubscriptionPage() {
       </Modal>
 
       {/* Cancel Subscription Confirmation Modal */}
-      <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancel Subscription">
+      <Modal open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancel Subscription" size="compact" tone="danger">
         <div className="space-y-5">
-          <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
-            Are you sure you want to cancel your <strong className="text-[#111735] dark:text-white">{activePlan}</strong> subscription?
+          <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] leading-relaxed">
+            Are you sure you want to cancel your <strong className="text-[#12233b] dark:text-white">{activePlan}</strong> subscription?
           </p>
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => setCancelOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Keep Subscription
             </button>
@@ -869,6 +870,7 @@ export default function SubscriptionPage() {
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         title="Confirm Payment Details"
+        size="wide"
       >
         <div className="space-y-4 max-h-[75vh] overflow-y-auto pr-1">
           {errorMsg && (
@@ -879,28 +881,28 @@ export default function SubscriptionPage() {
 
           {selectedPlan && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-[#F7F8FF] dark:bg-[#090D20]/70 border border-[#6C3BFF]/15 dark:border-white/10 grid grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-[#f5f9fe] dark:bg-[#071120]/70 border border-[#2563d9]/15 dark:border-white/10 grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                  <span className="text-[10px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                     Selected Plan
                   </span>
-                  <p className="zn-app-heading text-sm font-bold text-[#111735] dark:text-white mt-0.5">
+                  <p className="zn-app-heading text-sm font-bold text-[#12233b] dark:text-white mt-0.5">
                     {selectedPlan.name}
                   </p>
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                  <span className="text-[10px] uppercase font-bold text-[#425b76] dark:text-[#b5c9e2]">
                     Billing Cycle
                   </span>
-                  <p className="text-sm font-bold text-[#111735] dark:text-white uppercase mt-0.5">
+                  <p className="text-sm font-bold text-[#12233b] dark:text-white uppercase mt-0.5">
                     {selectedPlan.cycle}
                   </p>
                 </div>
-                <div className="col-span-2 border-t border-[#6C3BFF]/10 dark:border-white/10 pt-3 flex justify-between items-baseline">
-                  <span className="text-xs font-bold text-[#47516D] dark:text-[#B9C4DE]">
+                <div className="col-span-2 border-t border-[#2563d9]/10 dark:border-white/10 pt-3 flex justify-between items-baseline">
+                  <span className="text-xs font-bold text-[#425b76] dark:text-[#b5c9e2]">
                     Total Payable
                   </span>
-                  <p className="zn-app-heading text-xl font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+                  <p className="zn-app-heading text-xl font-bold text-[#2563d9] dark:text-[#36d7ff]">
                     ₹
                     {(upgradePriceDetails
                       ? upgradePriceDetails.amountDue
@@ -911,25 +913,25 @@ export default function SubscriptionPage() {
               </div>
 
               {upgradePriceDetails && (
-                <div className="bg-[#00DDF1]/10 border border-[#00DDF1]/25 rounded-xl p-3 text-xs text-[#47516D] dark:text-[#B9C4DE] space-y-1">
-                  <p className="font-bold text-[#111735] dark:text-white flex items-center gap-1.5">
-                    <Info size={13} className="text-[#00DDF1]" /> Prorated Upgrade Credit Applied
+                <div className="bg-[#36d7ff]/10 border border-[#36d7ff]/25 rounded-xl p-3 text-xs text-[#425b76] dark:text-[#b5c9e2] space-y-1">
+                  <p className="font-bold text-[#12233b] dark:text-white flex items-center gap-1.5">
+                    <Info size={13} className="text-[#36d7ff]" /> Prorated Upgrade Credit Applied
                   </p>
                   <p>
                     Remaining credit from old plan:{' '}
-                    <strong className="text-[#111735] dark:text-white">
+                    <strong className="text-[#12233b] dark:text-white">
                       ₹{upgradePriceDetails.prorationCredit}
                     </strong>
                   </p>
                 </div>
               )}
 
-              <div className="flex items-center justify-between py-2 border-b border-[#6C3BFF]/10 dark:border-white/10">
+              <div className="flex items-center justify-between py-2 border-b border-[#2563d9]/10 dark:border-white/10">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-bold text-[#111735] dark:text-white">
+                  <p className="text-xs font-bold text-[#12233b] dark:text-white">
                     Auto-renew subscription
                   </p>
-                  <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE]">
+                  <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2]">
                     Automatically charge and extend plan validity.
                   </p>
                 </div>
@@ -940,7 +942,7 @@ export default function SubscriptionPage() {
                     onChange={() => setAutoRenew(!autoRenew)}
                     className="sr-only peer"
                   />
-                  <div className="w-10 h-5 bg-[#EDF1FF] dark:bg-white/15 rounded-full peer-checked:bg-[#6C3BFF] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5" />
+                  <div className="w-10 h-5 bg-[#e7eff9] dark:bg-white/15 rounded-full peer-checked:bg-[#2563d9] after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5" />
                 </label>
               </div>
 
@@ -965,7 +967,7 @@ export default function SubscriptionPage() {
                 <button
                   type="button"
                   onClick={() => setCheckoutOpen(false)}
-                  className="sm:w-32 py-3 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+                  className="sm:w-32 py-3 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>

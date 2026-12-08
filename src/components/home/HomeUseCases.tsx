@@ -1,8 +1,10 @@
 'use client'
 
-import Link from 'next/link'
+import { SpatialDeck, journeyStyle } from './SpatialDeck'
+import { ActionLink } from './HomeAction'
 import { Rocket, Briefcase, Code2, ArrowRight } from 'lucide-react'
-import { RevealSection, StaggerGrid, StaggerItem } from './HomeMotion'
+import { RevealSection } from './HomeMotion'
+import { SceneSlot } from './HomeEnvironment'
 
 const USE_CASES = [
   {
@@ -36,9 +38,9 @@ const USE_CASES = [
 
 export default function HomeUseCases() {
   return (
-    <section className="relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
-      <div className="max-w-[1280px] mx-auto space-y-12">
-        <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
+    <section data-zn-journey={USE_CASES.length} style={journeyStyle(USE_CASES.length)} className="zn-audiences zn-chapter relative py-16 sm:py-24 px-4 sm:px-8 lg:px-12">
+      <div className="max-w-[1280px] mx-auto zn-journey-sticky">
+        <RevealSection className="zn-section-intro zn-audience-intro">
           <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
             Built For Leaders
           </span>
@@ -54,46 +56,18 @@ export default function HomeUseCases() {
           </p>
         </RevealSection>
 
-        <StaggerGrid className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {USE_CASES.map((item) => {
-            const Icon = item.icon
-            return (
-              <StaggerItem key={item.role} className="h-full">
-                <div className="zn-glass-card rounded-[24px] p-7 h-full flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center gap-3 mb-5">
-                      <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md">
-                        <Icon size={20} />
-                      </div>
-                      <span className="text-xs font-bold uppercase tracking-wider text-[#6C3BFF] dark:text-[#00DDF1]">
-                        {item.role}
-                      </span>
-                    </div>
-
-                    <h3 className="zn-heading text-xl font-bold text-[#111735] dark:text-white mb-2.5">
-                      {item.headline}
-                    </h3>
-                    <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
-
-                  <div className="pt-5 mt-6 border-t border-[#6C3BFF]/10 dark:border-white/10 space-y-3">
-                    <p className="text-xs font-semibold text-[#111735] dark:text-[#F8FAFF]">
-                      {item.outcome}
-                    </p>
-                    <Link
-                      href={item.href}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] group-hover:gap-2.5 transition-all"
-                    >
-                      {item.cta} <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </div>
-              </StaggerItem>
-            )
-          })}
-        </StaggerGrid>
+        <SceneSlot name="audience" />
+        <SpatialDeck name="Founder journeys" cards={USE_CASES.map((useCase) => ({
+          label: useCase.headline,
+          selector: useCase.role,
+          icon: <useCase.icon size={22} />,
+          content: <>
+            <p className="zn-world-card-kicker">{useCase.role}</p>
+            <p>{useCase.desc}</p>
+            <p className="zn-world-card-outcome">{useCase.outcome}</p>
+            <ActionLink href={useCase.href} variant="secondary" size="compact" icon={<ArrowRight size={15} />}>{useCase.cta}</ActionLink>
+          </>,
+        }))} />
       </div>
     </section>
   )

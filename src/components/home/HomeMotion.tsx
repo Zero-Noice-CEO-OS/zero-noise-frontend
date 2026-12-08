@@ -7,13 +7,14 @@ interface RevealProps {
   children: ReactNode
   className?: string
   delay?: number
+  'data-zn-surface'?: string
 }
 
-export function RevealSection({ children, className = '', delay = 0 }: RevealProps) {
+export function RevealSection({ children, className = '', delay = 0, 'data-zn-surface': surface }: RevealProps) {
   const prefersReduced = useReducedMotion()
 
   if (prefersReduced) {
-    return <div className={className}>{children}</div>
+    return <div className={className} data-zn-surface={surface}>{children}</div>
   }
 
   return (
@@ -23,6 +24,7 @@ export function RevealSection({ children, className = '', delay = 0 }: RevealPro
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
       className={className}
+      data-zn-surface={surface}
     >
       {children}
     </motion.div>

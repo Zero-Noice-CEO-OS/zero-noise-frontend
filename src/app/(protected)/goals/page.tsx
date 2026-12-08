@@ -105,23 +105,23 @@ export default function Goals() {
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">
       {/* Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
+      <div className="zn-app-card zn-page-masthead p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#6C3BFF]/14 blur-3xl"
+          className="pointer-events-none absolute -right-10 -top-10 w-48 h-48 rounded-full bg-[#2563d9]/14 blur-3xl"
         />
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white flex items-center justify-center shadow-md shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white flex items-center justify-center shadow-md shrink-0">
             <Target size={22} />
           </div>
           <div>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] leading-tight"
+              className="zn-app-heading font-bold text-[#12233b] dark:text-[#f4f9ff] leading-tight"
               style={{ fontSize: 'clamp(1.65rem, 2.8vw, 2.35rem)' }}
             >
               Goals Tracker
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Audit multi-layered goals, from long-term vision to daily actions.
             </p>
           </div>
@@ -138,28 +138,28 @@ export default function Goals() {
       {/* Real Goal Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div className="zn-app-card p-4 sm:p-5 flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#6C3BFF]/12 text-[#6C3BFF] dark:text-[#8A65F7] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#2563d9]/12 text-[#2563d9] dark:text-[#72a7ff] flex items-center justify-center shrink-0">
             <Layers size={18} />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Total Goals
             </p>
-            <p className="zn-app-heading text-xl sm:text-2xl font-bold text-[#111735] dark:text-white">
+            <p className="zn-app-heading text-xl sm:text-2xl font-bold text-[#12233b] dark:text-white">
               {totalGoals}
             </p>
           </div>
         </div>
 
         <div className="zn-app-card p-4 sm:p-5 flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] flex items-center justify-center shrink-0">
             <Target size={18} />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               On Track
             </p>
-            <p className="zn-app-heading text-xl sm:text-2xl font-bold text-[#0099AD] dark:text-[#00DDF1]">
+            <p className="zn-app-heading text-xl sm:text-2xl font-bold text-[#087b94] dark:text-[#36d7ff]">
               {onTrackCount}
             </p>
           </div>
@@ -170,7 +170,7 @@ export default function Goals() {
             <AlertTriangle size={18} />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               At Risk / Behind
             </p>
             <p className="zn-app-heading text-xl sm:text-2xl font-bold text-amber-600 dark:text-amber-400">
@@ -184,7 +184,7 @@ export default function Goals() {
             <CheckCircle2 size={18} />
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Completed
             </p>
             <p className="zn-app-heading text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
@@ -195,7 +195,7 @@ export default function Goals() {
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter goals by level">
+      <div className="zn-page-toolbar" role="group" aria-label="Filter goals by level">
         {(['All', ...goalLevels] as const).map((lvl) => {
           const active = activeLevel === lvl
           return (
@@ -207,7 +207,7 @@ export default function Goals() {
               className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
                 active
                   ? 'zn-app-btn-primary text-white shadow-sm'
-                  : 'bg-white/80 dark:bg-[#151B38]/80 text-[#47516D] dark:text-[#B9C4DE] border border-[#6C3BFF]/15 dark:border-white/10 hover:border-[#6C3BFF]/40 dark:hover:border-[#00DDF1]/40'
+                  : 'bg-white/80 dark:bg-[#102643]/80 text-[#425b76] dark:text-[#b5c9e2] border border-[#2563d9]/15 dark:border-white/10 hover:border-[#2563d9]/40 dark:hover:border-[#36d7ff]/40'
               }`}
             >
               {lvl === 'All' ? lvl : goalLevelLabels[lvl]}
@@ -219,21 +219,21 @@ export default function Goals() {
       {/* Goal Cards Grid */}
       {goalsQuery.isLoading ? (
         <div className="zn-app-card p-12 flex flex-col items-center justify-center min-h-[280px]">
-          <div className="w-8 h-8 border-4 border-[#6C3BFF]/20 border-t-[#6C3BFF] rounded-full animate-spin" />
-          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] font-bold mt-4 uppercase tracking-wider">
+          <div className="w-8 h-8 border-4 border-[#2563d9]/20 border-t-[#2563d9] rounded-full animate-spin" />
+          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] font-bold mt-4 uppercase tracking-wider">
             Syncing goals board...
           </p>
         </div>
       ) : goalsQuery.isError ? (
         <div className="zn-app-card space-y-3 p-8 text-center">
-          <p role="alert" className="text-sm text-[#47516D] dark:text-[#B9C4DE]">Could not load goals.</p>
+          <p role="alert" className="text-sm text-[#425b76] dark:text-[#b5c9e2]">Could not load goals.</p>
           <button type="button" className="zn-app-btn-primary px-4 py-2 text-xs font-semibold" onClick={() => void goalsQuery.refetch()}>
             Try again
           </button>
         </div>
       ) : goals.length === 0 ? (
         <div className="zn-app-card p-12 text-center space-y-4">
-          <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+          <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] font-medium">
             No goals found under this layer. Create one to begin focus loops.
           </p>
           <button
@@ -245,7 +245,7 @@ export default function Goals() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="zn-goal-deck">
           <AnimatePresence mode="popLayout">
             {goals.map((goal) => {
               const displayProgress = Math.min(100, Math.max(0, Math.round(goal.progress)))
@@ -263,13 +263,13 @@ export default function Goals() {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border bg-[#6C3BFF]/10 text-[#6C3BFF] dark:text-[#8A65F7] border-[#6C3BFF]/25">
+                        <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border bg-[#2563d9]/10 text-[#2563d9] dark:text-[#72a7ff] border-[#2563d9]/25">
                           {goalLevelLabels[goal.level]}
                         </span>
                         <span
                           className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
                             isHealthy
-                              ? 'bg-[#00DDF1]/12 text-[#0099AD] dark:text-[#00DDF1] border-[#00DDF1]/30'
+                              ? 'bg-[#36d7ff]/12 text-[#087b94] dark:text-[#36d7ff] border-[#36d7ff]/30'
                               : isWarning
                                 ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25'
                                 : 'bg-red-500/12 text-red-600 dark:text-red-400 border-red-500/25'
@@ -279,16 +279,16 @@ export default function Goals() {
                         </span>
                       </div>
 
-                      <h3 className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1] transition-colors leading-snug">
+                      <h3 className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white group-hover:text-[#2563d9] dark:group-hover:text-[#36d7ff] transition-colors leading-snug">
                         {goal.title}
                       </h3>
 
                       {goal.nextAction && (
-                        <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-                          <Target size={13} className="text-[#6C3BFF] dark:text-[#00DDF1] shrink-0" />
+                        <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+                          <Target size={13} className="text-[#2563d9] dark:text-[#36d7ff] shrink-0" />
                           <span>
                             Next:{' '}
-                            <strong className="text-[#111735] dark:text-white font-semibold">
+                            <strong className="text-[#12233b] dark:text-white font-semibold">
                               {goal.nextAction}
                             </strong>
                           </span>
@@ -296,30 +296,30 @@ export default function Goals() {
                       )}
                     </div>
 
-                    <div className="space-y-4 pt-2 border-t border-[#6C3BFF]/10 dark:border-white/10">
+                    <div className="space-y-4 pt-2 border-t border-[#2563d9]/10 dark:border-white/10">
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs font-semibold">
-                          <span className="text-[#47516D] dark:text-[#B9C4DE]">
+                          <span className="text-[#425b76] dark:text-[#b5c9e2]">
                             {goal.currentValue?.toLocaleString?.() ?? goal.currentValue} /{' '}
                             {goal.target?.toLocaleString?.() ?? goal.target} {goal.metric}
                           </span>
-                          <span className="zn-app-heading font-bold text-[#6C3BFF] dark:text-[#00DDF1]">
+                          <span className="zn-app-heading font-bold text-[#2563d9] dark:text-[#36d7ff]">
                             {displayProgress}%
                           </span>
                         </div>
-                        <div className="h-2.5 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2.5 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#6C3BFF] via-[#5265F5] to-[#00DDF1] rounded-full transition-all duration-500"
+                            className="h-full bg-gradient-to-r from-[#2563d9] via-[#4f7cff] to-[#36d7ff] rounded-full transition-all duration-500"
                             style={{ width: `${displayProgress}%` }}
                           />
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-1.5 text-[#47516D] dark:text-[#B9C4DE] font-semibold">
+                        <span className="inline-flex items-center gap-1.5 text-[#425b76] dark:text-[#b5c9e2] font-semibold">
                           <Calendar size={13} /> {formatDeadline(goal.deadline)}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-bold text-[#6C3BFF] dark:text-[#00DDF1] group-hover:gap-2 transition-all">
+                        <span className="inline-flex items-center gap-1 font-bold text-[#2563d9] dark:text-[#36d7ff] group-hover:gap-2 transition-all">
                           View Details <ArrowRight size={13} />
                         </span>
                       </div>
@@ -333,10 +333,10 @@ export default function Goals() {
       )}
 
       {/* Create Goal Modal */}
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Create Goal">
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Create Goal" size="wide">
         <form className="space-y-4 max-h-[75vh] overflow-y-auto pr-1" onSubmit={handleCreate}>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Title
             </label>
             <input
@@ -350,7 +350,7 @@ export default function Goals() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Level
               </label>
               <select
@@ -362,7 +362,7 @@ export default function Goals() {
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Metric
               </label>
               <input
@@ -377,7 +377,7 @@ export default function Goals() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Baseline
               </label>
               <input
@@ -390,7 +390,7 @@ export default function Goals() {
               />
             </div>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Target
               </label>
               <input
@@ -405,7 +405,7 @@ export default function Goals() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Next Action (Hint)
             </label>
             <input
@@ -417,7 +417,7 @@ export default function Goals() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
               Deadline
             </label>
             <input
@@ -434,11 +434,11 @@ export default function Goals() {
               {goalErrorMessage(createMutation.error, 'Could not create this goal. Try again.')}
             </p>
           )}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={() => setCreateOpen(false)}
-              className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
             >
               Cancel
             </button>

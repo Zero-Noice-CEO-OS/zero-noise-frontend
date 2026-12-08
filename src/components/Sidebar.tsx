@@ -1,260 +1,177 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { usePathname } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { ChevronDown, ChevronRight, Ellipsis, LogOut, TrendingUp, User, X } from 'lucide-react'
+import ZeroNoiseLogo from '@/components/ZeroNoiseLogo'
 import { useTheme } from '@/context/ThemeContext'
 import { useAuth } from '@/context/AuthContext'
-import {
-  LayoutDashboard,
-  Activity,
-  Brain,
-  Timer,
-  Target,
-  ClipboardCheck,
-  Bot,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
-  TrendingUp,
-  User,
-  LogOut,
-} from 'lucide-react'
+import { useDashboardSummary, useDashboardAnalytics } from '@/hooks/useDashboard'
 
-const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/activities', label: 'Activities', icon: Activity },
-  { href: '/skills', label: 'Skills', icon: Brain },
-  { href: '/deep-work', label: 'Deep Work', icon: Timer },
-  { href: '/goals', label: 'Goals', icon: Target },
-  { href: '/reviews', label: 'Reviews', icon: ClipboardCheck },
-  { href: '/coach', label: 'Coach', icon: Bot },
-  { href: '/subscription', label: 'Subscription', icon: User },
-  { href: '/settings', label: 'Settings', icon: Settings },
-]
+import Modal from '@/components/Modal'
+import { isWorkspaceRoute, isWorkspaceSection, workspaceRoutes, workspaceTools } from './workspace-navigation'
 
 export default function Sidebar() {
   const pathname = usePathname()
   const { sidebarCollapsed, toggleSidebar, isMobileOpen, setMobileOpen } = useTheme()
   const { user, logout } = useAuth()
   const [profileOpen, setProfileOpen] = useState(false)
+  const [logoutOpen, setLogoutOpen] = useState(false)
   const [avatar, setAvatar] = useState<string | null>(null)
-  const [isMobileViewport, setIsMobileViewport] = useState(false)
-
-  useEffect(() => {
-    const check = () => setIsMobileViewport(window.innerWidth < 768)
-    check()
-    window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
-  }, [])
+  const nav = useRef<HTMLElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
+  const profile = useRef<HTMLButtonElement>(null)
+  const collapse = useRef<HTMLButtonElement>(null)
+  const expand = useRef<HTMLButtonElement>(null)
+  const summary = useDashboardSummary()
+  const analytics = useDashboardAnalytics()
 
   useEffect(() => {
     if (!user) return
-    setAvatar(localStorage.getItem(`avatar_${user.id}`))
-
-    const handleStorageChange = () => {
-      setAvatar(localStorage.getItem(`avatar_${user.id}`))
-    }
-    window.addEventListener('storage', handleStorageChange)
-    return () => window.removeEventListener('storage', handleStorageChange)
+    const readAvatar = () => setAvatar(localStorage.getItem(`avatar_${user.id}`))
+    readAvatar()
+    window.addEventListener('storage', readAvatar)
+    return () => window.removeEventListener('storage', readAvatar)
   }, [user])
 
-  const initials = user?.name
-    ? user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : 'ZN'
+  useEffect(() => {
+    if (!isMobileOpen || !matchMedia('(max-width: 959px)').matches) return
+    const previous = document.activeElement
+    close.current?.focus()
+    return () => { if (previous instanceof HTMLElement) previous.focus() }
+  }, [isMobileOpen])
 
-  const showExpanded = isMobileViewport || !sidebarCollapsed
+  useEffect(() => {
+    if (!isMobileOpen && !profileOpen) return
+    const mobile = matchMedia('(max-width: 959px)')
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        if (profileOpen) { setProfileOpen(false); profile.current?.focus() }
+        else setMobileOpen(false)
+      }
+      if (event.key !== 'Tab' || !isMobileOpen || !mobile.matches) return
+      const controls = Array.from(nav.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [])
+        .filter((control) => control.getClientRects().length > 0)
+      const boundary = event.shiftKey ? controls.at(0) : controls.at(-1)
+      if (document.activeElement === boundary) {
+        event.preventDefault()
+        const opposite = event.shiftKey ? controls.at(-1) : controls.at(0)
+        opposite?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isMobileOpen, profileOpen, setMobileOpen])
+
+  useEffect(() => {
+    setProfileOpen(false)
+    setMobileOpen(false)
+  }, [pathname, setMobileOpen])
+
+  const initials = user?.name?.split(/\s+/).map((name) => name[0]).join('').toUpperCase().slice(0, 2) || 'ZN'
+  const currentScore = summary.data?.currentCeoScore
+  const trend = analytics.data?.ceoScoreTrend ?? []
+  const points = trend.map(({ score }, index) => `${4 + index * 152 / Math.max(trend.length - 1, 1)},${42 - Math.min(100, Math.max(0, score)) * .38}`).join(' ')
+
+  function closeMenus() {
+    setProfileOpen(false)
+    setMobileOpen(false)
+  }
+
+  function toggleNavigation() {
+    toggleSidebar()
+    requestAnimationFrame(() => (sidebarCollapsed ? collapse : expand).current?.focus())
+  }
 
   return (
     <>
-      {/* Mobile Drawer Overlay */}
-      <AnimatePresence>
-        {isMobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#090D20]/60 backdrop-blur-sm z-40 md:hidden"
-            onClick={() => setMobileOpen(false)}
-          />
-        )}
-      </AnimatePresence>
-
-      <aside
-        className={`fixed left-0 top-0 h-full border-r border-[#6C3BFF]/15 dark:border-white/10 bg-white/95 dark:bg-[#10162C]/95 backdrop-blur-xl flex flex-col z-50 transition-all duration-300 ${
-          isMobileViewport ? 'w-64' : sidebarCollapsed ? 'w-20' : 'w-64'
-        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
-      >
-        {/* Logo & Collapse Header */}
-        <div className="h-16 px-4 shrink-0 flex items-center justify-between relative border-b border-[#6C3BFF]/10 dark:border-white/10">
-          <Link
-            href="/dashboard"
-            onClick={() => setMobileOpen(false)}
-            className={`flex items-center ${showExpanded ? 'justify-start' : 'justify-center w-full'}`}
-            aria-label="ZERØNOISE Dashboard"
-          >
-            <ZeroNoiseLogo
-              priority
-              className={`${
-                showExpanded ? 'w-[148px]' : 'w-[52px]'
-              } h-auto object-contain select-none transition-all duration-200`}
-            />
+      {isMobileOpen && <div className="zn-workspace-scrim" onClick={closeMenus} aria-hidden="true" />}
+      <aside id="workspace-sidebar" ref={nav} className="zn-workspace-sidebar" data-open={isMobileOpen}>
+        <div className="zn-workspace-brand">
+          <button ref={collapse} type="button" className="zn-brand-collapse" onClick={toggleNavigation} aria-label="Collapse sidebar">
+            <ZeroNoiseLogo priority className="zn-workspace-logo" />
+          </button>
+          <Link href="/dashboard" onClick={closeMenus} className="zn-brand-mobile" aria-label="ZERØNOISE Dashboard">
+            <ZeroNoiseLogo priority className="zn-workspace-logo" />
           </Link>
-
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden md:flex absolute -right-3 top-5 w-6 h-6 bg-white dark:bg-[#151B38] border border-[#6C3BFF]/25 dark:border-white/15 rounded-full items-center justify-center shadow-sm hover:scale-110 transition-all text-[#47516D] dark:text-[#B9C4DE] hover:text-[#6C3BFF] dark:hover:text-[#00DDF1]"
-          >
-            {sidebarCollapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
+          <span className="zn-brand-mark" aria-hidden="true"><ZeroNoiseLogo className="zn-workspace-logo" /></span>
+          <button ref={expand} type="button" className="zn-brand-expand zn-workspace-icon" onClick={toggleNavigation} aria-label="Expand sidebar" title="Expand sidebar">
+            <ChevronRight size={18} />
+          </button>
+          <button ref={close} type="button" className="zn-sidebar-close zn-workspace-icon" onClick={closeMenus} aria-label="Close navigation">
+            <X size={19} />
           </button>
         </div>
 
-        {/* Nav Items */}
-        <nav className="flex-1 min-h-0 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none" aria-label="Workspace navigation">
-          {navItems.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + '/')
-            const Icon = item.icon
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                title={!showExpanded ? item.label : undefined}
-                className="block relative"
-              >
-                <div
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 group ${
-                    active
-                      ? 'bg-gradient-to-r from-[#6C3BFF]/14 via-[#5265F5]/10 to-[#00DDF1]/10 dark:from-[#6C3BFF]/28 dark:to-[#00DDF1]/15 border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 text-[#111735] dark:text-white shadow-sm'
-                      : 'text-[#47516D] dark:text-[#B9C4DE] hover:bg-[#6C3BFF]/6 dark:hover:bg-white/5 hover:text-[#111735] dark:hover:text-white border border-transparent'
-                  } ${!showExpanded ? 'justify-center px-0' : ''}`}
-                >
-                  {active && (
-                    <span className="absolute left-0.5 top-2.5 bottom-2.5 w-1 rounded-full bg-gradient-to-b from-[#6C3BFF] to-[#00DDF1]" />
-                  )}
-
-                  <Icon
-                    size={19}
-                    strokeWidth={active ? 2.2 : 1.8}
-                    className={`shrink-0 transition-colors ${
-                      active
-                        ? 'text-[#6C3BFF] dark:text-[#00DDF1]'
-                        : 'text-[#47516D] dark:text-[#B9C4DE] group-hover:text-[#6C3BFF] dark:group-hover:text-[#00DDF1]'
-                    }`}
-                  />
-
-                  {showExpanded && <span className="truncate">{item.label}</span>}
-                </div>
-              </Link>
-            )
-          })}
+        <nav aria-label="Workspace navigation" className="zn-workspace-links">
+          {workspaceRoutes.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} onClick={closeMenus} className="zn-workspace-link"
+              aria-current={isWorkspaceSection(pathname, href) ? 'page' : undefined}
+              aria-label={label} data-tooltip={label}>
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" />
+              <span className="zn-sidebar-label">{label}</span>
+            </Link>
+          ))}
+          {workspaceTools.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} onClick={closeMenus} className="zn-workspace-link zn-drawer-extra"
+              aria-current={isWorkspaceRoute(pathname, href) ? 'page' : undefined}>
+              <Icon size={19} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
+            </Link>
+          ))}
         </nav>
 
-        {/* CEO Score Sparkline Card */}
-        {showExpanded && (
-          <div className="mx-3.5 my-2 p-3.5 shrink-0 rounded-2xl bg-[#F7F8FF] dark:bg-[#151B38]/90 border border-[#6C3BFF]/15 dark:border-white/10 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#47516D] dark:text-[#B9C4DE]">CEO Score</span>
-              <span className="text-[#0099AD] dark:text-[#00DDF1] font-bold flex items-center gap-0.5">
-                <TrendingUp size={12} /> Active
-              </span>
+        <div className="zn-sidebar-bottom">
+          <div className="zn-sidebar-telemetry">
+            <div className="flex items-center justify-between gap-2">
+              <span>CEO Score</span>
+              <span className="zn-sidebar-active"><TrendingUp size={13} aria-hidden="true" /> Active</span>
             </div>
-            <div className="h-9 w-full">
-              <svg viewBox="0 0 100 30" className="w-full h-full stroke-current fill-none text-[#6C3BFF] dark:text-[#00DDF1]">
-                <path
-                  d="M0,25 Q15,10 30,20 T60,5 T90,15 L100,10"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <div className="zn-sidebar-score">{currentScore ?? '—'}<span> / 100</span></div>
+            {trend.length > 1 && <svg viewBox="0 0 160 46" aria-hidden="true" className="zn-sidebar-trend">
+              <defs><linearGradient id="sidebar-trend"><stop stopColor="var(--zn-cyan)" /><stop offset="1" stopColor="var(--zn-highlight)" /></linearGradient></defs>
+              <polyline points={points} stroke="url(#sidebar-trend)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" fill="none" />
+            </svg>}
           </div>
-        )}
 
-        {/* User Profile Footer */}
-        <div className="p-3.5 shrink-0 border-t border-[#6C3BFF]/10 dark:border-white/10 relative">
-          <button
-            type="button"
-            onClick={() => setProfileOpen(!profileOpen)}
-            className={`flex items-center gap-3 w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6C3BFF] rounded-xl p-1 ${
-              !showExpanded ? 'justify-center' : ''
-            }`}
-          >
-            {avatar ? (
-              <img
-                src={avatar}
-                alt={user?.name || 'User Avatar'}
-                className="w-9 h-9 rounded-full shrink-0 object-cover border border-[#6C3BFF]/25 dark:border-white/15"
-              />
-            ) : (
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#6C3BFF]/15 to-[#00DDF1]/15 flex items-center justify-center text-[#6C3BFF] dark:text-[#00DDF1] shrink-0 border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 font-bold text-xs">
-                {initials}
+          <div className="zn-sidebar-profile">
+            <button ref={profile} type="button" aria-label="Profile menu" aria-expanded={profileOpen}
+              aria-controls="workspace-profile-menu" className="zn-profile-trigger" onClick={() => setProfileOpen(!profileOpen)}>
+              {avatar ? <img src={avatar} alt="" className="zn-workspace-avatar" /> : <span className="zn-workspace-avatar">{initials}</span>}
+              <span className="zn-sidebar-label min-w-0">
+                <strong className="block truncate">{user?.name || 'Founder'}</strong>
+                <small className="block truncate">{user?.role || 'CEO OS'}</small>
+              </span>
+              <ChevronDown size={15} className="zn-sidebar-label ml-auto shrink-0" aria-hidden="true" />
+            </button>
+            {profileOpen && <>
+              <div className="zn-popover-dismiss" onClick={() => setProfileOpen(false)} aria-hidden="true" />
+              <div id="workspace-profile-menu" className="zn-workspace-popover zn-profile-menu">
+                <Link href="/settings" onClick={closeMenus}><User size={16} /> Profile &amp; Settings</Link>
+                <button type="button" onClick={() => { closeMenus(); setLogoutOpen(true) }}><LogOut size={16} /> Log Out</button>
               </div>
-            )}
-            {showExpanded && (
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-[#111735] dark:text-white truncate">
-                  {user?.name || 'Founder'}
-                </p>
-                <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] truncate">
-                  {user?.role || 'CEO OS'}
-                </p>
-              </div>
-            )}
-          </button>
-
-          <AnimatePresence>
-            {profileOpen && (
-              <>
-                <div className="fixed inset-0 z-40" onClick={() => setProfileOpen(false)} />
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute bottom-16 left-3 right-3 bg-white dark:bg-[#151B38] border border-[#6C3BFF]/20 dark:border-white/12 rounded-2xl shadow-xl py-1.5 z-50 overflow-hidden"
-                >
-                  <Link
-                    href="/settings"
-                    onClick={() => {
-                      setProfileOpen(false)
-                      setMobileOpen(false)
-                    }}
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-[#111735] dark:text-white hover:bg-[#6C3BFF]/8 dark:hover:bg-white/5 transition-colors"
-                  >
-                    <User size={14} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
-                    Profile &amp; Settings
-                  </Link>
-                  <div className="h-px bg-[#6C3BFF]/10 dark:bg-white/10 my-1" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfileOpen(false)
-                      setMobileOpen(false)
-                      logout()
-                    }}
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 w-full text-left transition-colors"
-                  >
-                    <LogOut size={14} />
-                    Log Out
-                  </button>
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
+            </>}
+          </div>
         </div>
       </aside>
+      <nav className="zn-mobile-dock" aria-label="Quick navigation">
+        {workspaceRoutes.filter(({ dock }) => dock).map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} onClick={closeMenus} aria-current={isWorkspaceRoute(pathname, href) ? 'page' : undefined}>
+            <Icon size={20} aria-hidden="true" /><span>{label}</span>
+          </Link>
+        ))}
+        <button type="button" aria-controls="workspace-sidebar" aria-expanded={isMobileOpen}
+          data-current={!workspaceRoutes.some(({ href, dock }) => dock && isWorkspaceRoute(pathname, href)) || undefined}
+          onClick={() => setMobileOpen(!isMobileOpen)}>
+          <Ellipsis size={20} aria-hidden="true" /><span>More</span>
+        </button>
+      </nav>
+      <Modal open={logoutOpen} onClose={() => setLogoutOpen(false)} title="Log out?" size="compact" footer={
+        <div className="flex justify-end gap-2">
+          <button type="button" className="zn-app-btn-secondary px-4 py-2" onClick={() => setLogoutOpen(false)}>Cancel</button>
+          <button type="button" className="zn-app-btn-primary px-4 py-2" onClick={() => { setLogoutOpen(false); logout() }}>Log Out</button>
+        </div>
+      }><p>You’ll need to sign in again to access your workspace.</p></Modal>
     </>
   )
 }

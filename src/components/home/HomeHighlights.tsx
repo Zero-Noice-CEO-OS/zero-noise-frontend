@@ -2,6 +2,7 @@
 
 import { Clock, Target, TrendingUp, Zap } from 'lucide-react'
 import { RevealSection, AnimatedNumber } from './HomeMotion'
+import { SceneSlot } from './HomeEnvironment'
 
 const HIGHLIGHTS = [
   {
@@ -10,8 +11,6 @@ const HIGHLIGHTS = [
     decimals: 1,
     suffix: 'h',
     label: 'Weekly Deep Work',
-    accent: 'text-[#6C3BFF] dark:text-[#8A65F7]',
-    bg: 'bg-[#6C3BFF]/10 dark:bg-[#6C3BFF]/20',
   },
   {
     icon: Target,
@@ -19,8 +18,6 @@ const HIGHLIGHTS = [
     decimals: 0,
     suffix: '%',
     label: 'Goal Alignment',
-    accent: 'text-[#0099AD] dark:text-[#00DDF1]',
-    bg: 'bg-[#00DDF1]/12 dark:bg-[#00DDF1]/18',
   },
   {
     icon: TrendingUp,
@@ -28,8 +25,6 @@ const HIGHLIGHTS = [
     decimals: 1,
     prefix: 'Level ',
     label: 'Avg Strategic Index',
-    accent: 'text-[#5265F5] dark:text-[#7B8CFF]',
-    bg: 'bg-[#5265F5]/12 dark:bg-[#5265F5]/22',
   },
   {
     icon: Zap,
@@ -37,17 +32,16 @@ const HIGHLIGHTS = [
     decimals: 1,
     suffix: 'x',
     label: 'Output Velocity',
-    accent: 'text-[#6C3BFF] dark:text-[#00DDF1]',
-    bg: 'bg-[#8A65F7]/12 dark:bg-[#8A65F7]/20',
   },
 ]
 
 export default function HomeHighlights() {
   return (
-    <section aria-label="Founder performance highlights" className="relative z-10 px-4 sm:px-8 lg:px-12 pb-16 sm:pb-20">
-      <RevealSection className="max-w-[1280px] mx-auto">
-        <div className="zn-glass-card rounded-[24px] p-5 sm:p-7 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 mb-6 border-b border-[#6C3BFF]/10 dark:border-white/10">
+    <section aria-label="Founder performance highlights" className="zn-highlights relative px-4 sm:px-8 lg:px-12">
+      <RevealSection className="zn-metrics-layout max-w-[1280px] mx-auto">
+        <SceneSlot name="growth" className="zn-growth-scene" />
+        <div className="zn-metrics" data-zn-surface="growth">
+          <div className="zn-metrics-caption">
             <span className="text-xs font-bold uppercase tracking-widest text-[#6C3BFF] dark:text-[#00DDF1]">
               Founder Dashboard Snapshot
             </span>
@@ -56,16 +50,16 @@ export default function HomeHighlights() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+          <div className="zn-metrics-readings">
             {HIGHLIGHTS.map((item) => {
               const Icon = item.icon
               return (
-                <div key={item.label} className="flex items-center gap-3.5 sm:gap-4">
-                  <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${item.bg} ${item.accent} flex items-center justify-center shrink-0`}>
+                <div key={item.label} className="zn-metric">
+                  <div className="zn-metric-icon">
                     <Icon size={20} />
                   </div>
                   <div>
-                    <p className={`zn-heading text-xl sm:text-2xl lg:text-3xl font-bold ${item.accent}`}>
+                    <p className="zn-metric-value zn-heading">
                       <AnimatedNumber
                         target={item.value}
                         decimals={item.decimals}

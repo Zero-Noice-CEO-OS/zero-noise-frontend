@@ -2,7 +2,8 @@
 
 import PageShell from '@/components/PageShell'
 import { useState } from 'react'
-import { Search, ChevronDown, ChevronUp, Sparkles, HelpCircle } from 'lucide-react'
+import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react'
+import KnowledgeSearch from '@/components/public-site/KnowledgeSearch'
 
 const faqGroups = [
   {
@@ -48,15 +49,8 @@ export default function FaqPage() {
       <div className="space-y-10 pb-16 max-w-3xl mx-auto">
         
         {/* Search bar */}
-        <div className="relative">
-          <Search size={16} className="absolute left-3.5 top-3.5 text-[#A6B0CF]/40" />
-          <input
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-white/20 focus:outline-none focus:border-[#4F7CFF] text-xs transition-all"
-            placeholder="Search questions (e.g. AI Coach, security)..."
-          />
-        </div>
+        <KnowledgeSearch label="Search questions" value={search} onChange={setSearch}
+          placeholder="Search questions (e.g. AI Coach, security)..." />
 
         {/* FAQ Accordion Groups */}
         <div className="space-y-8">
@@ -77,7 +71,7 @@ export default function FaqPage() {
                 
                 <div className="space-y-3">
                   {filteredItems.map((item, itemIdx) => {
-                    const key = `${groupIdx}-${itemIdx}`
+                    const key = `${groupIdx}-${group.items.indexOf(item)}`
                     const isOpen = activeFaq === key
                     
                     return (
@@ -86,7 +80,10 @@ export default function FaqPage() {
                         className="bg-white/5 border border-white/5 rounded-2xl overflow-hidden transition-all duration-300"
                       >
                         <button
+                          type="button"
                           onClick={() => toggleFaq(key)}
+                          aria-expanded={isOpen}
+                          aria-controls={`faq-answer-${key}`}
                           className="w-full px-6 py-4 flex items-center justify-between text-left text-xs font-bold text-white hover:bg-white/[0.02] transition-all"
                         >
                           <span className="flex items-center gap-2">
@@ -98,11 +95,10 @@ export default function FaqPage() {
                           </span>
                         </button>
                         
-                        {isOpen && (
-                          <div className="px-6 pb-4 text-xs text-[#A6B0CF]/70 leading-relaxed pt-2 border-t border-white/5 bg-white/[0.01]">
-                            {item.a}
-                          </div>
-                        )}
+                        <div id={`faq-answer-${key}`} hidden={!isOpen}
+                          className="zn-help-answer px-6 pb-4 text-xs text-[#A6B0CF]/70 leading-relaxed pt-2 border-t border-white/5">
+                          {item.a}
+                        </div>
                       </div>
                     )
                   })}

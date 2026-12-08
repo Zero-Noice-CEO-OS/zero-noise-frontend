@@ -1,5 +1,7 @@
 'use client'
 
+import WorkspaceScoreChart from '@/components/WorkspaceScoreChart'
+
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -22,6 +24,8 @@ import {
   Gauge,
 } from 'lucide-react'
 import Modal from '@/components/Modal'
+import WorkspaceBars from '@/components/WorkspaceBars'
+import WorkspaceState from '@/components/WorkspaceState'
 import { v2Service } from '@/services/v2-service'
 import { useAuth } from '@/context/AuthContext'
 import {
@@ -176,15 +180,16 @@ export default function Dashboard() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 pb-16">
+      <div className="space-y-6 pb-16" aria-busy="true">
+        <p role="status" className="sr-only">Loading dashboard…</p>
         <div className="zn-app-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-2.5">
-            <div className="h-3 w-36 bg-[#6C3BFF]/15 rounded animate-pulse" />
-            <div className="h-8 w-64 bg-[#6C3BFF]/15 rounded animate-pulse" />
+            <div className="h-3 w-36 bg-[#2563d9]/15 rounded animate-pulse" />
+            <div className="h-8 w-64 bg-[#2563d9]/15 rounded animate-pulse" />
           </div>
           <div className="flex gap-3">
-            <div className="h-10 w-32 bg-[#6C3BFF]/15 rounded-xl animate-pulse" />
-            <div className="h-10 w-36 bg-[#6C3BFF]/15 rounded-xl animate-pulse" />
+            <div className="h-10 w-32 bg-[#2563d9]/15 rounded-xl animate-pulse" />
+            <div className="h-10 w-36 bg-[#2563d9]/15 rounded-xl animate-pulse" />
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
@@ -198,6 +203,16 @@ export default function Dashboard() {
           ))}
         </div>
       </div>
+    )
+  }
+
+  if (summaryQuery.isError && !summaryQuery.data) {
+    return (
+      <WorkspaceState kind="error" action={
+        <button type="button" className="zn-app-btn-secondary min-h-10 px-4 text-sm" onClick={() => void summaryQuery.refetch()}>Try again</button>
+      }>
+        Could not load the dashboard.
+      </WorkspaceState>
     )
   }
 
@@ -257,15 +272,15 @@ export default function Dashboard() {
   const actPct = deepWorkTotal > 0 ? Math.round((actMinutes / deepWorkTotal) * 100) : 0
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-16">
+    <div className="zn-dashboard">
       {/* Noise Alert Banner */}
       <NoiseAlert data={activitySummaryQuery.data?.noiseAlerts} />
 
       {/* Welcome Header Banner */}
-      <div className="zn-app-card p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative overflow-hidden">
+      <div className="zn-dashboard-welcome">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gradient-to-br from-[#6C3BFF]/15 to-[#00DDF1]/15 blur-3xl"
+          className="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-gradient-to-br from-[#2563d9]/15 to-[#36d7ff]/15 blur-3xl"
         />
 
         <div className="flex items-center gap-4 relative z-10">
@@ -273,34 +288,33 @@ export default function Dashboard() {
             <img
               src={avatar}
               alt={user?.name || 'Profile'}
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/35 shrink-0"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-[#2563d9]/30 dark:border-[#36d7ff]/35 shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#6C3BFF]/18 to-[#00DDF1]/18 flex items-center justify-center font-bold text-[#6C3BFF] dark:text-[#00DDF1] border border-[#6C3BFF]/25 dark:border-[#00DDF1]/30 text-sm sm:text-base shrink-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#2563d9]/18 to-[#36d7ff]/18 flex items-center justify-center font-bold text-[#2563d9] dark:text-[#36d7ff] border border-[#2563d9]/25 dark:border-[#36d7ff]/30 text-sm sm:text-base shrink-0">
               {userInitials}
             </div>
           )}
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6C3BFF] dark:text-[#00DDF1]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2563d9] dark:text-[#36d7ff]">
               {todayDate}
             </p>
             <h1
-              className="zn-app-heading font-bold text-[#111735] dark:text-[#F8FAFF] mt-0.5 leading-tight"
-              style={{ fontSize: 'clamp(1.5rem, 2.5vw, 2.2rem)' }}
+              className="zn-app-heading zn-dashboard-greeting"
             >
-              {greetingText}, {user?.name?.split(' ')[0]}!
+              {greetingText}, <span>{user?.name?.split(' ')[0]}!</span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               Focus on what matters. Execute with clarity.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 relative z-10">
+        <div className="zn-dashboard-actions flex flex-wrap items-center gap-3 relative z-10">
           <button
             type="button"
             onClick={() => setActivityModal(true)}
-            className="px-4 py-2.5 rounded-xl bg-white/80 dark:bg-[#090D20]/70 border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white hover:border-[#6C3BFF]/50 dark:hover:border-[#00DDF1]/50 transition-all text-xs sm:text-sm font-semibold flex items-center gap-1.5"
+            className="zn-app-btn-secondary px-4 py-2.5 text-sm font-semibold flex items-center gap-1.5"
           >
             <Plus size={16} /> Add Activity
           </button>
@@ -313,24 +327,24 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 5 Performance Metric Cards */}
+      {/* Performance metrics */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"
+        className="zn-dashboard-kpis"
       >
         {/* 1. CEO Score */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+          className="zn-app-card zn-dashboard-kpi"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <Gauge size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <Gauge size={15} className="text-[#2563d9] dark:text-[#36d7ff]" />
               CEO Score
             </span>
-            <span className="text-[11px] font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1 bg-[#00DDF1]/12 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold text-[#087b94] dark:text-[#36d7ff] flex items-center gap-1 bg-[#36d7ff]/12 px-2 py-0.5 rounded-full">
               <TrendingUp size={11} /> Active
             </span>
           </div>
@@ -341,7 +355,7 @@ export default function Dashboard() {
                 cx="48"
                 cy="48"
                 r="38"
-                className="stroke-[#EDF1FF] dark:stroke-white/10"
+                className="stroke-[#e7eff9] dark:stroke-white/10"
                 strokeWidth="8"
                 fill="none"
               />
@@ -358,22 +372,22 @@ export default function Dashboard() {
               />
               <defs>
                 <linearGradient id="ceoScoreGrad" x1="0" y1="0" x2="96" y2="96">
-                  <stop offset="0%" stopColor="#6C3BFF" />
-                  <stop offset="100%" stopColor="#00DDF1" />
+                  <stop offset="0%" stopColor="#2563d9" />
+                  <stop offset="100%" stopColor="#36d7ff" />
                 </linearGradient>
               </defs>
             </svg>
             <div className="absolute text-center">
-              <span className="zn-app-heading text-2xl font-bold text-[#111735] dark:text-white">
+              <span className="zn-app-heading text-2xl font-bold text-[#12233b] dark:text-white">
                 {ceoScore}
               </span>
-              <span className="text-[10px] text-[#47516D] dark:text-[#B9C4DE] block -mt-1">
+              <span className="text-[10px] text-[#425b76] dark:text-[#b5c9e2] block -mt-1">
                 /100
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] text-center text-[#47516D] dark:text-[#B9C4DE] font-medium">
+          <p className="text-[11px] text-center text-[#425b76] dark:text-[#b5c9e2] font-medium">
             Calculated daily
           </p>
         </motion.div>
@@ -381,35 +395,35 @@ export default function Dashboard() {
         {/* 2. Deep Work Today */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+          className="zn-app-card zn-dashboard-kpi"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <Timer size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <Timer size={15} className="text-[#087b94] dark:text-[#36d7ff]" />
               Deep Work Today
             </span>
-            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 px-2 py-0.5 rounded-full">
               {deepWorkPercent}% On Track
             </span>
           </div>
 
           <div>
-            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white">
               {formatMinutes(deepWorkMinutes)}
             </h3>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               / 3h Daily Goal
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+            <div className="h-2 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] rounded-full transition-all duration-500"
                 style={{ width: `${deepWorkPercent}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#47516D] dark:text-[#B9C4DE] font-medium">
+            <p className="text-[11px] text-[#425b76] dark:text-[#b5c9e2] font-medium">
               {deepWorkMinutes >= deepWorkTarget
                 ? 'Goal achieved!'
                 : `${deepWorkTarget - deepWorkMinutes} min remaining`}
@@ -420,38 +434,39 @@ export default function Dashboard() {
         {/* 3. Energy Level */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+          className="zn-app-card zn-dashboard-kpi"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <Zap size={15} className="text-[#8A65F7]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <Zap size={15} className="text-[#72a7ff]" />
               Energy Level
             </span>
-            <span className="text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 px-2.5 py-0.5 rounded-full">
               {energy === null ? 'Not logged' : energy >= 7 ? 'Good' : energy >= 4 ? 'Moderate' : 'Low'}
             </span>
           </div>
 
           <div>
-            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#111735] dark:text-white">
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#12233b] dark:text-white">
               {energy ?? '—'}{' '}
-              <span className="text-sm font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+              <span className="text-sm font-semibold text-[#425b76] dark:text-[#b5c9e2]">
                 /10
               </span>
             </h3>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE] mt-0.5">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2] mt-0.5">
               {energy === null ? 'Complete the Morning Check-in to log it' : 'Logged at morning check-in'}
             </p>
           </div>
 
-          <div className="flex gap-1.5 justify-between py-1">
+          <div className="zn-dashboard-energy" aria-hidden="true">
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((dot) => (
               <span
                 key={dot}
+                style={{ height: `${20 + dot * 8}%` }}
                 className={`h-2.5 flex-1 rounded-full transition-all duration-300 ${
                   energy !== null && dot <= energy
-                    ? 'bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1]'
-                    : 'bg-[#EDF1FF] dark:bg-white/10'
+                    ? 'bg-gradient-to-r from-[#2563d9] to-[#36d7ff]'
+                    : 'bg-[#e7eff9] dark:bg-white/10'
                 }`}
               />
             ))}
@@ -461,28 +476,28 @@ export default function Dashboard() {
         {/* 4. Top Priority */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px]"
+          className="zn-app-card zn-dashboard-kpi"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <Target size={15} className="text-[#5265F5]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <Target size={15} className="text-[#4f7cff]" />
               Top Priority
             </span>
-            <strong className="shrink-0 whitespace-nowrap text-[10px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-white/8 px-2 py-0.5 rounded-full">
+            <strong className="shrink-0 whitespace-nowrap text-[10px] font-bold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-white/8 px-2 py-0.5 rounded-full">
               Active
             </strong>
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-[#111735] dark:text-white line-clamp-3 leading-snug">
+            <h3 className="text-sm font-bold text-[#12233b] dark:text-white line-clamp-3 leading-snug">
               {topPriority}
             </h3>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Today&apos;s goal</p>
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">Today&apos;s goal</p>
           </div>
 
-          <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+          <div className="h-2 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] rounded-full transition-all duration-500"
               style={{
                 width: topPriority !== 'No top priorities set for today.' ? '100%' : '0%',
               }}
@@ -493,30 +508,30 @@ export default function Dashboard() {
         {/* 5. Capability Score / Focus Streak */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card zn-app-card-interactive p-5 sm:p-6 flex flex-col justify-between min-h-[210px] sm:col-span-2 lg:col-span-1"
+          className="zn-app-card zn-dashboard-kpi"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <Flame size={15} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <Flame size={15} className="text-[#2563d9] dark:text-[#36d7ff]" />
               Capability Score
             </span>
-            <span className="text-[10px] font-bold text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12 px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-[#087b94] dark:text-[#36d7ff] bg-[#36d7ff]/12 px-2.5 py-0.5 rounded-full">
               {summary ? currentCapability : '—'}/10
             </span>
           </div>
 
           <div>
-            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
               Focus Streak
             </p>
-            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#6C3BFF] dark:text-[#00DDF1] mt-1">
+            <h3 className="zn-app-heading text-2xl sm:text-3xl font-bold text-[#2563d9] dark:text-[#36d7ff] mt-1">
               {currentStreak} Days
             </h3>
           </div>
 
-          <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+          <div className="h-2 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#6C3BFF] to-[#00DDF1] rounded-full transition-all duration-500"
+              className="h-full bg-gradient-to-r from-[#2563d9] to-[#36d7ff] rounded-full transition-all duration-500"
               style={{ width: `${Math.min(100, currentStreak * 10)}%` }}
             />
           </div>
@@ -524,25 +539,19 @@ export default function Dashboard() {
 
       </motion.div>
 
-      {/* Middle Section: Today's Plan, Time Allocation, Capability Radar */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-      >
+      <motion.div variants={containerVariants} initial="hidden" animate="show" className="zn-dashboard-main-deck">
         {/* Today's Plan */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+          className="zn-app-card zn-dashboard-panel zn-deck-plan"
         >
           <div>
             <div className="flex items-center justify-between mb-5">
-              <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white flex items-center gap-2">
-                <Calendar size={17} className="text-[#6C3BFF] dark:text-[#00DDF1]" />
+              <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white flex items-center gap-2">
+                <Calendar size={17} className="text-[#2563d9] dark:text-[#36d7ff]" />
                 Today&apos;s Plan
               </h2>
-              <span className="text-[11px] font-semibold text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/8 px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-semibold text-[#425b76] dark:text-[#b5c9e2] bg-[#e7eff9] dark:bg-white/8 px-2.5 py-1 rounded-full">
                 Scheduled
               </span>
             </div>
@@ -551,27 +560,27 @@ export default function Dashboard() {
               {morningCheckIn ? (
                 <div className="space-y-4">
                   <div className="flex gap-3 items-start">
-                    <span className="text-[11px] font-bold text-[#6C3BFF] dark:text-[#00DDF1] w-16 shrink-0 mt-0.5">
+                    <span className="text-[11px] font-bold text-[#2563d9] dark:text-[#36d7ff] w-16 shrink-0 mt-0.5">
                       Morning
                     </span>
-                    <div className="min-w-0 flex-1 pl-3 border-l-2 border-[#6C3BFF]/30 dark:border-[#00DDF1]/30">
-                      <p className="text-sm font-bold text-[#111735] dark:text-white">
+                    <div className="min-w-0 flex-1 pl-3 border-l-2 border-[#2563d9]/30 dark:border-[#36d7ff]/30">
+                      <p className="text-sm font-bold text-[#12233b] dark:text-white">
                         Morning Check-in
                       </p>
                       <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-3 text-sm">
                         <div>
-                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Energy</dt>
-                          <dd className="font-semibold text-[#111735] dark:text-white">{morningCheckIn.energy}/10</dd>
+                          <dt className="text-xs text-[#425b76] dark:text-[#b5c9e2]">Energy</dt>
+                          <dd className="font-semibold text-[#12233b] dark:text-white">{morningCheckIn.energy}/10</dd>
                         </div>
                         <div>
-                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Main Skill</dt>
-                          <dd className="font-semibold text-[#111735] dark:text-white [overflow-wrap:anywhere]">
+                          <dt className="text-xs text-[#425b76] dark:text-[#b5c9e2]">Main Skill</dt>
+                          <dd className="font-semibold text-[#12233b] dark:text-white [overflow-wrap:anywhere]">
                             {morningCheckIn.mainSkill?.trim() || 'None selected'}
                           </dd>
                         </div>
                         <div className="col-span-2">
-                          <dt className="text-xs text-[#47516D] dark:text-[#B9C4DE]">Identified Risks / Distractions</dt>
-                          <dd className="whitespace-pre-wrap text-[#111735] dark:text-white [overflow-wrap:anywhere]">
+                          <dt className="text-xs text-[#425b76] dark:text-[#b5c9e2]">Identified Risks / Distractions</dt>
+                          <dd className="whitespace-pre-wrap text-[#12233b] dark:text-white [overflow-wrap:anywhere]">
                             {morningCheckIn.risks?.trim() || 'None recorded'}
                           </dd>
                         </div>
@@ -581,14 +590,14 @@ export default function Dashboard() {
                   {Array.isArray(morningCheckIn.topPriorities) &&
                     morningCheckIn.topPriorities.map((priority: string, idx: number) => (
                       <div key={idx} className="flex gap-3 items-start">
-                        <span className="text-[11px] font-bold text-[#47516D] dark:text-[#B9C4DE] w-16 shrink-0 mt-0.5">
+                        <span className="text-[11px] font-bold text-[#425b76] dark:text-[#b5c9e2] w-16 shrink-0 mt-0.5">
                           Priority #{idx + 1}
                         </span>
-                        <div className="flex-1 pl-3 border-l-2 border-[#00DDF1]/35">
-                          <p className="text-sm font-semibold text-[#111735] dark:text-white">
+                        <div className="flex-1 pl-3 border-l-2 border-[#36d7ff]/35">
+                          <p className="text-sm font-semibold text-[#12233b] dark:text-white">
                             {priority}
                           </p>
-                          <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                          <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                             Execution Target
                           </p>
                         </div>
@@ -597,7 +606,7 @@ export default function Dashboard() {
                 </div>
               ) : (
                 <div className="py-10 text-center space-y-4">
-                  <p className="text-sm text-[#47516D] dark:text-[#B9C4DE] font-medium">
+                  <p className="text-sm text-[#425b76] dark:text-[#b5c9e2] font-medium">
                     Morning check-in is pending.
                   </p>
                   <button
@@ -622,7 +631,7 @@ export default function Dashboard() {
 
           <Link
             href="/activities"
-            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+            className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#2563d9]/10 dark:border-white/10"
           >
             View Full Schedule <ChevronRight size={14} />
           </Link>
@@ -631,10 +640,10 @@ export default function Dashboard() {
         {/* Time Allocation */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+          className="zn-app-card zn-dashboard-panel zn-deck-time"
         >
           <div>
-            <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white mb-6">
+            <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white mb-6">
               Time Allocation
             </h2>
 
@@ -646,7 +655,7 @@ export default function Dashboard() {
                     cx="50"
                     cy="50"
                     r="38"
-                    className="stroke-[#EDF1FF] dark:stroke-white/10"
+                    className="stroke-[#e7eff9] dark:stroke-white/10"
                     strokeWidth="12"
                     fill="none"
                   />
@@ -655,7 +664,7 @@ export default function Dashboard() {
                       cx="50"
                       cy="50"
                       r="38"
-                      stroke="#6C3BFF"
+                      stroke="#2563d9"
                       strokeWidth="12"
                       fill="none"
                       strokeDasharray={`${2 * Math.PI * 38}`}
@@ -665,10 +674,10 @@ export default function Dashboard() {
                   )}
                 </svg>
                 <div className="absolute text-center">
-                  <span className="zn-app-heading text-lg font-bold text-[#111735] dark:text-white">
+                  <span className="zn-app-heading text-lg font-bold text-[#12233b] dark:text-white">
                     {formatMinutes(deepWorkTotal)}
                   </span>
-                  <span className="block text-[10px] text-[#47516D] dark:text-[#B9C4DE]">
+                  <span className="block text-[10px] text-[#425b76] dark:text-[#b5c9e2]">
                     Total Today
                   </span>
                 </div>
@@ -681,29 +690,29 @@ export default function Dashboard() {
                   label: 'Deep Work',
                   minutes: dwMinutes,
                   percent: dwPct,
-                  color: 'bg-[#6C3BFF]',
+                  color: 'bg-[#2563d9]',
                 },
                 {
                   label: 'Other Activities',
                   minutes: actMinutes,
                   percent: actPct,
-                  color: 'bg-[#00DDF1]',
+                  color: 'bg-[#36d7ff]',
                 },
               ].map((leg) => (
                 <div key={leg.label} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <div className="flex items-center gap-2">
                       <span className={`w-2.5 h-2.5 rounded-full ${leg.color}`} />
-                      <span className="text-[#47516D] dark:text-[#B9C4DE]">{leg.label}</span>
+                      <span className="text-[#425b76] dark:text-[#b5c9e2]">{leg.label}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[#111735] dark:text-white">
+                    <div className="flex items-center gap-2 text-[#12233b] dark:text-white">
                       <span>{formatMinutes(leg.minutes)}</span>
-                      <span className="text-[#47516D] dark:text-[#B9C4DE] text-[11px]">
+                      <span className="text-[#425b76] dark:text-[#b5c9e2] text-[11px]">
                         ({leg.percent}%)
                       </span>
                     </div>
                   </div>
-                  <div className="h-2 bg-[#EDF1FF] dark:bg-white/10 rounded-full overflow-hidden">
+                  <div className="h-2 bg-[#e7eff9] dark:bg-white/10 rounded-full overflow-hidden">
                     <div
                       className={`h-full ${leg.color} rounded-full transition-all duration-500`}
                       style={{ width: `${leg.percent}%` }}
@@ -716,7 +725,7 @@ export default function Dashboard() {
 
           <Link
             href="/activities"
-            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+            className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#2563d9]/10 dark:border-white/10"
           >
             View Analytics <ChevronRight size={14} />
           </Link>
@@ -725,14 +734,14 @@ export default function Dashboard() {
         {/* Capability Radar */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between min-h-[380px]"
+          className="zn-app-card zn-dashboard-panel zn-deck-radar"
         >
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+              <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white">
                 Capability Radar
               </h2>
-              <span className="text-[11px] font-semibold text-[#6C3BFF] dark:text-[#00DDF1] bg-[#6C3BFF]/10 dark:bg-[#00DDF1]/12 px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-semibold text-[#2563d9] dark:text-[#36d7ff] bg-[#2563d9]/10 dark:bg-[#36d7ff]/12 px-2.5 py-1 rounded-full">
                 Logged skills
               </span>
             </div>
@@ -745,13 +754,13 @@ export default function Dashboard() {
                       <polygon
                         key={score}
                         points={radarGrid(score).map(({ x, y }) => `${x},${y}`).join(' ')}
-                        className="stroke-[#6C3BFF]/20 dark:stroke-white/10 fill-none"
+                        className="stroke-[#2563d9]/20 dark:stroke-white/10 fill-none"
                         strokeWidth="0.7"
                       />
                     ))}
                     {radarGrid(10).map(({ x, y }, index) => (
                       <line key={index} x1="50" y1="50" x2={x} y2={y}
-                        className="stroke-[#6C3BFF]/20 dark:stroke-white/10" strokeWidth="0.6" />
+                        className="stroke-[#2563d9]/20 dark:stroke-white/10" strokeWidth="0.6" />
                     ))}
                     {radarSkills.length >= 3 && (
                       <polygon
@@ -759,7 +768,7 @@ export default function Dashboard() {
                           const { x, y } = radarPoint(currentScore, index)
                           return `${x},${y}`
                         }).join(' ')}
-                        stroke="#00DDF1"
+                        stroke="#36d7ff"
                         fill="rgba(108, 59, 255, 0.22)"
                         strokeWidth="1.5"
                       />
@@ -769,9 +778,9 @@ export default function Dashboard() {
                       const label = radarPoint(11.4, index)
                       return (
                         <g key={name}>
-                          <circle cx={point.x} cy={point.y} r="2" fill="#00DDF1" />
+                          <circle cx={point.x} cy={point.y} r="2" fill="#36d7ff" />
                           <text x={label.x} y={label.y} textAnchor="middle" dominantBaseline="central"
-                            className="text-[6px] font-bold fill-[#47516D] dark:fill-[#B9C4DE]">
+                            className="text-[6px] font-bold fill-[#425b76] dark:fill-[#b5c9e2]">
                             {index + 1}
                           </text>
                         </g>
@@ -779,30 +788,30 @@ export default function Dashboard() {
                     })}
                   </svg>
                 </div>
-                <ol aria-label="Top logged skill scores" className="list-decimal pl-5 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                <ol aria-label="Top logged skill scores" className="list-decimal pl-5 text-xs text-[#425b76] dark:text-[#b5c9e2]">
                   {radarSkills.map(({ name, currentScore }) => (
                     <li key={name} className="break-words">{name} · {Math.round(currentScore * 10) / 10}/10</li>
                   ))}
                 </ol>
               </>
             ) : (
-              <div className="h-48 flex items-center justify-center text-center text-sm text-[#47516D] dark:text-[#B9C4DE]">
+              <div className="h-48 flex items-center justify-center text-center text-sm text-[#425b76] dark:text-[#b5c9e2]">
                 {analyticsQuery.isPending ? 'Loading skill scores…' :
                   !analytics ? 'Skill scores are unavailable.' :
                   radarSkills.length ? 'All logged skills are at 0/10.' : 'Log a skill entry to see scores here.'}
               </div>
             )}
 
-            <div className="space-y-2 pt-3 text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+            <div className="space-y-2 pt-3 text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
               <div className="flex justify-between">
                 <span>Capability Score</span>
-                <span className="text-[#111735] dark:text-white font-bold">
+                <span className="text-[#12233b] dark:text-white font-bold">
                   {summary ? `${Math.round(currentCapability * 10) / 10}/10` : '—'}
                 </span>
               </div>
               <div className="flex justify-between">
                 <span>Active skills tracking</span>
-                <span className="text-[#111735] dark:text-white font-bold">
+                <span className="text-[#12233b] dark:text-white font-bold">
                   {analytics ? `${activeSkills.length} skills` : '—'}
                 </span>
               </div>
@@ -811,34 +820,34 @@ export default function Dashboard() {
 
           <Link
             href="/skills"
-            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10"
+            className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline inline-flex items-center gap-1 pt-4 border-t border-[#2563d9]/10 dark:border-white/10"
           >
             Audit Skills <ChevronRight size={14} />
           </Link>
         </motion.div>
-      </motion.div>
-
-      {/* Bottom Section: AI Coach Insight & Recent Reviews */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="show"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)]"
-      >
+        <motion.section variants={cardVariants} className="zn-app-card zn-dashboard-panel zn-performance-panel zn-deck-performance">
+          <div className="zn-dashboard-module-title">
+            <h2><TrendingUp size={17} aria-hidden="true" /> Performance Overview</h2>
+            <span className="text-sm text-textSecondary">Last 7 recorded scores</span>
+          </div>
+          {analyticsQuery.isLoading ? <p role="status">Loading performance history…</p> :
+            analyticsQuery.isError && !analytics ? <p role="alert">Performance history could not load.</p> :
+            <WorkspaceScoreChart history={analytics?.ceoScoreTrend ?? []} />}
+        </motion.section>
         <motion.div
           variants={cardVariants}
-          className="zn-app-card-neon p-6 sm:p-7 flex flex-col justify-between"
+          className="zn-app-card-neon zn-dashboard-insight zn-dashboard-panel zn-deck-coach"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#6C3BFF] to-[#00DDF1] text-white shadow-md flex items-center justify-center shrink-0">
+              <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#2563d9] to-[#36d7ff] text-white shadow-md flex items-center justify-center shrink-0">
                 <Brain size={20} />
               </span>
               <div>
-                <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+                <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white">
                   AI Coach Insight
                 </h2>
-                <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+                <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
                   Based on today&apos;s check-in, activities, deep work and goals
                 </p>
               </div>
@@ -849,7 +858,7 @@ export default function Dashboard() {
               error={insightQuery.isError}
             />
           </div>
-          <div className="pt-6">
+          <div className="zn-dashboard-coach-actions">
             <Link
               href="/coach"
               className="px-5 py-2.5 zn-app-btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-semibold shadow-md"
@@ -861,33 +870,33 @@ export default function Dashboard() {
 
         <motion.div
           variants={cardVariants}
-          className="zn-app-card p-6 sm:p-7 flex flex-col justify-between"
+          className="zn-app-card zn-dashboard-panel zn-deck-reviews"
         >
           <div className="space-y-4">
-            <h2 className="zn-app-heading text-base font-bold text-[#111735] dark:text-white">
+            <h2 className="zn-app-heading text-base font-bold text-[#12233b] dark:text-white">
               Recent Reviews &amp; Logs
             </h2>
             <div className="space-y-3 text-xs sm:text-sm">
-              <div className="flex items-center justify-between py-2.5 border-b border-[#6C3BFF]/10 dark:border-white/10">
+              <div className="flex items-center justify-between py-2.5 border-b border-[#2563d9]/10 dark:border-white/10">
                 <div>
-                  <p className="font-bold text-[#111735] dark:text-white">Daily Reflection</p>
-                  <p className="text-[#47516D] dark:text-[#B9C4DE] text-xs">
+                  <p className="font-bold text-[#12233b] dark:text-white">Daily Reflection</p>
+                  <p className="text-[#425b76] dark:text-[#b5c9e2] text-xs">
                     {summary?.latestReview
                       ? new Date(summary.latestReview.date).toLocaleDateString()
                       : 'Today'}
                   </p>
                 </div>
-                <span className="text-xs font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+                <span className="text-xs font-bold text-[#087b94] dark:text-[#36d7ff] flex items-center gap-1">
                   <CheckCircle2 size={14} />{' '}
                   {summary?.latestReview ? 'Logged' : 'Pending'}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2.5 border-b border-[#6C3BFF]/10 dark:border-white/10">
+              <div className="flex items-center justify-between py-2.5 border-b border-[#2563d9]/10 dark:border-white/10">
                 <div>
-                  <p className="font-bold text-[#111735] dark:text-white">Active Goals</p>
-                  <p className="text-[#47516D] dark:text-[#B9C4DE] text-xs">Current Target</p>
+                  <p className="font-bold text-[#12233b] dark:text-white">Active Goals</p>
+                  <p className="text-[#425b76] dark:text-[#b5c9e2] text-xs">Current Target</p>
                 </div>
-                <span className="text-xs font-bold text-[#0099AD] dark:text-[#00DDF1] flex items-center gap-1">
+                <span className="text-xs font-bold text-[#087b94] dark:text-[#36d7ff] flex items-center gap-1">
                   <CheckCircle2 size={14} /> {summary?.currentGoalsCount || 0} active
                 </span>
               </div>
@@ -896,29 +905,73 @@ export default function Dashboard() {
 
           <Link
             href="/reviews"
-            className="text-xs font-bold text-[#6C3BFF] dark:text-[#00DDF1] hover:underline inline-flex items-center gap-1 pt-4"
+            className="text-xs font-bold text-[#2563d9] dark:text-[#36d7ff] hover:underline inline-flex items-center gap-1 pt-4"
           >
             View All Reviews <ChevronRight size={14} />
           </Link>
         </motion.div>
+      </motion.div>
+
+      <motion.div variants={containerVariants} initial="hidden" animate="show" className="zn-dashboard-outcomes">
+        <motion.section variants={cardVariants} className="zn-app-card zn-dashboard-panel">
+          <div className="zn-dashboard-module-title">
+            <h2><Calendar size={17} /> Activity Overview</h2>
+            <Link href="/activities/history" className="zn-workspace-text-action">View History <ChevronRight size={13} /></Link>
+          </div>
+          {activitySummaryQuery.data?.weeklyHistory?.length
+            ? <WorkspaceBars label="Weekly activity minutes" bars={activitySummaryQuery.data.weeklyHistory.map((day) => ({
+              key: day.dateStr, label: day.day, value: day.minutes, future: day.isFuture,
+              description: day.isFuture ? 'Future day' : formatMinutes(day.minutes),
+            }))} />
+            : <p role="status">No activity history to display.</p>}
+        </motion.section>
+        <motion.section variants={cardVariants} className="zn-app-card zn-dashboard-panel">
+          <div className="zn-dashboard-module-title">
+            <h2><Target size={17} /> Goals</h2>
+            <Link href="/goals" className="zn-workspace-text-action">View All <ChevronRight size={13} /></Link>
+          </div>
+          {analyticsQuery.isError && !analytics ? <p role="alert">Goal progress could not be loaded.</p> : analytics?.goalTrend?.length ? (
+            <ul className="zn-dashboard-goal-list">
+              {analytics.goalTrend.slice(0, 3).map(({ title, progress }, index) => (
+                <li key={`${title}-${index}`}>
+                  <div><span>{title}</span><strong>{progress}%</strong></div>
+                  <progress max={100} value={progress} aria-label={title} />
+                </li>
+              ))}
+            </ul>
+          ) : <p role="status">No active goals to display.</p>}
+        </motion.section>
+        <motion.section variants={cardVariants} className="zn-app-card zn-dashboard-panel">
+          <div className="zn-dashboard-module-title">
+            <h2><Zap size={17} /> Deep Work Progress</h2>
+            <Link href="/deep-work/history" className="zn-workspace-text-action">View History <ChevronRight size={13} /></Link>
+          </div>
+          {weekOverviewQuery.data && <strong className="zn-dashboard-total">{formatMinutes(weekOverviewQuery.data.weeklyFocusTime)}</strong>}
+          {analytics?.deepWorkTrend?.length
+            ? <WorkspaceBars label="Deep work minutes by date" bars={analytics.deepWorkTrend.map(({ date, minutes }) => ({
+              key: date, label: new Date(date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' }),
+              detail: date, value: minutes, description: formatMinutes(minutes),
+            }))} />
+            : <p role="status">No deep work history to display.</p>}
+        </motion.section>
         {/* 6. Compound Index (7-Day Rolling Improvement) */}
         <motion.div
           variants={cardVariants}
-          className="zn-app-card p-5 flex flex-col justify-between gap-3 sm:col-span-2 xl:col-span-1"
+          className="zn-app-card zn-dashboard-panel zn-deck-compound"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs sm:text-sm font-bold text-[#47516D] dark:text-[#B9C4DE] flex items-center gap-1.5">
-              <TrendingUp size={15} className="text-[#0099AD] dark:text-[#00DDF1]" />
+            <span className="text-xs sm:text-sm font-bold text-[#425b76] dark:text-[#b5c9e2] flex items-center gap-1.5">
+              <TrendingUp size={15} className="text-[#087b94] dark:text-[#36d7ff]" />
               Compound Index
             </span>
             {summary?.compoundIndex && (
               <span
                 className={`text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${
                   summary.compoundIndex.compoundingStatus === 'Compounding'
-                    ? 'text-[#0099AD] dark:text-[#00DDF1] bg-[#00DDF1]/12'
+                    ? 'text-[#087b94] dark:text-[#36d7ff] bg-[#36d7ff]/12'
                     : summary.compoundIndex.compoundingStatus === 'Regressing'
                     ? 'text-red-500 bg-red-500/12'
-                    : 'text-[#47516D] dark:text-[#B9C4DE] bg-[#EDF1FF] dark:bg-white/10'
+                    : 'text-[#425b76] dark:text-[#b5c9e2] bg-[#e7eff9] dark:bg-white/10'
                 }`}
               >
                 <TrendingUp
@@ -933,16 +986,16 @@ export default function Dashboard() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs font-semibold text-[#425b76] dark:text-[#b5c9e2]">
               7-Day Rolling Improvement
             </p>
             <h3
               className={`zn-app-heading text-2xl sm:text-3xl font-bold mt-1 ${
                 summary?.compoundIndex?.compoundingStatus === 'Compounding'
-                  ? 'text-[#0099AD] dark:text-[#00DDF1]'
+                  ? 'text-[#087b94] dark:text-[#36d7ff]'
                   : summary?.compoundIndex?.compoundingStatus === 'Regressing'
                   ? 'text-red-500'
-                  : 'text-[#6C3BFF] dark:text-[#00DDF1]'
+                  : 'text-[#2563d9] dark:text-[#36d7ff]'
               }`}
             >
               {compoundPercent(summary?.compoundIndex)}
@@ -950,7 +1003,7 @@ export default function Dashboard() {
           </div>
 
           {summary?.compoundIndex && (
-            <div className="mt-1 text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <div className="mt-1 text-xs text-[#425b76] dark:text-[#b5c9e2]">
               <CompoundIndexChange index={summary.compoundIndex} />
             </div>
           )}
@@ -966,20 +1019,20 @@ export default function Dashboard() {
       <Modal open={activityModal} onClose={() => setActivityModal(false)} title="Add Activity">
         {saveSuccess ? (
           <div className="py-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#00DDF1]/15 text-[#00DDF1] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[#36d7ff]/15 text-[#36d7ff] flex items-center justify-center mx-auto">
               <CheckCircle2 size={24} />
             </div>
-            <h3 className="text-sm font-bold text-[#111735] dark:text-white">
+            <h3 className="text-sm font-bold text-[#12233b] dark:text-white">
               Activity Logged Successfully!
             </h3>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
               Your metrics are refreshing in the background...
             </p>
           </div>
         ) : (
           <form className="space-y-4" onSubmit={handleSaveActivity}>
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Title
               </label>
               <input
@@ -1000,7 +1053,7 @@ export default function Dashboard() {
             />
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Duration (min)
                 </label>
                 <input
@@ -1013,7 +1066,7 @@ export default function Dashboard() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Value Score ({VALUE_SCORE.min}-{VALUE_SCORE.max})
                 </label>
                 <input
@@ -1028,11 +1081,11 @@ export default function Dashboard() {
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
               <button
                 type="button"
                 onClick={() => setActivityModal(false)}
-                className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+                className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
               >
                 Cancel
               </button>
@@ -1052,20 +1105,20 @@ export default function Dashboard() {
       <Modal open={morningModal} onClose={() => setMorningModal(false)} title="Morning Check-in">
         {morningSuccess ? (
           <div className="p-8 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#00DDF1]/15 border border-[#00DDF1]/30 flex items-center justify-center text-[#00DDF1] text-lg mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[#36d7ff]/15 border border-[#36d7ff]/30 flex items-center justify-center text-[#36d7ff] text-lg mx-auto">
               ✓
             </div>
-            <h3 className="text-sm font-bold text-[#111735] dark:text-white">
+            <h3 className="text-sm font-bold text-[#12233b] dark:text-white">
               Morning Check-in Saved!
             </h3>
-            <p className="text-xs text-[#47516D] dark:text-[#B9C4DE]">
+            <p className="text-xs text-[#425b76] dark:text-[#b5c9e2]">
               Your daily intentions are locked in. Execute with clarity.
             </p>
           </div>
         ) : (
           <form onSubmit={handleMorningSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 State of mind / Energy Level ({morningEnergy}/10)
               </label>
               <div className="flex gap-2">
@@ -1074,13 +1127,13 @@ export default function Dashboard() {
                     val: 9,
                     icon: Smile,
                     label: 'Optimal (9)',
-                    color: 'text-[#00DDF1] bg-[#00DDF1]/12 border-[#00DDF1]/40',
+                    color: 'text-[#36d7ff] bg-[#36d7ff]/12 border-[#36d7ff]/40',
                   },
                   {
                     val: 7,
                     icon: Meh,
                     label: 'Steady (7)',
-                    color: 'text-[#6C3BFF] bg-[#6C3BFF]/12 border-[#6C3BFF]/40',
+                    color: 'text-[#2563d9] bg-[#2563d9]/12 border-[#2563d9]/40',
                   },
                   {
                     val: 4,
@@ -1095,8 +1148,8 @@ export default function Dashboard() {
                     onClick={() => setMorningEnergy(m.val)}
                     className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
                       morningEnergy === m.val
-                        ? `${m.color} ring-2 ring-[#6C3BFF]/20`
-                        : 'bg-white dark:bg-[#090D20]/60 text-[#47516D] dark:text-[#B9C4DE] border-[#6C3BFF]/15 dark:border-white/10'
+                        ? `${m.color} ring-2 ring-[#2563d9]/20`
+                        : 'bg-white dark:bg-[#071120]/60 text-[#425b76] dark:text-[#b5c9e2] border-[#2563d9]/15 dark:border-white/10'
                     }`}
                   >
                     <m.icon size={15} />
@@ -1107,7 +1160,7 @@ export default function Dashboard() {
             </div>
 
             <div className="space-y-2 pt-2">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                 Top priorities for today (1 - 3 objectives)
               </label>
               <input
@@ -1133,7 +1186,7 @@ export default function Dashboard() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1.5">
-                <label htmlFor="morning-main-skill" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label htmlFor="morning-main-skill" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Main Skill
                 </label>
                 <select
@@ -1165,7 +1218,7 @@ export default function Dashboard() {
                 </select>
               </div>
               <div className="space-y-1.5">
-                <label htmlFor="morning-risks" className="block text-xs font-semibold uppercase tracking-wider text-[#47516D] dark:text-[#B9C4DE]">
+                <label htmlFor="morning-risks" className="block text-xs font-semibold uppercase tracking-wider text-[#425b76] dark:text-[#b5c9e2]">
                   Identified Risks / Distractions
                 </label>
                 <input
@@ -1178,11 +1231,11 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#6C3BFF]/10 dark:border-white/10 mt-6">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#2563d9]/10 dark:border-white/10 mt-6">
               <button
                 type="button"
                 onClick={() => setMorningModal(false)}
-                className="px-4 py-2.5 rounded-xl border border-[#6C3BFF]/20 dark:border-white/15 text-[#111735] dark:text-white text-xs font-semibold"
+                className="px-4 py-2.5 rounded-xl border border-[#2563d9]/20 dark:border-white/15 text-[#12233b] dark:text-white text-xs font-semibold"
               >
                 Cancel
               </button>

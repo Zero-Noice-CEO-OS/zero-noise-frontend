@@ -215,7 +215,7 @@ export default function ActivitiesHistory() {
       {/* Filters Box */}
       <div className="bg-surface/50 border border-border rounded-card p-5 shadow-card space-y-4">
         <h3 className="text-xs font-extrabold text-textPrimary uppercase tracking-wider">Filters</h3>
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        <div className="zn-history-filters">
           <div className="space-y-1">
             <label className="text-[10px] uppercase font-bold text-textSecondary">Date From</label>
             <input
@@ -293,7 +293,7 @@ export default function ActivitiesHistory() {
       {selectedWeek && (
         <div className="space-y-6">
           <h2 className="text-lg font-extrabold text-textPrimary">{selectedWeek.label}</h2>
-          <div className="grid grid-cols-2 md:grid-cols-7 gap-3">
+          <div className="zn-history-week">
             {selectedWeek.days.map((day: any, idx: number) => (
               <div
                 key={idx}
@@ -465,7 +465,7 @@ export default function ActivitiesHistory() {
       </Modal>
 
       {/* Delete Modal */}
-      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Activity">
+      <Modal open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Activity" size="compact" tone="danger">
         <div className="space-y-4">
           <p className="text-xs text-textSecondary leading-relaxed">Are you sure you want to delete this activity? This action cannot be undone.</p>
           <div className="flex justify-end gap-3 pt-2">
